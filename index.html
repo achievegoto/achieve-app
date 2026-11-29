@@ -736,12 +736,12 @@ function dueBanner() {
   }
   return html;
 }
-/* ---- 店販の販売分：前日までの分が反映（または反映しない）されていなければ知らせる ---- */
+/* ---- 店販の販売分：取り込み済みの分（当日分も含む）が反映（または反映しない）されていなければ知らせる ---- */
 function saDueList() {
   if (S.readOnly || !S.saDays) return [];
   const today = saYmd(new Date());
   const stores = WHO.isOwner() ? DUE_STORES : [S.store].filter(x => DUE_STORES.includes(x));
-  return stores.map(st => { const rs = saRows(st).filter(r => r.left > 0 && r.date < today); if (!rs.length) return null;
+  return stores.map(st => { const rs = saRows(st).filter(r => r.left > 0 && r.date <= today); if (!rs.length) return null;
     const ds = rs.map(r => r.date).sort(); return { st, n: new Set(rs.map(r => r.c)).size, from: ds[0], to: ds[ds.length - 1], old: saMon(ds[0]) < saMon(today) }; }).filter(Boolean);
 }
 /* 店販の処理期限：月〜土の分はその週の日曜0:00、日曜の分は次の水曜7:00。期限を過ぎて残っていたら、オーナー以外は処理するまでほかの画面を使えない */
