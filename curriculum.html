@@ -129,6 +129,20 @@ nav { position: fixed; inset: auto 0 0; z-index: 9; background: var(--surface); 
 .rk-t { font-size: 10px; opacity: .75; margin-left: 2px; }
 table.mx .rank { font-size: 10px; padding: 0 6px; }
 
+.sc { display: flex; flex-direction: column; gap: 10px; }
+.sc-sec { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.sc-h { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; font-size: 14px; }
+.sc-h b { font-size: 16px; } .sc-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.sc-r { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.sc-r > span { min-width: 0; }
+.sc-b { display: flex; gap: 4px; flex-shrink: 0; }
+.sc-b button { min-width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.sc-b button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.sc-v { font-variant-numeric: tabular-nums; font-weight: 600; flex-shrink: 0; }
+.sc-tot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; border-radius: 12px; background: var(--info-soft); color: var(--info); font-weight: 700; }
+.sc-tot b { font-size: 26px; } .sc-g { font-size: 22px; padding: 2px 12px; border-radius: 10px; background: var(--surface); }
+.sc-note { font-size: 12px; white-space: pre-wrap; color: var(--ink); background: var(--warn-soft); border-radius: 8px; padding: 6px 8px; }
+.sc-rule { font-size: 11px; color: var(--muted); }
 .sec-t { font-size: 12px; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
 .crit { list-style: none; padding: 0; margin: -6px 0 0; display: flex; flex-direction: column; gap: 6px; }
 .crit li { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
@@ -445,6 +459,7 @@ function renderSheet() {
   const p = pOf(o.sid, o.iid), pr = p.practice || [], self = S.tab === 'me' && S.me === o.sid, t = S.teacher && S.tab !== 'me';
   const ws = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : '';
   const key = o.sid + '_' + o.iid, keep = box.dataset.key === key ? { s: $('note-staff') && $('note-staff').value, t: $('note-teacher') && $('note-teacher').value } : {};
+  const sTop = box.dataset.key === key && box.querySelector('.sheet') ? box.querySelector('.sheet').scrollTop : 0, wTop = window.scrollY;
   box.dataset.key = key;
   box.innerHTML = `<div class="sheet-bg" data-act="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(it.title)}" data-stop="1">
     <button type="button" class="btn small x" data-act="close" aria-label="閉じる">✕</button>
@@ -465,15 +480,49 @@ function renderSheet() {
     ${self ? `<label class="lbl">自分のふり返り（講師も見られます）<textarea class="field" id="note-staff">${esc(p.staffNote || '')}</textarea></label>` : (p.staffNote ? `<dl class="kv"><dt>本人のふり返り</dt><dd>${esc(p.staffNote)}</dd></dl>` : '')}
     ${t ? `<label class="lbl">講師コメント<textarea class="field" id="note-teacher">${esc(p.teacherNote || '')}</textarea></label>` : (p.teacherNote ? `<dl class="kv"><dt>講師コメント</dt><dd>${esc(p.teacherNote)}</dd></dl>` : '')}
     <div class="actions">${actionsFor(p, self, t)}</div>
-    ${(p.history || []).length ? `<div class="sec-t">判定の記録</div><div class="hist">${p.history.slice().reverse().map(h => `<div class="h-row"><span class="pill p-${h.ok ? 'passed' : 'redo'}">${h.ok ? '合格' : 'やり直し'}</span><span>${ymd(h.t)}</span><span>基準 ${h.n}/${h.of}</span>${h.time ? `<span>${h.time}分</span>` : ''}${h.note ? `<div class="h-note">${esc(h.note)}</div>` : ''}</div>`).join('')}</div>` : ''}
+    ${(p.history || []).length ? `<div class="sec-t">判定の記録</div><div class="hist">${p.history.slice().reverse().map(h => `<div class="h-row"><span class="pill p-${h.ok ? 'passed' : 'redo'}">${h.ok ? '合格' : 'やり直し'}</span><span>${ymd(h.t)}</span>${h.score != null ? `<span><b>${h.score}点</b> ${esc(h.grade === '再' ? '再OD' : h.grade)}</span>` : `<span>基準 ${h.n}/${h.of}</span>`}${h.time ? `<span>${h.time}分</span>` : ''}${h.note ? `<div class="h-note">${esc(h.note)}</div>` : ''}</div>`).join('')}</div>` : ''}
     ${(p.log || []).length ? `<div class="log">${p.log.slice(-8).reverse().map(l => `<span>${ymd(l.t)} ${esc(l.a)}</span>`).join('')}</div>` : ''}
   </div></div>`;
   if (keep.s != null && $('note-staff')) $('note-staff').value = keep.s;
   if (keep.t != null && $('note-teacher')) $('note-teacher').value = keep.t;
   document.body.style.overflow = 'hidden';
-  if (ws && $(ws)) $(ws).focus();
+  if (sTop && box.querySelector('.sheet')) box.querySelector('.sheet').scrollTop = sTop;
+  if (ws && $(ws)) $(ws).focus({ preventScroll: true });
 }
+/* ---- モデルカットOD 採点表（100点） ---- */
+const SHEET = [
+  { t: '① 身だしなみ・準備', items: [['清潔感のある身だしなみ', 1], ['道具の準備・整理整頓', 1], ['モデルへの挨拶・笑顔', 1], ['時間厳守', 1], ['施術前準備がスムーズ', 1]] },
+  { t: '② カウンセリング', items: [['第一印象・笑顔', 2], ['悩みを引き出せる', 2], ['希望を正確に確認できる', 2], ['ライフスタイルまでヒアリング', 2], ['骨格・髪質診断ができる', 2], ['似合わせ提案ができる', 2], ['メニュー説明', 2], ['料金説明', 2], ['所要時間説明', 2], ['仕上がりイメージ共有', 2]] },
+  { t: '③ 技術', items: [['ブロッキング', 3, 'ベースカット'], ['姿勢', 3], ['シザー操作', 3], ['パネルコントロール', 3], ['左右バランス', 3], ['ガイド設定', 3], ['フォルム', 3], ['質感調整', 3], ['ブロー技術', 4, 'ドライ・仕上げ'], ['アイロン操作', 4], ['スタイリング剤選定', 4], ['再現性', 4]] },
+  { t: '④ 接客・コミュニケーション', items: [['声の大きさ', 3], ['言葉遣い', 3], ['気遣い', 3], ['会話力', 3], ['お客様の反応確認', 3], ['安心感', 3], ['クロージング', 2]] },
+  { t: '⑤ 提案力', items: [['ホームケア提案', 3], ['スタイリング方法説明', 3], ['次回提案', 3], ['カラー・トリートメント提案', 3], ['次回予約への案内', 3]] },
+];
+const isScored = it => it && it.cat === 'MODEL' && /OD$/.test(it.title);
+const isMens = it => /メンズ/.test(it.title);
+const scKey = (i, j) => i + '_' + j;
+function scTotals(sc) { const v = (sc && sc.s) || {}; const secs = SHEET.map((sec, i) => ({ got: sec.items.reduce((a, x, j) => a + (Number(v[scKey(i, j)]) || 0), 0), max: sec.items.reduce((a, x) => a + x[1], 0) })); return { secs, total: secs.reduce((a, x) => a + x.got, 0), max: secs.reduce((a, x) => a + x.max, 0) }; }
+function scGrade(it, total) { const m = isMens(it); const [s, a, b] = m ? [85, 70, 60] : [90, 80, 70]; return total >= s ? 'S' : total >= a ? 'A' : total >= b ? 'B' : '再'; }
+const GRADE_T = { S: 'S（即デビュー）', A: 'A（合格）', B: 'B（条件付き合格・再確認）', '再': '再オーディション' };
+function scRule(it) { return isMens(it) ? 'メンズ：85〜S／70〜A／60〜B／60未満 再オーディション' : 'レディース：90〜S／80〜A／70〜B／70未満 再オーディション'; }
+function scoreSheet(it, p, judging) {
+  if (judging) { if (!S.open.sc) S.open.sc = JSON.parse(JSON.stringify(p.scoreDraft || { s: {}, n: {}, c: '' })); }
+  const sc = judging ? S.open.sc : p.lastScore; if (!sc) return '';
+  const T = scTotals(sc), g = scGrade(it, T.total), v = sc.s || {};
+  const secs = SHEET.map((sec, i) => `<div class="sc-sec"><div class="sc-h"><span>${esc(sec.t)}</span><span><b>${T.secs[i].got}</b> / ${T.secs[i].max}点</span></div>
+    ${sec.items.map(([name, max, sub], j) => { const cur = v[scKey(i, j)];
+      return (sub ? `<div class="sc-sub">${esc(sub)}</div>` : '') + `<div class="sc-r"><span>${esc(name)}</span>${judging
+        ? `<span class="sc-b">${Array.from({ length: max + 1 }, (_, n) => `<button type="button" data-act="sc" data-k="${scKey(i, j)}" data-n="${n}" aria-pressed="${cur === n}" aria-label="${esc(name)} ${n}点">${n}</button>`).join('')}</span>`
+        : `<span class="sc-v">${cur == null ? '—' : cur} / ${max}</span>`}</div>`; }).join('')}
+    ${judging ? `<textarea class="field" data-scn="${i}" placeholder="${esc(sec.t.slice(2))}のコメント（任意）" rows="2">${esc((sc.n || {})[i] || '')}</textarea>` : ((sc.n || {})[i] ? `<div class="sc-note">${esc(sc.n[i])}</div>` : '')}</div>`).join('');
+  const head = judging ? '' : `<div class="sub">${sc.t ? ymd(sc.t) + ' の採点' : '前回の採点'}${sc.by ? '（' + esc(sc.by) + '）' : ''}</div>`;
+  const comment = judging ? `<label class="lbl">オーディション総合コメント<textarea class="field" data-scn="c" rows="3">${esc(sc.c || '')}</textarea></label>` : (sc.c ? `<dl class="kv"><dt>総合コメント</dt><dd>${esc(sc.c)}</dd></dl>` : '');
+  return `<div class="sec-t">採点表（100点満点）</div>${head}<div class="sc">${secs}
+    <div class="sc-tot" id="sc-tot"><span>合計 <b>${T.total}</b> / ${T.max}点</span><span class="sc-g">${esc(GRADE_T[g])}</span></div><div class="sc-rule">${scRule(it)}</div>${comment}
+    ${judging ? `<button type="button" class="btn" data-act="scSave">採点を途中保存</button>` : ''}</div>`;
+}
+function scSnap(it) { const sc = S.open.sc || { s: {}, n: {}, c: '' }, T = scTotals(sc); return Object.assign({}, sc, { total: T.total, grade: scGrade(it, T.total), t: Date.now() }); }
 function itemInfo(it, p, judging) {
+  if (isScored(it)) { const g = it.guide ? `<details class="guide"><summary>手順・ポイントを見る</summary><div class="g-body">${esc(it.guide)}</div></details>` : ''; return scoreSheet(it, p, judging) + g; }
   const crit = it.criteria || [];
   if (judging && (!S.open.checks || S.open.checks.length !== crit.length)) S.open.checks = crit.map((_, k) => !!(p.checks && p.checks[k]));
   const ck = S.open.checks || [];
@@ -570,6 +619,8 @@ document.addEventListener('click', async ev => {
     case 'cat': S.cat = S.cat === id ? '' : id; render(); { const g = document.querySelector('.list-head'); if (g && S.cat) g.scrollIntoView({ block: 'start', behavior: 'smooth' }); } break;
     case 'sf': S.sf = id; render(); break;
     case 'open': S.open = { sid: el.dataset.sid, iid: id }; renderSheet(); break;
+    case 'sc': { const k = el.dataset.k, n = Number(el.dataset.n); o.sc.s[k] = o.sc.s[k] === n ? undefined : n; if (o.sc.s[k] === undefined) delete o.sc.s[k]; renderSheet(); break; }
+    case 'scSave': { await upd(o.sid, o.iid, { scoreDraft: scSnap(itemOf(o.iid)) }, ''); toast('採点を保存しました'); break; }
     case 'close': S.open = null; renderSheet(); break;
     case 'viewStaff': S.viewStaff = id; S.cat = ''; render(); window.scrollTo(0, 0); break;
     case 'back': S.viewStaff = ''; render(); break;
@@ -590,14 +641,15 @@ document.addEventListener('click', async ev => {
     case 'request': await upd(o.sid, o.iid, { state: 'requested', requestedAt: Date.now(), staffNote: noteVal('note-staff') }, 'チェック申請'); toast('講師に申請しました'); break;
     case 'unrequest': await upd(o.sid, o.iid, { state: pOf(o.sid, o.iid).lectureAt || (pOf(o.sid, o.iid).practice || []).length ? 'lectured' : 'none' }, '申請を取り消し'); break;
     case 'pass': case 'redo': {
-      const ok = a === 'pass', it = itemOf(o.iid), p = pOf(o.sid, o.iid), ck = (o.checks || []).slice(), tm = $('judge-time') ? parseFloat($('judge-time').value) : NaN, note = noteVal('note-teacher');
+      let patch0 = null; const ok = a === 'pass', it = itemOf(o.iid), p = pOf(o.sid, o.iid), ck = (o.checks || []).slice(), tm = $('judge-time') ? parseFloat($('judge-time').value) : NaN, note = noteVal('note-teacher');
       const n = ck.filter(Boolean).length, of = (it.criteria || []).length;
       const h = { t: Date.now(), ok, n, of, time: isNaN(tm) ? null : tm, note };
-      const patch = { state: ok ? 'passed' : 'redo', teacherNote: note, checks: ck, history: (p.history || []).concat([h]).slice(-20) };
+      if (isScored(it)) { const snap = scSnap(it); h.score = snap.total; h.grade = snap.grade; patch0 = { lastScore: snap, scoreDraft: null, scores: (p.scores || []).concat([snap]).slice(-20) }; }
+      const patch = Object.assign({ state: ok ? 'passed' : 'redo', teacherNote: note, checks: ck, history: (p.history || []).concat([h]).slice(-20) }, patch0 || {});
       if (!isNaN(tm)) patch.timeMin = tm;
       if (ok) patch.passedAt = Date.now();
       await upd(o.sid, o.iid, patch, ok ? '合格' : 'やり直し'); toast(ok ? '合格にしました' : 'やり直しにしました');
-      if (ok) { S.open = null; renderSheet(); }
+      o.sc = null; if (ok) { S.open = null; renderSheet(); }
       break;
     }
     case 'cancelRedo': { if (!WHO.isOwner()) break; const p = pOf(o.sid, o.iid), h = (p.history || []).slice(); if (h.length && !h[h.length - 1].ok) h.pop();
@@ -645,6 +697,7 @@ document.addEventListener('change', ev => {
   const el = ev.target;
   if (el.dataset.chg === 'chk' && S.open) { S.open.checks[Number(el.dataset.k)] = el.checked; const h = $('jhint'); if (h) h.textContent = `　${S.open.checks.filter(Boolean).length}/${S.open.checks.length} 達成`; }
 });
+document.addEventListener('input', ev => { const el = ev.target; if (el.dataset.scn == null || !S.open || !S.open.sc) return; if (el.dataset.scn === 'c') S.open.sc.c = el.value; else (S.open.sc.n ||= {})[el.dataset.scn] = el.value; });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && S.open) { S.open = null; renderSheet(); } });
 document.addEventListener('submit', async ev => {
   if (ev.target.id !== 'login-form') return;
