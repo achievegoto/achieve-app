@@ -143,6 +143,14 @@ table.mx .rank { font-size: 10px; padding: 0 6px; }
 .sc-tot b { font-size: 26px; } .sc-g { font-size: 22px; padding: 2px 12px; border-radius: 10px; background: var(--surface); }
 .sc-note { font-size: 12px; white-space: pre-wrap; color: var(--ink); background: var(--warn-soft); border-radius: 8px; padding: 6px 8px; }
 .sc-rule { font-size: 11px; color: var(--muted); }
+.sc-hist { display: flex; flex-direction: column; gap: 8px; }
+.sc-past { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.sc-past > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; list-style: none; }
+.sc-past > summary::-webkit-details-marker { display: none; }
+.sc-past > summary::after { content: '開く ▾'; margin-left: auto; font-size: 11px; color: var(--muted); }
+.sc-past[open] > summary::after { content: '閉じる ▴'; }
+.sc-past[open] > summary { margin-bottom: 8px; }
+.sc-past b { font-size: 16px; } .sc-g2 { font-weight: 700; color: var(--info); }
 .sec-t { font-size: 12px; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
 .crit { list-style: none; padding: 0; margin: -6px 0 0; display: flex; flex-direction: column; gap: 6px; }
 .crit li { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
@@ -500,29 +508,36 @@ const SHEET = [
 const isScored = it => it && it.cat === 'MODEL' && /OD$/.test(it.title);
 const isMens = it => /メンズ/.test(it.title);
 const scKey = (i, j) => i + '_' + j;
-function scTotals(sc) { const v = (sc && sc.s) || {}; const secs = SHEET.map((sec, i) => ({ got: sec.items.reduce((a, x, j) => a + (Number(v[scKey(i, j)]) || 0), 0), max: sec.items.reduce((a, x) => a + x[1], 0) })); return { secs, total: secs.reduce((a, x) => a + x.got, 0), max: secs.reduce((a, x) => a + x.max, 0) }; }
+function scTotals(sc) { const v = (sc && sc.s) || {}, mx = (sc && sc.mx) || {}; const secs = SHEET.map((sec, i) => ({ got: sec.items.reduce((a, x, j) => a + (Number(v[scKey(i, j)]) || 0), 0), max: sec.items.reduce((a, x, j) => a + (mx[scKey(i, j)] != null ? mx[scKey(i, j)] : x[1]), 0) })); return { secs, total: secs.reduce((a, x) => a + x.got, 0), max: secs.reduce((a, x) => a + x.max, 0) }; }
 function scGrade(it, total) { const m = isMens(it); const [s, a, b] = m ? [85, 70, 60] : [90, 80, 70]; return total >= s ? 'S' : total >= a ? 'A' : total >= b ? 'B' : '再'; }
 const GRADE_T = { S: 'S（即デビュー）', A: 'A（合格）', B: 'B（条件付き合格・再確認）', '再': '再オーディション' };
 function scRule(it) { return isMens(it) ? 'メンズ：85〜S／70〜A／60〜B／60未満 再オーディション' : 'レディース：90〜S／80〜A／70〜B／70未満 再オーディション'; }
-function scoreSheet(it, p, judging) {
+function scoreSheet(it, p, judging, past) {
   if (judging) { if (!S.open.sc) S.open.sc = JSON.parse(JSON.stringify(p.scoreDraft || { s: {}, n: {}, c: '' })); }
-  const sc = judging ? S.open.sc : p.lastScore; if (!sc) return '';
+  const sc = judging ? S.open.sc : (past || p.lastScore); if (!sc) return '';
   const T = scTotals(sc), g = scGrade(it, T.total), v = sc.s || {};
   const secs = SHEET.map((sec, i) => `<div class="sc-sec"><div class="sc-h"><span>${esc(sec.t)}</span><span><b>${T.secs[i].got}</b> / ${T.secs[i].max}点</span></div>
-    ${sec.items.map(([name, max, sub], j) => { const cur = v[scKey(i, j)];
+    ${sec.items.map(([name, max0, sub], j) => { const cur = v[scKey(i, j)], max = !judging && sc.mx && sc.mx[scKey(i, j)] != null ? sc.mx[scKey(i, j)] : max0;
       return (sub ? `<div class="sc-sub">${esc(sub)}</div>` : '') + `<div class="sc-r"><span>${esc(name)}</span>${judging
         ? `<span class="sc-b">${Array.from({ length: max + 1 }, (_, n) => `<button type="button" data-act="sc" data-k="${scKey(i, j)}" data-n="${n}" aria-pressed="${cur === n}" aria-label="${esc(name)} ${n}点">${n}</button>`).join('')}</span>`
         : `<span class="sc-v">${cur == null ? '—' : cur} / ${max}</span>`}</div>`; }).join('')}
     ${judging ? `<textarea class="field" data-scn="${i}" placeholder="${esc(sec.t.slice(2))}のコメント（任意）" rows="2">${esc((sc.n || {})[i] || '')}</textarea>` : ((sc.n || {})[i] ? `<div class="sc-note">${esc(sc.n[i])}</div>` : '')}</div>`).join('');
-  const head = judging ? '' : `<div class="sub">${sc.t ? ymd(sc.t) + ' の採点' : '前回の採点'}${sc.by ? '（' + esc(sc.by) + '）' : ''}</div>`;
+  const head = judging || past ? '' : `<div class="sub">${sc.t ? ymd(sc.t) + ' の採点' : '前回の採点'}</div>`;
   const comment = judging ? `<label class="lbl">オーディション総合コメント<textarea class="field" data-scn="c" rows="3">${esc(sc.c || '')}</textarea></label>` : (sc.c ? `<dl class="kv"><dt>総合コメント</dt><dd>${esc(sc.c)}</dd></dl>` : '');
-  return `<div class="sec-t">採点表（100点満点）</div>${head}<div class="sc">${secs}
-    <div class="sc-tot" id="sc-tot"><span>合計 <b>${T.total}</b> / ${T.max}点</span><span class="sc-g">${esc(GRADE_T[g])}</span></div><div class="sc-rule">${scRule(it)}</div>${comment}
+  return `${past ? '' : `<div class="sec-t">${judging ? '今回の採点（100点満点）' : '採点表（100点満点）'}</div>`}${head}<div class="sc">${secs}
+    <div class="sc-tot"${judging ? ' id="sc-tot"' : ''}><span>合計 <b>${T.total}</b> / ${T.max}点</span><span class="sc-g">${esc(GRADE_T[g])}</span></div><div class="sc-rule">${scRule(it)}</div>${comment}
     ${judging ? `<button type="button" class="btn" data-act="scSave">採点を途中保存</button>` : ''}</div>`;
 }
-function scSnap(it) { const sc = S.open.sc || { s: {}, n: {}, c: '' }, T = scTotals(sc); return Object.assign({}, sc, { total: T.total, grade: scGrade(it, T.total), t: Date.now() }); }
+function scSnap(it) { const sc = S.open.sc || { s: {}, n: {}, c: '' }, T = scTotals(Object.assign({}, sc, { mx: null })), mx = {}; SHEET.forEach((sec, i) => sec.items.forEach((x, j) => mx[scKey(i, j)] = x[1])); return Object.assign({}, sc, { mx, total: T.total, grade: scGrade(it, T.total), t: Date.now() }); }
+function scoreHistory(it, p, judging) {
+  const L = (p.scores || []).length ? p.scores : (p.lastScore ? [p.lastScore] : []);
+  if (!L.length) return '';
+  const rows = L.map((sc, k) => ({ sc, k })).reverse().map(({ sc, k }, idx) => { const g = sc.grade || scGrade(it, sc.total || 0);
+    return `<details class="sc-past"${!judging && idx === 0 ? ' open' : ''}><summary><span>第${k + 1}回</span><span>${sc.t ? ymd(sc.t) : ''}</span><b>${sc.total ?? scTotals(sc).total}点</b><span class="sc-g2">${esc(g === '再' ? '再OD' : g)}</span>${sc.ok != null ? `<span class="pill p-${sc.ok ? 'passed' : 'redo'}">${sc.ok ? '合格' : 'やり直し'}</span>` : ''}</summary>${scoreSheet(it, p, false, sc)}</details>`; }).join('');
+  return `<div class="sec-t">これまでの採点（${L.length}回）</div><div class="sc-hist">${rows}</div>`;
+}
 function itemInfo(it, p, judging) {
-  if (isScored(it)) { const g = it.guide ? `<details class="guide"><summary>手順・ポイントを見る</summary><div class="g-body">${esc(it.guide)}</div></details>` : ''; return scoreSheet(it, p, judging) + g; }
+  if (isScored(it)) { const g = it.guide ? `<details class="guide"><summary>手順・ポイントを見る</summary><div class="g-body">${esc(it.guide)}</div></details>` : ''; return (judging ? scoreSheet(it, p, true) : '') + scoreHistory(it, p, judging) + g; }
   const crit = it.criteria || [];
   if (judging && (!S.open.checks || S.open.checks.length !== crit.length)) S.open.checks = crit.map((_, k) => !!(p.checks && p.checks[k]));
   const ck = S.open.checks || [];
@@ -644,7 +659,7 @@ document.addEventListener('click', async ev => {
       let patch0 = null; const ok = a === 'pass', it = itemOf(o.iid), p = pOf(o.sid, o.iid), ck = (o.checks || []).slice(), tm = $('judge-time') ? parseFloat($('judge-time').value) : NaN, note = noteVal('note-teacher');
       const n = ck.filter(Boolean).length, of = (it.criteria || []).length;
       const h = { t: Date.now(), ok, n, of, time: isNaN(tm) ? null : tm, note };
-      if (isScored(it)) { const snap = scSnap(it); h.score = snap.total; h.grade = snap.grade; patch0 = { lastScore: snap, scoreDraft: null, scores: (p.scores || []).concat([snap]).slice(-20) }; }
+      if (isScored(it)) { const snap = scSnap(it); snap.ok = ok; h.score = snap.total; h.grade = snap.grade; patch0 = { lastScore: snap, scoreDraft: null, scores: (p.scores || []).concat([snap]).slice(-20) }; }
       const patch = Object.assign({ state: ok ? 'passed' : 'redo', teacherNote: note, checks: ck, history: (p.history || []).concat([h]).slice(-20) }, patch0 || {});
       if (!isNaN(tm)) patch.timeMin = tm;
       if (ok) patch.passedAt = Date.now();
