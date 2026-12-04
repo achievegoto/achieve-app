@@ -533,7 +533,7 @@ function scoreHistory(it, p, judging) {
   const L = (p.scores || []).length ? p.scores : (p.lastScore ? [p.lastScore] : []);
   if (!L.length) return '';
   const rows = L.map((sc, k) => ({ sc, k })).reverse().map(({ sc, k }, idx) => { const g = sc.grade || scGrade(it, sc.total || 0);
-    return `<details class="sc-past"${!judging && idx === 0 ? ' open' : ''}><summary><span>第${k + 1}回</span><span>${sc.t ? ymd(sc.t) : ''}</span><b>${sc.total ?? scTotals(sc).total}点</b><span class="sc-g2">${esc(g === '再' ? '再OD' : g)}</span>${sc.ok != null ? `<span class="pill p-${sc.ok ? 'passed' : 'redo'}">${sc.ok ? '合格' : 'やり直し'}</span>` : ''}</summary>${scoreSheet(it, p, false, sc)}</details>`; }).join('');
+    return `<details class="sc-past"${!judging && idx === 0 ? ' open' : ''}><summary><span>第${k + 1}回</span><span>${sc.t ? ymd(sc.t) : ''}</span><b>${sc.total ?? scTotals(sc).total}点</b><span class="sc-g2">${esc(g === '再' ? '再OD' : g)}</span>${sc.ok != null ? `<span class="pill p-${sc.ok ? 'passed' : 'redo'}">${sc.ok ? '合格' : '再オーディション'}</span>` : ''}</summary>${scoreSheet(it, p, false, sc)}</details>`; }).join('');
   return `<div class="sec-t">これまでの採点（${L.length}回）</div><div class="sc-hist">${rows}</div>`;
 }
 function itemInfo(it, p, judging) {
@@ -567,8 +567,11 @@ function actionsFor(p, self, t) {
   if (t) {
     if (p.state === 'passed') b.push('<button type="button" class="btn danger" data-act="unpass">合格を取り消す</button>');
     else {
+      if (isScored(itemOf(S.open.iid))) { b.push('<button type="button" class="btn good" data-act="pass">合格で確定</button>'); b.push('<button type="button" class="btn danger" data-act="redo">再オーディションで確定</button>'); }
+      else {
       b.push('<button type="button" class="btn good" data-act="pass">合格にする</button>');
       if (p.state === 'requested') b.push('<button type="button" class="btn" data-act="redo">やり直し</button>');
+      }
       if (!p.lectureAt) b.push('<button type="button" class="btn" data-act="lecture">今日レクチャーした</button>');
     }
     if (WHO.isOwner()) {
@@ -663,7 +666,7 @@ document.addEventListener('click', async ev => {
       const patch = Object.assign({ state: ok ? 'passed' : 'redo', teacherNote: note, checks: ck, history: (p.history || []).concat([h]).slice(-20) }, patch0 || {});
       if (!isNaN(tm)) patch.timeMin = tm;
       if (ok) patch.passedAt = Date.now();
-      await upd(o.sid, o.iid, patch, ok ? '合格' : 'やり直し'); toast(ok ? '合格にしました' : 'やり直しにしました');
+      await upd(o.sid, o.iid, patch, ok ? '合格' : 'やり直し'); toast(ok ? '合格にしました' : (isScored(it) ? '再オーディションで確定しました' : 'やり直しにしました'));
       o.sc = null; if (ok) { S.open = null; renderSheet(); }
       break;
     }
