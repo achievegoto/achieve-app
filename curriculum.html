@@ -143,6 +143,7 @@ table.mx .rank { font-size: 10px; padding: 0 6px; }
 .sc-tot b { font-size: 26px; } .sc-g { font-size: 22px; padding: 2px 12px; border-radius: 10px; background: var(--surface); }
 .sc-note { font-size: 12px; white-space: pre-wrap; color: var(--ink); background: var(--warn-soft); border-radius: 8px; padding: 6px 8px; }
 .sc-rule { font-size: 11px; color: var(--muted); }
+.od-row .od-sc { flex-shrink: 0; font-size: 13px; } .od-row .od-sc b { font-size: 20px; }
 .sc-hist { display: flex; flex-direction: column; gap: 8px; }
 .sc-past { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
 .sc-past > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; list-style: none; }
@@ -406,13 +407,21 @@ function itemList(sid) {
   }).join('');
   return `<div class="list-head">${S.cat ? `<button type="button" class="btn small" data-act="cat" data-id="${esc(S.cat)}">‹ すべてのカテゴリ</button>` : ''}${filt}</div>` + (groups || '<div class="empty">該当する項目はありません</div>');
 }
+/* カットOD の採点履歴（1人分／全員の最近） */
+function odAttempts(sid) { const out = []; S.items.filter(isScored).forEach(it => { const p = pOf(sid, it.id); ((p.scores || []).length ? p.scores : (p.lastScore ? [p.lastScore] : [])).forEach((sc, k) => out.push({ it, sc, n: k + 1, sid })); }); return out.sort((a, b) => (b.sc.t || 0) - (a.sc.t || 0)); }
+function odRow(x, withName) { const g = x.sc.grade || scGrade(x.it, x.sc.total || 0), st = staffOf(x.sid);
+  return `<button type="button" class="row od-row" data-act="open" data-sid="${x.sid}" data-id="${x.it.id}"><div><div class="name">${withName && st ? esc(st.name) + '　' : ''}${esc(x.it.title)} <span class="sub">第${x.n}回</span></div><div class="sub"><span>${x.sc.t ? ymd(x.sc.t) : ''}</span>${x.sc.ok != null ? `<span class="pill p-${x.sc.ok ? 'passed' : 'redo'}">${x.sc.ok ? '合格' : '再オーディション'}</span>` : ''}</div></div><span class="od-sc"><b>${x.sc.total ?? scTotals(x.sc).total}</b>点 <span class="sc-g2">${esc(g === '再' ? '再' : g)}</span></span></button>`; }
+function odCard(sid) { const L = odAttempts(sid); if (!L.length) return '';
+  return `<section class="card"><div class="card-head"><h3>カットOD 採点履歴</h3><span class="sub">${L.length}回</span></div><div class="sub">タップすると、その回の採点表（項目ごとの点数・コメント）が見られます。</div><div class="list">${L.map(x => odRow(x, false)).join('')}</div></section>`; }
+function odRecentCard() { const L = S.staff.filter(st => !st.hidden).flatMap(st => odAttempts(st.id)).sort((a, b) => (b.sc.t || 0) - (a.sc.t || 0)); if (!L.length) return '';
+  return `<section class="card"><div class="card-head"><h3>カットOD 採点履歴（全員）</h3><span class="sub">新しい順</span></div><div class="list">${L.slice(0, S.odAll ? 200 : 8).map(x => odRow(x, true)).join('')}</div>${L.length > 8 ? `<button type="button" class="btn small" data-act="odAll">${S.odAll ? '少なく表示' : `すべて表示（${L.length}回）`}</button>` : ''}</section>`; }
 function meView() {
   if (!S.me || !staffOf(S.me)) return '<div class="empty">カリキュラムの対象ではありません。「全体」タブで全員の進み具合を見られます。</div>';
-  return progressCard(S.me) + catGrid(S.me) + itemList(S.me);
+  return progressCard(S.me) + odCard(S.me) + catGrid(S.me) + itemList(S.me);
 }
 function teacherView() {
   if (!S.teacher) return '<div class="empty">講師（管理者・オーナー）だけが使える画面です。</div>';
-  if (S.viewStaff && staffOf(S.viewStaff)) return `<button type="button" class="btn small" data-act="back" style="align-self:flex-start">‹ 一覧に戻る</button>` + progressCard(S.viewStaff) + catGrid(S.viewStaff) + itemList(S.viewStaff);
+  if (S.viewStaff && staffOf(S.viewStaff)) return `<button type="button" class="btn small" data-act="back" style="align-self:flex-start">‹ 一覧に戻る</button>` + progressCard(S.viewStaff) + odCard(S.viewStaff) + catGrid(S.viewStaff) + itemList(S.viewStaff);
   const reqs = requests();
   const reqCard = `<section class="card"><div class="card-head"><h3>チェック申請</h3><span class="sub">${reqs.length}件</span></div>
     ${reqs.length ? `<div class="list">${reqs.map(p => { const it = itemOf(p.itemId), st = staffOf(p.staffId); return `<button type="button" class="row" data-act="open" data-sid="${st.id}" data-id="${it.id}"><div><div class="name">${esc(st.name)} ${rankTag(st.id)}：${esc(it.title)}</div>
@@ -425,7 +434,7 @@ function teacherView() {
       <button type="button" class="btn" data-act="okAll">すべて承認する</button>` : '<div class="empty" style="padding:12px">承認待ちはありません</div>'}</section>`;
   const needImp = S.items.some(i => !i.criteria);
   const imp = needImp ? `<section class="card"><h3>合格基準・動画の取り込み</h3><div class="sub">各項目に合格基準・規定TIME・手順・ミルボン教育動画のリンクを入れます（記録は消えません）。</div><button type="button" class="btn primary" data-act="importV2">取り込む</button></section>` : '';
-  return WHO.badgeOffer() + imp + pendCard + reqCard + matrixCard(true) + staffAdmin();
+  return WHO.badgeOffer() + imp + pendCard + reqCard + odRecentCard() + matrixCard(true) + staffAdmin();
 }
 function matrixCard(clickable) {
   const cats = CATS.filter(c => S.items.some(i => i.cat === c));
@@ -437,7 +446,7 @@ function matrixCard(clickable) {
   </table></div>${clickable ? '<div class="sub">名前を押すと、その人の項目を開けます。</div>' : ''}</section>`;
 }
 function allView() {
-  if (S.viewStaff && staffOf(S.viewStaff)) return `<button type="button" class="btn small" data-act="back" style="align-self:flex-start">‹ 全員の一覧に戻る</button>${S.teacher ? '' : '<div class="note" style="background:var(--accent-soft);color:var(--accent)">確認用の表示です。記録の変更はできません。</div>'}` + progressCard(S.viewStaff) + catGrid(S.viewStaff) + itemList(S.viewStaff);
+  if (S.viewStaff && staffOf(S.viewStaff)) return `<button type="button" class="btn small" data-act="back" style="align-self:flex-start">‹ 全員の一覧に戻る</button>${S.teacher ? '' : '<div class="note" style="background:var(--accent-soft);color:var(--accent)">確認用の表示です。記録の変更はできません。</div>'}` + progressCard(S.viewStaff) + odCard(S.viewStaff) + catGrid(S.viewStaff) + itemList(S.viewStaff);
   return matrixCard(true) + reqSummary();
 }
 function reqSummary() {
@@ -537,7 +546,7 @@ function scoreHistory(it, p, judging) {
   return `<div class="sec-t">これまでの採点（${L.length}回）</div><div class="sc-hist">${rows}</div>`;
 }
 function itemInfo(it, p, judging) {
-  if (isScored(it)) { const g = it.guide ? `<details class="guide"><summary>手順・ポイントを見る</summary><div class="g-body">${esc(it.guide)}</div></details>` : ''; return (judging ? scoreSheet(it, p, true) : '') + scoreHistory(it, p, judging) + g; }
+  if (isScored(it)) { const g = it.guide ? `<details class="guide"><summary>手順・ポイントを見る</summary><div class="g-body">${esc(it.guide)}</div></details>` : ''; return scoreHistory(it, p, judging) + (judging ? scoreSheet(it, p, true) : '') + g; }
   const crit = it.criteria || [];
   if (judging && (!S.open.checks || S.open.checks.length !== crit.length)) S.open.checks = crit.map((_, k) => !!(p.checks && p.checks[k]));
   const ck = S.open.checks || [];
@@ -636,6 +645,7 @@ document.addEventListener('click', async ev => {
     case 'setMe': S.me = id; S.pickingMe = false; lsSet('cur.me', id); render(); window.scrollTo(0, 0); break;
     case 'cat': S.cat = S.cat === id ? '' : id; render(); { const g = document.querySelector('.list-head'); if (g && S.cat) g.scrollIntoView({ block: 'start', behavior: 'smooth' }); } break;
     case 'sf': S.sf = id; render(); break;
+    case 'odAll': S.odAll = !S.odAll; render(); break;
     case 'open': S.open = { sid: el.dataset.sid, iid: id }; renderSheet(); break;
     case 'sc': { const k = el.dataset.k, n = Number(el.dataset.n); o.sc.s[k] = o.sc.s[k] === n ? undefined : n; if (o.sc.s[k] === undefined) delete o.sc.s[k]; renderSheet(); break; }
     case 'scSave': { await upd(o.sid, o.iid, { scoreDraft: scSnap(itemOf(o.iid)) }, ''); toast('採点を保存しました'); break; }
