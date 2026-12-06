@@ -1514,11 +1514,9 @@ function orderCard(did, force) {
       </div></div>`).join('')}</div>
     ${others.length ? `<select class="field" id="add-${did}" data-chg="addLine" data-did="${did}" aria-label="商品を追加"><option value="">＋ 商品を追加</option>${catGroups(others, i => `<option value="${i.id}">${esc(i.name)}</option>`)}</select>` : ''}
     ${xbox}
-    ${d.url ? `<div class="sub">${esc(storeOf(S.store).full)}の発注です。サイトのログイン店舗を確認して、上の数量を注文してください。AI（Claudeなど）にカートへ入れてもらうときは、下の指示文をコピーして貼り付けてください。注文の確定は自分で押します。</div>
-    <textarea class="field msg" id="msg-${did}" readonly aria-label="AIに貼るカート入れの指示文">${esc(any ? aiText(did) : '')}</textarea>
+    ${d.url ? `<div class="sub">${esc(storeOf(S.store).full)}の発注です。サイトのログイン店舗を確認して、上の数量を注文してください。注文したら、必ず「発注済み」を押してください。</div>
     <div class="actions">
-      <button type="button" class="btn primary" id="copy-${did}" data-act="copy" data-did="${did}" ${any ? '' : 'disabled'}>AI用の指示文をコピー</button>
-      <a class="btn" id="site-${did}" href="${esc(d.url)}" target="_blank" rel="noopener">発注サイトを開く</a>
+      <a class="btn primary" id="site-${did}" href="${esc(d.url)}" target="_blank" rel="noopener">発注サイトを開く</a>
       <button type="button" class="btn" id="done-${did}" data-act="placed" data-did="${did}" ${dis}>サイトで注文したので発注済みにする</button>
     </div>` : isGotoDid(did) ? `<div class="sub gonote">後藤さん宛ては、一番上の「後藤さん宛て（まとめて）」でまとめて依頼できます。この分だけ先に依頼することもできます。</div>
     <div class="actions">${S.confirm === 'goto-' + did ? `<div class="sub" style="width:100%"><b>${esc(dealerOf(did).name)}を後藤さんに依頼します。よろしいですか？</b></div><button type="button" class="btn primary" id="done-${did}" data-act="placed" data-did="${did}" ${dis}>はい、依頼する</button><button type="button" class="btn" data-act="confirmNo">やめる</button>` : `<button type="button" class="btn" id="done-${did}" data-act="placed" data-did="${did}" ${dis}>この分だけ後藤さんに依頼する</button>`}</div>
