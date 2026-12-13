@@ -8,7 +8,7 @@
 <link rel="icon" href="attendance-icon.png?v=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="勤怠">
-<title>achieve 勤怠</title>
+<title>achieve 勤怠・シフト</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&family=Jost:wght@400;500&display=swap">
@@ -231,16 +231,88 @@ table.mx tr.grp td { color: var(--muted); font-size: 11px; padding-top: 12px; te
 .rank-o { font-size: 10px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); vertical-align: middle; }
 button.row:disabled { cursor: default; opacity: 1; }
 table.mx td.hot { font-weight: 700; } table.mx td.ok { color: var(--good); font-weight: 700; } table.mx td.warnc { background: var(--warn-soft); color: var(--warn); font-weight: 700; }
+
+/* ---- シフト（sh-） ---- */
+.sh { --off: #ecebf1; --paid: #d9f3f6; --paid-ink: #0d6a78; --pend: #fff6d6; --sa: #2a2a2a; --sl: #c0627a; --st: #4a6a8a; display: flex; flex-direction: column; gap: 12px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sh { --off: #2a2835; --paid: #173a40; --paid-ink: #8fdbe6; --pend: #3a3318; --sa: #d9d6d0; --sl: #e08ba0; --st: #86a9cc; } }
+.sh-sub { display: flex; gap: 4px; overflow-x: auto; }
+.sh-sub button { flex: none; border: 1px solid var(--line); background: var(--surface); padding: 6px 14px; border-radius: 99px; font-size: 13px; color: var(--muted); min-height: 36px; }
+.sh-sub button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 500; }
+.sh-dot { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 99px; background: var(--bad); color: #fff; font: 500 11px/18px var(--font-num); text-align: center; }
+.sh-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.sh-bar .sp { flex: 1; }
+.sh-mnav { display: flex; align-items: center; gap: 6px; }
+.sh-mnav b { font-family: var(--font-num); font-size: 18px; font-weight: 500; min-width: 112px; text-align: center; }
+.sh-mnav button { width: 36px; height: 36px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); }
+.sh-state { font-size: 12px; padding: 3px 10px; border-radius: 99px; background: var(--off); color: var(--muted); white-space: nowrap; }
+.sh-state.pub { background: var(--accent-soft); color: var(--accent); }
+.sh-state.dirty { background: var(--warn-soft); color: var(--warn); }
+.sh-ok { padding: 10px 12px; border-radius: 8px; background: var(--good-soft); color: var(--good); font-size: 13px; }
+.sh-warns { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.sh-warns li { font-size: 13px; padding: 7px 10px; border-radius: 8px; background: var(--bad-soft); color: var(--bad); }
+.sh-warns li.info { background: var(--warn-soft); color: var(--warn); }
+.sh details > summary { cursor: pointer; list-style: none; } .sh details > summary::-webkit-details-marker { display: none; }
+.sh-store { display: flex; flex-direction: column; gap: 6px; }
+.sh-store h2 { margin: 0; font-family: var(--font-num); font-size: 17px; font-weight: 600; color: var(--c); }
+.sh-tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); -webkit-overflow-scrolling: touch; }
+table.sh-g { border-collapse: separate; border-spacing: 0; font-size: 13px; }
+table.sh-g th, table.sh-g td { padding: 0; border-bottom: 1px solid var(--line); text-align: center; }
+table.sh-g thead th { font: 500 13px/1.1 var(--font-num); padding: 6px 0 5px; min-width: 34px; background: var(--surface); }
+table.sh-g thead th button { all: unset; display: block; width: 100%; cursor: pointer; }
+table.sh-g thead th small { display: block; font: 400 10px/1.3 var(--font-body); color: var(--muted); }
+table.sh-g thead th.sat small { color: #3b6db3; } table.sh-g thead th.sun small { color: var(--bad); }
+table.sh-g th.nm { position: sticky; left: 0; z-index: 2; background: var(--surface); text-align: left; padding: 0 8px; min-width: 92px; max-width: 110px; font: 500 13px/1.25 var(--font-body); border-right: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+table.sh-g th.nm small { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
+table.sh-g .cl { background: var(--off); }
+.sh-c { display: block; width: 34px; height: 38px; border: 0; background: none; font-size: 13px; font-weight: 500; padding: 0; color: var(--ink); }
+.sh-c.O { color: var(--muted); background: var(--off); font-weight: 400; }
+.sh-c.P { background: var(--paid); color: var(--paid-ink); }
+.sh-c.Q { background: var(--pend); color: var(--warn); }
+.sh-c.N { color: var(--line); }
+table.sh-g .bad { box-shadow: inset 0 -3px 0 var(--bad); }
+table.sh-g tr.sum td, table.sh-g tr.sum th { font: 500 12px/1 var(--font-num); color: var(--muted); padding: 8px 0; border-bottom: 0; }
+.sh-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); align-items: center; }
+.sh-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--line); }
+.sh-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.sh-cal .dw { text-align: center; font-size: 11px; color: var(--muted); }
+.sh-cal .dw:first-child { color: var(--bad); } .sh-cal .dw:last-child { color: #3b6db3; }
+.sh-day { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; min-height: 54px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sh-day .n { font: 500 14px/1 var(--font-num); }
+.sh-day .v { font-size: 12px; font-weight: 500; }
+.sh-day.W { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.sh-day.O { background: var(--off); color: var(--muted); }
+.sh-day.P { background: var(--paid); color: var(--paid-ink); border-color: var(--paid); }
+.sh-day.Q { background: var(--pend); color: var(--warn); }
+.sh-day.cl .v { color: var(--muted); } .sh-day.W.cl .v { color: var(--accent-ink); }
+.sh-day.blank { border: 0; background: none; }
+button.sh-day { cursor: pointer; }
+.sh-day.today { outline: 2px solid var(--sl); outline-offset: -2px; }
+.sh-li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; }
+.sh-li:last-child { border-bottom: 0; }
+.sh-li .name { font-weight: 500; }
+.sh-pill { font-size: 11px; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.sh-pill.done { background: var(--good-soft); color: var(--good); }
+.sh-pill.late { background: var(--bad-soft); color: var(--bad); }
+.sh-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.sh-seg button, .sh-wk button { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; min-height: 40px; font-size: 13px; padding: 0 2px; }
+.sh-seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 500; }
+.sh-wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.sh-wk button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 500; }
+.sh-num { display: flex; align-items: center; gap: 8px; }
+.sh-num button { width: 36px; height: 36px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); font-size: 18px; }
+.sh-num b { font: 500 20px/1 var(--font-num); min-width: 24px; text-align: center; }
+.sh-row2 { display: flex; gap: 8px; } .sh-row2 .btn { flex: 1; min-height: 44px; }
 </style>
 </head>
 <body>
 <header><div class="wrap head">
-  <div class="brand">achieve<small>勤怠</small></div>
+  <div class="brand">achieve<small>勤怠・シフト</small></div>
   <button type="button" class="who" id="who" data-act="whoSwitch" hidden></button>
 </div></header>
 <main class="wrap" id="main"><div class="empty">読み込んでいます</div></main>
 <nav id="nav" hidden><div class="wrap tabs" id="tabs"></div></nav>
 <div id="toast" hidden></div>
+<div id="sh-sheet"></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -269,6 +341,7 @@ function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; c
 
 const S = { user: undefined, ready: new Set(), staff: [], recs: [], reqs: [], pin: null, me: lsGet('att.me') || '', tab: 'me', admin: false,
   month: today().slice(0, 7), pickingMe: false, editStaff: null, err: '' };
+if (location.hash === '#shift') S.tab = 'shift';
 
 /* ---- 計算 ---- */
 const staffOf = id => S.staff.find(s => s.id === id);
@@ -310,10 +383,11 @@ function render() {
   if (S.tab === 'admin' && !S.admin) S.tab = 'me';
   $('nav').hidden = false;
   const n = pendingReqs().length;
-  $('tabs').style.gridTemplateColumns = `repeat(${S.admin ? 3 : 2}, 1fr)`;
-  $('tabs').innerHTML = [['me', '自分'], ['cal', '休みの予定']].concat(S.admin ? [['admin', '管理']] : []).map(([id, l]) => `<button type="button" id="tab-${id}" data-act="tab" data-id="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>${l}${id === 'admin' && n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
+  const shn = SH.isAdminDot();
+  $('tabs').style.gridTemplateColumns = `repeat(${S.admin ? 4 : 3}, 1fr)`;
+  $('tabs').innerHTML = [['me', '自分'], ['shift', 'シフト'], ['cal', '休みの予定']].concat(S.admin ? [['admin', '管理']] : []).map(([id, l]) => `<button type="button" id="tab-${id}" data-act="tab" data-id="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>${l}${id === 'admin' && n ? `<span class="badge">${n}</span>` : ''}${id === 'shift' && shn ? `<span class="badge">${shn}</span>` : ''}</button>`).join('');
   $('who').innerHTML = WHO.bar() + ' <span class="sw">切替</span>';
-  m.innerHTML = S.tab === 'me' ? meView() : S.tab === 'cal' ? calView() : adminView();
+  m.innerHTML = S.tab === 'me' ? meView() : S.tab === 'shift' ? SH.view() : S.tab === 'cal' ? calView() : adminView();
   WHO.badge(S.admin ? pendingReqs().length : S.reqs.filter(r => r.staffId === S.me && r.status !== 'pending' && r.status !== 'cancelled' && (r.decidedAt || 0) > Number(lsGet('att.seen') || 0)).length);
   if (S.tab === 'me' && !S.admin) lsSet('att.seen', String(Date.now()));
 }
@@ -370,7 +444,7 @@ function reportForm() {
 function reqRow(r, admin) {
   const st = staffOf(r.staffId), lead = Math.round((parse(r.date) - new Date(r.requestedAt).setHours(0, 0, 0, 0)) / 864e5);
   return `<div class="row"><div><div class="name">${admin ? esc(st ? st.name : '') + '：' : ''}${md(r.date)} ${KIND[r.kind]}${r.time ? ` ${r.time}${r.kind === 'late' ? '出勤' : '退勤'}` : ''}</div>
-    <div class="sub">${stPill(r)}<span>${new Date(r.requestedAt).getMonth() + 1}/${new Date(r.requestedAt).getDate()} 申請</span>${isLeave(r.kind) && lead < 30 ? `<span class="pill late">1か月前ルール外（${lead}日前）</span>` : ''}${r.note ? `<span>${esc(r.note)}</span>` : ''}</div></div>
+    <div class="sub">${stPill(r)}<span>${new Date(r.requestedAt).getMonth() + 1}/${new Date(r.requestedAt).getDate()} 申請</span>${isLeave(r.kind) && lead < 30 ? `<span class="pill late">1か月前ルール外（${lead}日前）</span>` : ''}${admin && r.status === 'pending' && isLeave(r.kind) ? (li => li ? `<span class="pill late">上限超え：同じ店の${li.t}がもう${li.names.length}人休み（${esc(li.names.join('・'))}）</span>` : '')(SH.limitInfo(r.staffId, r.date)) : ''}${r.note ? `<span>${esc(r.note)}</span>` : ''}</div></div>
     <div class="row-act">${admin && r.status === 'pending' ? `<button type="button" class="btn small good" data-act="approve" data-id="${r.id}">承認</button><button type="button" class="btn small" data-act="reject" data-id="${r.id}">却下</button>`
       : !admin && r.status === 'pending' ? `<button type="button" class="btn small" data-act="cancelReq" data-id="${r.id}">取り消す</button>` : ''}</div></div>`;
 }
@@ -565,12 +639,312 @@ document.addEventListener('change', ev => {
   if (ev.target.name === 'rc-type') { const t = ev.target.value, w = $('rc-time-w'); if (!w) return; w.style.visibility = t === 'late' || t === 'early' ? 'visible' : 'hidden'; $('rc-time-l').textContent = t === 'early' ? '退勤した時刻（必須）' : '出勤した時刻（必須）'; }
 });
 document.addEventListener('input', ev => {
-  if (ev.target.id === 'rq-date') { const d = ev.target.value, w = $('rq-warn'); if (!w) return; const n = d ? daysUntil(d) : 99; w.innerHTML = d && n < 30 ? `<div class="note">${n}日前の申請です。原則1か月前までなので、申請したら管理者に一言伝えてください。</div>` : ''; }
+  if (ev.target.id === 'rq-date') { const d = ev.target.value, w = $('rq-warn'); if (!w) return; const n = d ? daysUntil(d) : 99; const li = d ? SH.limitInfo(S.me, d) : null; w.innerHTML = (d && n < 30 ? `<div class="note">${n}日前の申請です。原則1か月前までなので、申請したら管理者に一言伝えてください。</div>` : '') + (li ? `<div class="note">この日は同じ店の${li.t}がもう${li.names.length}人有給の予定です（上限${li.lim}人）。管理者に相談してください。</div>` : ''); }
 });
 document.addEventListener('submit', async ev => {
   if (ev.target.id !== 'login-form') return; ev.preventDefault();
   try { await firebase.auth().signInWithEmailAndPassword($('lg-email').value.trim(), $('lg-pass').value); } catch (e) { $('lg-err').textContent = 'メールアドレスかパスワードが違います'; }
 });
+
+
+/* ==== シフト ====
+   名簿は att_staff、有給は att_rec（承認済み）・att_req（申請中）をそのまま使う。
+   shift_conf/main      … 役割（S/A/H/P）・いつもの出勤曜日・店舗の定休曜日・有給で休める上限
+   shift_month/YYYY-MM  … 下書き（cells）・その月だけの営業日の変更（open）・公開版（pub）
+   shift_req/YYYY-MM_ID … 時短社員・アルバイトの出勤日の提出 */
+const SH = (() => {
+  const STORES = [['hair', 'achieve', 'var(--sa)'], ['liss', 'Liss', 'var(--sl)'], ['till', 'till', 'var(--st)']];
+  const SN = { hair: 'achieve', liss: 'Liss', till: 'till' };
+  const TYPES = [['S', 'スタイリスト'], ['A', 'アシスタント'], ['H', '時短社員'], ['P', 'アルバイト'], ['', '対象外']];
+  const TS = { S: 'スタイリスト', A: 'アシスタント', H: '時短', P: 'バイト' };
+  const DOW = '日月火水木金土', ORDER = { S: 1, A: 2, H: 3, P: 4 };
+  const pad = n => String(n).padStart(2, '0');
+  const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const parse = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+  const today = () => iso(new Date());
+  const thisMonth = () => today().slice(0, 7);
+  const addM = (m, n) => { const d = parse(m + '-01'); return iso(new Date(d.getFullYear(), d.getMonth() + n, 1)).slice(0, 7); };
+  const mLabel = m => { const [y, mo] = m.split('-'); return `${y}年${Number(mo)}月`; };
+  const monthDays = m => { const d = parse(m + '-01'), out = []; while (iso(d).startsWith(m)) { out.push(iso(d)); d.setDate(d.getDate() + 1); } return out; };
+  const lastDay = m => monthDays(m).slice(-1)[0];
+  const md = s => { const d = parse(s); return `${d.getMonth() + 1}/${d.getDate()}（${DOW[d.getDay()]}）`; };
+  const mdt = t => { if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}`; };
+  const X = { ready: new Set(), conf: null, months: {}, reqs: [], sub: '', month: addM(thisMonth(), 1), myMonth: thisMonth(), subMonth: addM(thisMonth(), 2), draft: null, cfgStaff: '', askFn: null };
+
+  /* ---- 設定・名簿 ---- */
+  const DEF = { limit: { S: 1, A: 1 }, closed: { hair: [1, 2], liss: [1, 2], till: [1, 2] } };
+  const conf = () => { const c = X.conf || {}; return { staff: c.staff || {}, limit: Object.assign({}, DEF.limit, c.limit || {}), closed: Object.assign({}, DEF.closed, c.closed || {}) }; };
+  const sc = s => conf().staff[s.id] || {};
+  const typeOf = s => (s && sc(s).type) || '';
+  const baseDays = s => sc(s).days || [];
+  const active = () => S.staff.filter(s => !s.hidden);
+  const shiftStaff = store => active().filter(s => typeOf(s) && SN[s.store] && (!store || s.store === store))
+    .sort((a, b) => (ORDER[typeOf(a)] - ORDER[typeOf(b)]) || ((a.order || 0) - (b.order || 0)));
+  const me = () => WHO.me && S.staff.find(s => s.id === WHO.me.id);
+  const mdoc = m => X.months[m] || null;
+  function isOpen(store, d, doc) {
+    const ov = doc && doc.open && doc.open[store] ? doc.open[store][d] : undefined;
+    if (ov !== undefined) return !!ov;
+    return !(conf().closed[store] || []).includes(parse(d).getDay());
+  }
+  function leaveOn(sid, d) {
+    const r = S.recs.find(x => x.staffId === sid && x.date === d && (x.type === 'paid' || x.type === 'half'));
+    if (r) return r.type === 'paid' ? 'P' : 'PH';
+    const q = S.reqs.find(x => x.staffId === sid && x.date === d && x.status === 'pending' && ['full', 'am', 'pm'].includes(x.kind));
+    return q ? (q.kind === 'full' ? 'Q' : 'QH') : '';
+  }
+  const reqOf = (m, sid) => X.reqs.find(r => r.id === m + '_' + sid) || null;
+
+  /* 有給の上限：その日・その店・同じ役割で、ほかに有給（承認済み・申請中）の人 */
+  function limitInfo(sid, d) {
+    const s = S.staff.find(x => x.id === sid), t = typeOf(s);
+    if (!s || (t !== 'S' && t !== 'A') || !SN[s.store]) return null;
+    const others = shiftStaff(s.store).filter(o => o.id !== sid && typeOf(o) === t && leaveOn(o.id, d));
+    const lim = conf().limit[t];
+    return others.length >= lim ? { t: TS[t], lim, names: others.map(o => o.name) } : null;
+  }
+
+  /* ---- 自動作成・警告 ---- */
+  function generate(m) {
+    const doc = mdoc(m), cells = {};
+    for (const s of shiftStaff()) {
+      const t = typeOf(s), rq = reqOf(m, s.id), c = cells[s.id] = {};
+      for (const d of monthDays(m)) {
+        const open = isOpen(s.store, d, doc), wd = parse(d).getDay();
+        if (t === 'S' || t === 'A') c[d] = open ? 'W' : 'O';
+        else if (rq) c[d] = (rq.days || []).includes(d) ? 'W' : 'O';
+        else if (t === 'H') c[d] = open && baseDays(s).includes(wd) ? 'W' : 'O';
+        else c[d] = 'O';
+      }
+    }
+    return cells;
+  }
+  function warnings(m, cells, doc) {
+    const out = [], lim = conf().limit, days = monthDays(m);
+    cells = cells || {};
+    for (const [st, sn] of STORES) {
+      const list = shiftStaff(st);
+      for (const d of days) {
+        if (!isOpen(st, d, doc)) continue;
+        for (const t of ['S', 'A']) {
+          const off = list.filter(s => typeOf(s) === t && leaveOn(s.id, d));
+          if (off.length > lim[t]) out.push({ lv: 'bad', d, st, msg: `${md(d)} ${sn}：${TS[t]}の有給が${off.length}人（上限${lim[t]}人）${off.some(s => leaveOn(s.id, d).startsWith('Q')) ? '※申請中を含む' : ''}　${off.map(s => s.name).join('・')}` });
+        }
+        if (list.length && !list.some(s => cells[s.id] && cells[s.id][d] === 'W' && leaveOn(s.id, d) !== 'P')) out.push({ lv: 'bad', d, st, msg: `${md(d)} ${sn}：営業日なのに出勤者がいません` });
+      }
+      for (const s of list.filter(s => typeOf(s) === 'S' || typeOf(s) === 'A')) {
+        for (const d of days) {
+          if (parse(d).getDay() !== 1) continue;
+          const wk = [0, 1, 2, 3, 4, 5, 6].map(i => { const x = parse(d); x.setDate(x.getDate() + i); return iso(x); });
+          if (!wk[6].startsWith(m)) continue;
+          const off = wk.filter(x => cells[s.id] && cells[s.id][x] === 'O' && !leaveOn(s.id, x)).length;
+          if (off !== 2) out.push({ lv: 'bad', d, st, msg: `${s.name}（${sn}）：${md(wk[0])}〜${md(wk[6])}の公休が${off}日（週2日のルール）` });
+        }
+      }
+    }
+    for (const s of shiftStaff().filter(s => typeOf(s) === 'H' || typeOf(s) === 'P'))
+      if (!reqOf(m, s.id)) out.push({ lv: 'info', msg: `${s.name}：出勤日が未提出${typeOf(s) === 'H' ? '（いつもの曜日で作成）' : '（全日休みで作成）'}` });
+    return out;
+  }
+  function sameCells(a, b) {
+    a = a || {}; b = b || {};
+    for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[id] || {}, y = b[id] || {}; for (const d of new Set([...Object.keys(x), ...Object.keys(y)])) if (x[d] !== y[d]) return false; }
+    return true;
+  }
+  const sortObj = o => (!o || typeof o !== 'object') ? o : Object.keys(o).sort().reduce((r, k) => (r[k] = sortObj(o[k]), r), {});
+  const sameOpen = (a, b) => JSON.stringify(sortObj(a || {})) === JSON.stringify(sortObj(b || {}));
+
+  /* ---- 表示 ---- */
+  function cellView(sid, d, v) {
+    const lv = leaveOn(sid, d);
+    if (lv === 'P') return ['P', '有']; if (lv === 'PH') return ['P', '半'];
+    if (lv === 'Q') return ['Q', '有?']; if (lv === 'QH') return ['Q', '半?'];
+    if (v === 'W') return ['W', '出']; if (v === 'O') return ['O', '休'];
+    return ['N', '・'];
+  }
+  const nav = (k, m) => `<div class="sh-mnav"><button type="button" data-act="shMon" data-k="${k}" data-n="-1" aria-label="前の月">‹</button><b>${mLabel(m)}</b><button type="button" data-act="shMon" data-k="${k}" data-n="1" aria-label="次の月">›</button></div>`;
+  const legend = `<div class="sh-legend"><span><i style="background:var(--surface)"></i>出勤</span><span><i style="background:var(--off)"></i>休み・定休日</span><span><i style="background:var(--paid)"></i>有給（承認済み）</span><span><i style="background:var(--pend)"></i>有給の申請中</span></div>`;
+  const missingCount = () => shiftStaff().filter(s => (typeOf(s) === 'H' || typeOf(s) === 'P') && !reqOf(addM(thisMonth(), 2), s.id)).length;
+
+  function view() {
+    if (X.err) return `<div class="card"><div class="err">シフトを読み込めませんでした：${esc(X.err)}</div></div>`;
+    if (X.ready.size < 3) return '<div class="empty">読み込んでいます</div>';
+    const adm = WHO.isAdmin(), s = me(), t = typeOf(s);
+    if (!adm) return `<div class="sh">${myView()}${t === 'H' || t === 'P' ? reqView() : ''}</div>`;
+    const subs = [['table', 'シフト表'], ['sub', '提出状況'], ['conf', '設定'], ['me', '自分']];
+    if (!subs.some(x => x[0] === X.sub)) X.sub = 'table';
+    const n = missingCount();
+    const body = X.sub === 'table' ? tableView() : X.sub === 'sub' ? subView() : X.sub === 'conf' ? confView() : myView() + (t === 'H' || t === 'P' ? reqView() : '');
+    return `<div class="sh"><div class="sh-sub">${subs.map(([k, l]) => `<button type="button" data-act="shSub" data-k="${k}" aria-pressed="${X.sub === k}">${l}${k === 'sub' && n ? `<span class="sh-dot">${n}</span>` : ''}</button>`).join('')}</div>${body}</div>`;
+  }
+
+  function tableView() {
+    const m = X.month, doc = mdoc(m), cells = (doc && doc.cells) || null, pub = doc && doc.pub;
+    if (!shiftStaff().length) return `<div class="card"><h3>まず設定をしてください</h3><div class="sub">「設定」で、シフトに入れるスタッフの役割（スタイリスト・アシスタント・時短社員・アルバイト）を選ぶと、ここに表が出ます。</div><button type="button" class="btn primary" data-act="shSub" data-k="conf">設定を開く</button></div>`;
+    const dirty = cells && (!pub || !sameCells(cells, pub.cells) || !sameOpen(doc.open, pub.open));
+    const state = !cells ? '<span class="sh-state">未作成</span>' : !pub ? '<span class="sh-state dirty">下書き（未公開）</span>' : dirty ? '<span class="sh-state dirty">未反映の変更あり</span>' : `<span class="sh-state pub">公開中 ${mdt(pub.at)}</span>`;
+    const ws = cells ? warnings(m, cells, doc) : [], bad = new Set(ws.filter(w => w.d && w.st).map(w => w.st + w.d)), nb = ws.filter(w => w.lv === 'bad').length;
+    const days = monthDays(m);
+    const tables = cells ? STORES.map(([st, sn, c]) => {
+      const list = shiftStaff(st); if (!list.length) return '';
+      const head = days.map(d => { const w = parse(d).getDay(), op = isOpen(st, d, doc);
+        return `<th class="${op ? '' : 'cl'} ${w === 6 ? 'sat' : w === 0 ? 'sun' : ''} ${bad.has(st + d) ? 'bad' : ''}"><button type="button" data-act="shOpenDay" data-st="${st}" data-d="${d}" aria-label="${md(d)}の営業日を切り替え">${parse(d).getDate()}<small>${op ? DOW[w] : '定休'}</small></button></th>`; }).join('');
+      const rows = list.map(s => `<tr><th class="nm">${esc(s.name)}<small>${TS[typeOf(s)]}</small></th>${days.map(d => {
+        const [k, l] = cellView(s.id, d, cells[s.id] && cells[s.id][d]);
+        return `<td class="${isOpen(st, d, doc) ? '' : 'cl'}"><button type="button" class="sh-c ${k}" data-act="shCell" data-s="${s.id}" data-d="${d}">${l}</button></td>`; }).join('')}</tr>`).join('');
+      const sum = days.map(d => { const n = list.filter(s => cells[s.id] && cells[s.id][d] === 'W' && leaveOn(s.id, d) !== 'P').length; return `<td class="${isOpen(st, d, doc) ? '' : 'cl'} ${bad.has(st + d) ? 'bad' : ''}">${n || ''}</td>`; }).join('');
+      return `<section class="sh-store" style="--c:${c}"><h2>${sn}</h2><div class="sh-tw"><table class="sh-g"><thead><tr><th class="nm"> </th>${head}</tr></thead><tbody>${rows}<tr class="sum"><th class="nm">出勤人数</th>${sum}</tr></tbody></table></div></section>`;
+    }).join('') : '';
+    return `<div class="sh-bar">${nav('month', m)}<span class="sp"></span>${state}</div>
+      <div class="sh-bar"><button type="button" class="btn ${cells ? '' : 'primary'}" data-act="shGen">${cells ? '作り直す' : '自動作成'}</button>
+        <button type="button" class="btn primary" data-act="shPublish" ${cells && dirty ? '' : 'disabled'}>本番反映</button></div>
+      ${cells ? (ws.length ? `<details ${nb ? 'open' : ''} class="card"><summary><h3>${nb ? `ルールを守れていない所が ${nb} 件` : '確認事項'}${ws.length > nb ? `<span class="sub">　ほか${ws.length - nb}件</span>` : ''}</h3></summary><ul class="sh-warns">${ws.map(w => `<li class="${w.lv === 'info' ? 'info' : ''}">${esc(w.msg)}</li>`).join('')}</ul></details>` : '<div class="sh-ok">ルールはすべて守れています。</div>') : `<div class="card"><div class="sub">${mLabel(m)}のシフトはまだありません。「自動作成」を押すと、定休日・時短/アルバイトの提出・有給から表を作ります。</div></div>`}
+      ${tables}
+      ${cells ? legend + '<div class="sub">マスを押すと 出⇔休 が切り替わります（自動で保存）。日付を押すと、その店のその日を営業日⇔定休日に切り替えます。スタッフに見えるのは「本番反映」を押した時点の表です。</div>' : ''}`;
+  }
+
+  function subView() {
+    const m = X.subMonth, list = shiftStaff().filter(s => typeOf(s) === 'H' || typeOf(s) === 'P'), dl = lastDay(addM(m, -1)), miss = list.filter(s => !reqOf(m, s.id));
+    return `<div class="sh-bar">${nav('subMonth', m)}<span class="sp"></span><span class="sub">締切 ${md(dl)}</span></div>
+      <div class="card"><h3>時短社員・アルバイトの出勤日</h3>
+      ${list.length ? `<div>${list.map(s => { const r = reqOf(m, s.id); return `<div class="sh-li"><div><div class="name">${esc(s.name)}</div><div class="sub">${SN[s.store]}・${TS[typeOf(s)]}${r ? `・出勤 ${(r.days || []).length}日` : ''}</div></div>${r ? `<span class="sh-pill done">提出済み ${mdt(r.at)}</span>` : '<span class="sh-pill late">未提出</span>'}</div>`; }).join('')}</div>` : '<div class="sub">時短社員・アルバイトが設定されていません。</div>'}
+      ${miss.length ? '<button type="button" class="btn" data-act="shNudge">未提出の人への連絡文をコピー（LINE用）</button>' : ''}</div>
+      <div class="sub">スタイリスト・アシスタントは定休日が自動で休みになるので、提出はありません。</div>`;
+  }
+
+  function confView() {
+    const c = conf(), groups = STORES.map(([st, sn]) => [sn, active().filter(s => s.store === st)]).concat([['店舗未設定・所属なし', active().filter(s => !SN[s.store])]]).filter(g => g[1].length);
+    return `<div class="card"><h3>有給で休める人数（1店舗・1日あたり）</h3>
+        ${['S', 'A'].map(t => `<div class="sh-bar"><span style="min-width:110px">${TS[t]}</span><div class="sh-num"><button type="button" data-act="shLim" data-t="${t}" data-n="-1" aria-label="減らす">−</button><b>${c.limit[t]}</b><button type="button" data-act="shLim" data-t="${t}" data-n="1" aria-label="増やす">＋</button></div><span class="sub">人まで</span></div>`).join('')}
+        <div class="sub">超える日はシフト表と、有給の承認待ちに警告が出ます。</div></div>
+      <div class="card"><h3>定休日（曜日）</h3>
+        ${STORES.map(([st, sn]) => `<div class="group"><h2>${sn}</h2><div class="sh-wk">${[...DOW].map((w, i) => `<button type="button" data-act="shClosed" data-st="${st}" data-w="${i}" aria-pressed="${(c.closed[st] || []).includes(i)}">${w}</button>`).join('')}</div></div>`).join('')}
+        <div class="sub">臨時営業・臨時休業は、シフト表の日付を押して月ごとに切り替えます。</div></div>
+      <div class="card"><h3>スタッフの役割</h3><div class="sub">店舗は「管理」タブのスタッフ一覧で変えます。「対象外」の人はシフト表に出ません。</div>
+        ${groups.map(([gl, arr]) => `<div class="group"><h2>${esc(gl)}</h2><div>${arr.map(s => { const t = typeOf(s); return `<button type="button" class="sh-li" data-act="shEditStaff" data-id="${s.id}"><span class="name">${esc(s.name)}</span><span class="sub">${t ? TS[t] : '対象外'}${(t === 'H' || t === 'P') && baseDays(s).length ? '・' + baseDays(s).slice().sort().map(i => DOW[i]).join('') : ''}　›</span></button>`; }).join('')}</div></div>`).join('')}</div>`;
+  }
+  function drawStaffSheet() {
+    const s = S.staff.find(x => x.id === X.cfgStaff); if (!s) { $('sh-sheet').innerHTML = ''; return; }
+    const t = typeOf(s), d = baseDays(s);
+    $('sh-sheet').innerHTML = `<div class="sheet-bg" data-act="shCloseBg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+      <h3 id="shT">${esc(s.name)}</h3><div class="sub">${SN[s.store] || '店舗未設定（「管理」のスタッフ一覧で店舗を入れるとシフト表に出ます）'}</div>
+      <div class="sh-seg">${TYPES.map(([k, l]) => `<button type="button" data-act="shSetType" data-t="${k}" aria-pressed="${t === k}">${l}</button>`).join('')}</div>
+      ${t === 'H' || t === 'P' ? `<div class="sub">いつも出勤する曜日（提出画面にはじめから入ります）</div><div class="sh-wk">${[...DOW].map((w, i) => `<button type="button" data-act="shSetDay" data-w="${i}" aria-pressed="${d.includes(i)}">${w}</button>`).join('')}</div>` : ''}
+      <button type="button" class="btn primary" data-act="shClose" style="min-height:44px">閉じる</button></div></div>`;
+  }
+  async function saveConf(fn) {
+    const c = JSON.parse(JSON.stringify(conf())); fn(c); X.conf = c; render(); if (X.cfgStaff) drawStaffSheet();
+    await db.doc('shift_conf/main').set(c);
+  }
+
+  function calGrid(m, fn) {
+    const days = monthDays(m);
+    return `<div class="sh-cal">${[...DOW].map(w => `<div class="dw">${w}</div>`).join('')}${'<div class="sh-day blank"></div>'.repeat(parse(days[0]).getDay())}${days.map(fn).join('')}</div>`;
+  }
+  function myView() {
+    const s = me(), m = X.myMonth;
+    if (!s) return '';
+    const t = typeOf(s), doc = mdoc(m), pub = doc && doc.pub;
+    const head = `<div class="sh-bar">${nav('myMonth', m)}<span class="sp"></span>${pub ? `<span class="sub">公開 ${mdt(pub.at)}</span>` : ''}</div>`;
+    if (!t || !SN[s.store]) return head + '<div class="card"><div class="sub">シフトの対象になっていません。</div></div>';
+    const mine = pub && pub.cells && pub.cells[s.id];
+    if (!mine) return head + `<div class="card"><div class="sub">${mLabel(m)}のシフトはまだ公開されていません。</div></div>`;
+    let work = 0;
+    const cal = calGrid(m, d => { const [k, l] = cellView(s.id, d, mine[d]); if (k === 'W') work++; const op = isOpen(s.store, d, pub);
+      return `<div class="sh-day ${k} ${op ? '' : 'cl'} ${d === today() ? 'today' : ''}"><span class="n">${parse(d).getDate()}</span><span class="v">${l === '休' && !op ? '定休' : l}</span></div>`; });
+    return head + `<div class="card"><div class="sh-bar"><h3>${esc(s.name)}さんのシフト</h3><span class="sp"></span><span class="sub">${SN[s.store]}・出勤 ${work}日</span></div>${cal}${legend}<div class="sub">営業時間 9:00〜18:00（土日祝 9:00〜17:30）。有給は「自分」タブから申請します。</div></div>`;
+  }
+  function reqView() {
+    const s = me(), m = X.subMonth, t = typeOf(s), doc = mdoc(m), r = reqOf(m, s.id);
+    const dl = lastDay(addM(m, -1)), past = today() > dl, locked = !!(doc && doc.pub);
+    if (!X.draft || X.draft.m !== m) X.draft = { m, days: r ? [...(r.days || [])] : monthDays(m).filter(d => baseDays(s).includes(parse(d).getDay())) };
+    const sel = new Set(X.draft.days), changed = !r || JSON.stringify([...sel].sort()) !== JSON.stringify([...(r.days || [])].sort());
+    const cal = calGrid(m, d => { const on = sel.has(d), op = isOpen(s.store, d, doc);
+      return `<button type="button" class="sh-day ${on ? 'W' : ''} ${op ? '' : 'cl'}" data-act="shPick" data-d="${d}" ${locked ? 'disabled' : ''} aria-pressed="${on}"><span class="n">${parse(d).getDate()}</span><span class="v">${on ? '出勤' : op ? '' : '定休'}</span></button>`; });
+    return `<div class="sh-bar" style="margin-top:8px">${nav('subMonth', m)}<span class="sp"></span><span class="sub">締切 ${md(dl)}</span></div>
+      <div class="card"><h3>出勤日の提出</h3>
+      <div class="sub">${t === 'H' ? 'いつもの曜日がはじめから入っています。休みたい日は押して外してください。' : '出られる日を押してください。'}定休日も選べます。</div>
+      ${locked ? '<div class="note">この月はもう公開されています。変えたいときは管理者に連絡してください。</div>' : past ? '<div class="note">締切を過ぎています。提出はできますが、管理者にも連絡してください。</div>' : ''}
+      ${cal}
+      <div class="sh-bar"><span class="sub">出勤 ${sel.size}日${r ? `・提出済み ${mdt(r.at)}` : '・未提出'}</span><span class="sp"></span>
+      <button type="button" class="btn primary" data-act="shSubmit" ${locked || (!changed && r) ? 'disabled' : ''}>${r ? '出し直す' : '提出する'}</button></div></div>`;
+  }
+
+  /* ---- 操作 ---- */
+  function ask(title, body, ok, fn) {
+    $('sh-sheet').innerHTML = `<div class="sheet-bg" data-act="shCloseBg"><div class="sheet" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><div class="sub" style="font-size:14px">${esc(body)}</div>
+      <div class="sh-row2"><button type="button" class="btn" data-act="shClose">やめる</button><button type="button" class="btn primary" data-act="shAskOk">${esc(ok)}</button></div></div></div>`;
+    X.askFn = fn;
+  }
+  async function act(a, el, ev) {
+    switch (a) {
+      case 'shSub': X.sub = el.dataset.k; render(); scrollTo(0, 0); return;
+      case 'shMon': X[el.dataset.k] = addM(X[el.dataset.k], Number(el.dataset.n)); X.draft = null; render(); return;
+      case 'shCloseBg': if (ev.target !== el) return; // fallthrough
+      case 'shClose': $('sh-sheet').innerHTML = ''; X.cfgStaff = ''; X.askFn = null; return;
+      case 'shAskOk': { const f = X.askFn; $('sh-sheet').innerHTML = ''; X.askFn = null; if (f) await f(); return; }
+      case 'shGen': {
+        const m = X.month, doc = mdoc(m);
+        const go = async () => { await db.doc('shift_month/' + m).set({ cells: generate(m), gen: Date.now(), by: WHO.me.name }, { merge: true }); toast(`${mLabel(m)}を作りました`); };
+        if (doc && doc.cells) ask('作り直しますか？', '今の下書き（手直しした分も）を消して、もう一度自動で作ります。公開中の表は「本番反映」を押すまで変わりません。', '作り直す', go);
+        else await go();
+        return;
+      }
+      case 'shPublish': {
+        const m = X.month, doc = mdoc(m), nb = warnings(m, doc.cells, doc).filter(w => w.lv === 'bad').length;
+        ask(`${mLabel(m)}を本番反映しますか？`, (nb ? `まだルールを守れていない所が${nb}件あります。` : '') + 'スタッフの「シフト」タブに、今の表が表示されます。', '本番反映する', async () => {
+          await db.doc('shift_month/' + m).update({ pub: { cells: doc.cells, open: doc.open || {}, at: Date.now(), by: WHO.me.name } }); toast('公開しました');
+        });
+        return;
+      }
+      case 'shCell': {
+        const m = X.month, sid = el.dataset.s, d = el.dataset.d, lv = leaveOn(sid, d);
+        if (lv === 'P' || lv === 'Q') { toast('有給の日です。変えるときは「管理」タブで'); return; }
+        const cur = ((mdoc(m) || {}).cells || {})[sid] || {}, v = cur[d] === 'W' ? 'O' : 'W';
+        X.months[m].cells[sid] = Object.assign({}, cur, { [d]: v }); render();
+        await db.doc('shift_month/' + m).update(new firebase.firestore.FieldPath('cells', sid, d), v);
+        return;
+      }
+      case 'shOpenDay': {
+        const m = X.month, st = el.dataset.st, d = el.dataset.d, now = isOpen(st, d, mdoc(m));
+        ask(`${md(d)} ${SN[st]}`, now ? 'この日を臨時休業（定休日）にします。スタイリスト・アシスタントはこの日が休みになります。' : 'この日を臨時営業にします。スタイリスト・アシスタントはこの日が出勤になります（週の公休が足りるか、警告を見て調整してください）。', now ? '休業にする' : '営業日にする', async () => {
+          const upd = [new firebase.firestore.FieldPath('open', st, d), !now];
+          shiftStaff(st).filter(s => typeOf(s) === 'S' || typeOf(s) === 'A').forEach(s => upd.push(new firebase.firestore.FieldPath('cells', s.id, d), now ? 'O' : 'W'));
+          await db.doc('shift_month/' + m).update(...upd);
+        });
+        return;
+      }
+      case 'shNudge': {
+        const m = X.subMonth, miss = shiftStaff().filter(s => (typeOf(s) === 'H' || typeOf(s) === 'P') && !reqOf(m, s.id));
+        const txt = `【シフト】${mLabel(m)}の出勤日の提出がまだの方へ\n${miss.map(s => s.name + 'さん').join('、')}\n\n${md(lastDay(addM(m, -1)))}までに、勤怠アプリの「シフト」タブから出してください。\n${location.origin}${location.pathname}`;
+        try { await navigator.clipboard.writeText(txt); toast('コピーしました。LINEに貼り付けてください'); } catch (x) { toast('コピーできませんでした'); }
+        return;
+      }
+      case 'shLim': return saveConf(c => { c.limit[el.dataset.t] = Math.max(0, Math.min(9, c.limit[el.dataset.t] + Number(el.dataset.n))); });
+      case 'shClosed': return saveConf(c => { const st = el.dataset.st, w = Number(el.dataset.w), a = c.closed[st] || []; c.closed[st] = a.includes(w) ? a.filter(x => x !== w) : a.concat(w).sort(); });
+      case 'shEditStaff': X.cfgStaff = el.dataset.id; drawStaffSheet(); return;
+      case 'shSetType': return saveConf(c => { const id = X.cfgStaff; c.staff[id] = Object.assign({}, c.staff[id], { type: el.dataset.t }); });
+      case 'shSetDay': return saveConf(c => { const id = X.cfgStaff, w = Number(el.dataset.w), x = Object.assign({}, c.staff[id]), a = x.days || []; x.days = a.includes(w) ? a.filter(i => i !== w) : a.concat(w).sort(); c.staff[id] = x; });
+      case 'shPick': { const d = el.dataset.d, a = X.draft.days; X.draft.days = a.includes(d) ? a.filter(x => x !== d) : a.concat(d).sort(); render(); return; }
+      case 'shSubmit': {
+        const s = me(), m = X.subMonth;
+        await db.doc('shift_req/' + m + '_' + s.id).set({ staffId: s.id, month: m, days: [...X.draft.days].sort(), at: Date.now() });
+        toast('提出しました'); return;
+      }
+    }
+  }
+  document.addEventListener('click', async ev => {
+    const el = ev.target.closest('[data-act^="sh"]'); if (!el) return;
+    try { await act(el.dataset.act, el, ev); } catch (e) { toast('保存できませんでした：' + e.message); }
+  });
+  function listen(db, soft) {
+    const fail = e => { X.err = e.message; soft(); };
+    db.doc('shift_conf/main').onSnapshot(d => { X.conf = d.exists ? d.data() : null; X.ready.add('c'); soft(); if (X.cfgStaff) drawStaffSheet(); }, fail);
+    db.collection('shift_month').onSnapshot(q => { X.months = {}; q.docs.forEach(d => X.months[d.id] = d.data()); X.ready.add('m'); soft(); }, fail);
+    db.collection('shift_req').onSnapshot(q => { X.reqs = q.docs.map(d => Object.assign({ id: d.id }, d.data())); X.ready.add('q'); soft(); }, fail);
+  }
+  return { view, listen, limitInfo, missingCount, isAdminDot: () => WHO.isAdmin() ? missingCount() : 0 };
+})();
 
 /* ---- 接続 ---- */
 let db, started = false;
@@ -579,6 +953,7 @@ function listen() {
   const soft = () => { if (!typing()) render(); else S.dirty = true; };
   const fail = e => { S.err = e.message; render(); };
   WHO.init(db, soft);
+  SH.listen(db, soft);
   db.collection('att_staff').onSnapshot(s => { S.staff = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.order || 0) - (b.order || 0)); S.ready.add('s'); soft(); }, fail);
   db.collection('att_rec').onSnapshot(s => { S.recs = s.docs.map(d => Object.assign({ id: d.id }, d.data())); S.ready.add('r'); soft(); }, fail);
   db.collection('att_req').onSnapshot(s => { S.reqs = s.docs.map(d => Object.assign({ id: d.id }, d.data())); S.ready.add('q'); soft(); }, fail);
