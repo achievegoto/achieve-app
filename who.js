@@ -8,6 +8,10 @@
   const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const get = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (x) { return null; } };
   const put = v => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (x) {} };
+  /* オーナーの端末：一度オーナーとして入ると覚えておき、他の人にもPINなしで入れる */
+  const KEY_O = 'achieve.owner';
+  const getO = () => { try { return JSON.parse(localStorage.getItem(KEY_O) || 'null'); } catch (x) { return null; } };
+  const putO = v => { try { v ? localStorage.setItem(KEY_O, JSON.stringify(v)) : localStorage.removeItem(KEY_O); } catch (x) {} };
   async function hash(id, pin) {
     const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('achieve:' + id + ':' + String(pin).trim()));
     return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -25,9 +29,16 @@
         this.ready = true; this.check(); this.onChange();
       }, err => { this.err = err.message; this.onChange(); });
     },
+    ownerDevice() {
+      const o = getO(), p = o && this.list.find(x => x.id === o.id);
+      return !!(p && !p.hidden && p.role === 'owner' && p.pinHash && p.pinHash === o.h);
+    },
     check() {
       const s = get(), p = s && this.list.find(x => x.id === s.id);
+      if (p && !p.hidden && s.as && this.ownerDevice()) { this.me = p; this.as = p.role !== 'owner'; return; }
+      this.as = false;
       this.me = p && !p.hidden && p.pinHash && p.pinHash === s.h ? p : null;
+      if (this.me && this.me.role === 'owner') putO({ id: p.id, h: s.h });
     },
     gate() {
       if (!this.ready) return '<div class="empty">読み込んでいます</div>';
@@ -46,9 +57,10 @@
           <button type="button" class="btn small" data-act="whoBack">名前を選び直す</button></section>`;
       }
       const groups = this.byStore(this.active());
-      return `<section class="card"><h3>あなたはだれですか？</h3><div class="sub">名前を選んで、自分のPINを入れてください。この端末では次から自動で入ります。</div>
+      const od = this.ownerDevice();
+      return `<section class="card"><h3>${od ? 'だれとして入りますか？' : 'あなたはだれですか？'}</h3><div class="sub">${od ? 'オーナーの端末なので、名前を押すだけで（PINなしで）その人として入れます。' : '名前を選んで、自分のPINを入れてください。この端末では次から自動で入ります。'}</div>
         ${groups.map(([l, arr]) => `<div class="group"><h2>${e(l)}</h2><div class="chips">${arr.map(p => `<button type="button" class="chip" data-act="whoPick" data-id="${p.id}">${e(p.name)}</button>`).join('')}</div></div>`).join('')}
-        <div class="sub">名前がないときは、管理者に追加してもらってください。</div></section>`;
+        <div class="sub">名前がないときは、管理者に追加してもらってください。</div>${od ? '<button type="button" class="btn small" data-act="whoForget">この端末のオーナー登録を外す</button>' : ''}</section>`;
     },
     setupView() {
       return `<section class="card login"><h3>オーナーの登録</h3>
@@ -70,13 +82,15 @@
     },
     bar() {
       if (!this.me) return '';
-      return `${e(this.me.name)}<small>${ROLE[this.me.role || 'staff']}</small>`;
+      return `${e(this.me.name)}<small>${this.as ? 'オーナーが代理' : ROLE[this.me.role || 'staff']}</small>`;
     },
     async handle(act, el) {
       const $ = id => document.getElementById(id);
       this.err = '';
       switch (act) {
-        case 'whoPick': this.pickId = el.dataset.id; this.step = 'pin'; this.onChange(); setTimeout(() => $('who-pin') && $('who-pin').focus(), 50); return true;
+        case 'whoForget': putO(null); put(null); this.me = null; this.step = 'pick'; this.onChange(); return true;
+        case 'whoPick': if (this.ownerDevice()) { const o = getO(); put(el.dataset.id === o.id ? { id: o.id, h: o.h } : { id: el.dataset.id, as: true }); this.step = 'pick'; this.check(); this.onChange(); return true; }
+          this.pickId = el.dataset.id; this.step = 'pin'; this.onChange(); setTimeout(() => $('who-pin') && $('who-pin').focus(), 50); return true;
         case 'whoBadge': try { await Notification.requestPermission(); } catch (x) {} this.onChange(); return true;
         case 'whoBack': this.step = 'pick'; this.onChange(); return true;
         case 'whoOut': put(null); this.me = null; this.step = 'pick'; this.onChange(); return true;
