@@ -669,6 +669,8 @@ function render() {
   const a = document.activeElement, fid = a && a.id;
   { const lk = saLockStore(); if (lk) { if (S.store !== lk || S.tab !== 'stock' || S.allView || S.pend || S.gotoView) { S.store = lk; S.tab = 'stock'; S.allView = false; S.pend = false; S.gotoView = false; shell(); } S.saOpen = true; m.innerHTML = saLockView(lk); S.dirty = false; return; } }
   { const rk = recvLockStore(); if (rk) { if (S.store !== rk || S.tab !== 'stock' || S.allView || !S.pend || S.gotoView) { S.store = rk; S.tab = 'stock'; S.allView = false; S.pend = true; S.pendAll = false; S.gotoView = false; shell(); } m.innerHTML = recvLockView(rk); S.dirty = false; return; } }
+  { const dk = dueLockStore(); if (dk) { if (S.store !== dk || (S.tab !== 'order' && S.tab !== 'stock') || S.allView || S.pend || S.gotoView) { S.store = dk; if (S.tab !== 'order') S.tab = 'stock'; S.allView = false; S.pend = false; S.gotoView = false; shell(); }
+      if (S.tab !== 'order') { m.innerHTML = `<section class="due"><div class="due-h">🔒 発注を済ませてください（${esc(storeOf(dk).short)}）</div><div class="due-b">日曜18:30の発注締めのあと、まだ発注（後藤さんへの依頼）が終わっていないディーラーがあります。ディーラーごとに「まだ → 開いて発注する」「発注したのに押し忘れた」「今回は発注しない」のどれかを押してください。<b>全部終わるまで、発注タブ以外は使えません。</b></div></section>` + dueBanner(); S.dirty = false; return; } } }
   m.innerHTML = notes() + copyBanner() + (() => { const t = dueBanner() + saDueBanner(); return t ? `<div class="todo"><div class="todo-h">📋 やること</div>${t}</div>` : ''; })() + ({ stock: viewStock, order: viewOrder, history: viewHistory, items: viewItems }[S.tab])();
   WHO.badge(shortItems(S.store).length);
   if (S.tab === 'stock' && $('stock-list')) { $('stock-list').innerHTML = stockList(); fillScan(); }
@@ -689,6 +691,13 @@ function pendingIds(store) {
 function pendingOf(store) { return pendingIds(store).map(did => dealerOf(did).name); }
 /* 締めのあとも発注されていないディーラー：締めの3日前（木曜18:30）以降にその店・ディーラーの発注が無く、今も発注する商品があるもの。「今回は発注しない」にしたものは除く */
 let dueCache = null;
+/* 発注締めのあとの未発注：オーナー以外は、どれかを押すまで発注タブ以外を使えない */
+function dueLockStore() {
+  if (!window.WHO || !WHO.me || WHO.isOwner() || S.readOnly) return '';
+  const st = myStore() || S.store; if (!st || st === 'tonari') return '';
+  const prev = S.store; S.store = st; let L = []; try { L = dueList(); } finally { S.store = prev; }
+  return L.length ? st : '';
+}
 function dueList() {
   if (S.store === 'tonari' && !WHO.isOwner()) return [];
   const ck = S.store + '|' + (WHO.isOwner() ? 1 : 0);
@@ -2019,9 +2028,9 @@ document.addEventListener('click', async ev => {
   if (await WHO.handle(act, b)) return;
   switch (act) {
     case 'allView': S.allView = true; S.tab = 'stock'; S.cat = ''; S.big = ''; render(); window.scrollTo(0, 0); break;
-    case 'store': if (saLockStore() && id !== saLockStore()) { toast('先に店販の販売分を処理してください'); break; } if (recvLockStore() && id !== recvLockStore()) { toast('先に入荷待ちを確認してください'); break; } S.allView = false; S.store = id; S.confirm = ''; S.unlocked = false; try { localStorage.setItem('achieve-store', id); } catch (e) {} render(); break;
+    case 'store': if (dueLockStore() && id !== dueLockStore()) { toast('先に発注を済ませてください'); break; } if (saLockStore() && id !== saLockStore()) { toast('先に店販の販売分を処理してください'); break; } if (recvLockStore() && id !== recvLockStore()) { toast('先に入荷待ちを確認してください'); break; } S.allView = false; S.store = id; S.confirm = ''; S.unlocked = false; try { localStorage.setItem('achieve-store', id); } catch (e) {} render(); break;
     case 'pickAdd': { const it = S.items.find(i => i.id === id); bumpDraft(b.dataset.did, id, 1); toast((it ? it.name : '商品') + 'を発注に追加しました'); render(); break; }
-    case 'tab': if (saLockStore() && id !== 'stock') { toast('先に店販の販売分を処理してください'); break; } if (recvLockStore()) { toast('先に入荷待ちを確認してください'); break; } S.tab = id; S.pend = false; S.gotoView = false; if (id !== 'stock') S.allView = false; S.unlocked = false; S.editing = null; S.confirm = ''; S.formErr = ''; render(); window.scrollTo(0, 0); break;
+    case 'tab': if (dueLockStore() && id !== 'order' && id !== 'stock') { toast('先に発注を済ませてください'); break; } if (saLockStore() && id !== 'stock') { toast('先に店販の販売分を処理してください'); break; } if (recvLockStore()) { toast('先に入荷待ちを確認してください'); break; } S.tab = id; S.pend = false; S.gotoView = false; if (id !== 'stock') S.allView = false; S.unlocked = false; S.editing = null; S.confirm = ''; S.formErr = ''; render(); window.scrollTo(0, 0); break;
     case 'lock': if (!S.unlocked && !confirmOther()) break; S.unlocked = !S.unlocked; armLock(); render(); break;
     case 'inc': armLock(); setQty(S.store, id, qtyOf(S.store, id) + 1); if (onOrder(S.store, id) > 0 && !(S.incHint ||= new Set()).has(id)) { S.incHint.add(id); toast('この商品は入荷待ちがあります。届いた分は「入荷待ち」から入荷してください'); } render(); break;
     case 'dec': armLock(); setQty(S.store, id, qtyOf(S.store, id) - 1); render(); break;
