@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4b2a7b">
+<link rel="apple-touch-icon" href="curriculum-icon.png?v=1">
+<link rel="icon" href="curriculum-icon.png?v=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="カリキュラム">
+<title>achieve カリキュラム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&family=Jost:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f4f4f7; --surface: #ffffff; --line: #e2e1e9; --ink: #1d1b26; --muted: #6a6778;
+  --accent: #54347e; --accent-ink: #ffffff; --accent-soft: #eee8f6;
+  --bad: #b3261e; --bad-soft: #fbe9e7; --warn: #8a5a00; --warn-soft: #fbf0d9; --good: #1f6b4a; --good-soft: #e3f2ea; --info: #1d5fa8; --info-soft: #e4eefa;
+  --font-body: "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-num: "Jost", "IBM Plex Sans JP", "Hiragino Sans", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15141b; --surface: #1f1d28; --line: #33303f; --ink: #efedf5; --muted: #a29eb2;
+  --accent: #c4a6ea; --accent-ink: #1d1529; --accent-soft: #2f2740;
+  --bad: #ff9b90; --bad-soft: #3f2220; --warn: #eec26e; --warn-soft: #3a2e16; --good: #7fd3ab; --good-soft: #1b3429; --info: #8cbcf2; --info-soft: #1b2a3d;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1f1d28; --line: #33303f; --ink: #efedf5; --muted: #a29eb2;
+  --accent: #c4a6ea; --accent-ink: #1d1529; --accent-soft: #2f2740;
+  --bad: #ff9b90; --bad-soft: #3f2220; --warn: #eec26e; --warn-soft: #3a2e16; --good: #7fd3ab; --good-soft: #1b3429; --info: #8cbcf2; --info-soft: #1b2a3d;
+  color-scheme: dark }
+* { box-sizing: border-box }
+html { padding: env(safe-area-inset-top, 0px) 0 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 760px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--surface); border-bottom: 1px solid var(--line); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 12px; }
+.brand { font-family: var(--font-num); font-size: 20px; letter-spacing: .08em; display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.brand small { font-family: var(--font-body); font-size: 12px; letter-spacing: .04em; color: var(--muted); }
+.who { border: 1px solid var(--line); background: var(--bg); border-radius: 99px; padding: 5px 12px; font-size: 13px; white-space: nowrap; }
+main { padding-block: 16px 104px; display: flex; flex-direction: column; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card h3 { margin: 0; font-size: 16px; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.big { font-family: var(--font-num); font-size: 30px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1; }
+.big small { font-size: 14px; color: var(--muted); margin-left: 4px; }
+.field, select.field, textarea.field { width: 100%; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+textarea.field { min-height: 72px; resize: vertical; }
+label.lbl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { flex: none; border: 1px solid var(--line); background: var(--surface); padding: 5px 12px; border-radius: 99px; font-size: 13px; color: var(--muted); }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+.group { display: flex; flex-direction: column; gap: 6px; }
+.group h2 { font-size: 12px; letter-spacing: .08em; color: var(--muted); font-weight: 500; margin: 0; display: flex; justify-content: space-between; }
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 11px 14px; width: 100%; text-align: left; border: 0; background: transparent; }
+.row + .row { border-top: 1px solid var(--line); }
+button.row:hover { background: var(--bg); }
+.name { font-weight: 500; overflow-wrap: anywhere; }
+.sub { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+.p-none { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.p-lectured, .p-redo { background: var(--info-soft); color: var(--info); }
+.p-requested { background: var(--warn-soft); color: var(--warn); }
+.p-passed { background: var(--good-soft); color: var(--good); }
+.p-late { background: var(--bad-soft); color: var(--bad); }
+.p-std { background: var(--accent-soft); color: var(--accent); }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 10px 16px; border-radius: 8px; font-weight: 500; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.good { background: var(--good); border-color: var(--good); color: var(--surface); }
+.btn.danger { color: var(--bad); }
+.btn.small { padding: 6px 12px; font-size: 13px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions .btn { flex: 1 1 140px; }
+.empty { padding: 32px 16px; text-align: center; color: var(--muted); }
+.note { padding: 10px 12px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); font-size: 13px; }
+.err { color: var(--bad); font-size: 13px; }
+.bars { display: flex; flex-direction: column; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 3.6em; gap: 10px; align-items: center; font-size: 13px; border: 0; background: none; padding: 0; text-align: left; }
+.bar { height: 10px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; display: flex; }
+.bar i { display: block; height: 100%; }
+.bar i.g { background: var(--good); } .bar i.w { background: var(--warn); } .bar i.b { background: var(--info); }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; text-align: right; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: 0; }
+.legend .lg::before { background: var(--good); } .legend .lw::before { background: var(--warn); } .legend .lb::before { background: var(--info); }
+.tbl-wrap { overflow-x: auto; margin: 0 -14px; padding: 0 14px; }
+table.mx { border-collapse: collapse; font-size: 12px; min-width: 100%; }
+table.mx th, table.mx td { padding: 7px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; text-align: center; }
+table.mx th:first-child, table.mx td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
+table.mx thead th { color: var(--muted); font-weight: 500; }
+table.mx td.cell { font-family: var(--font-num); }
+table.mx td.full { color: var(--good); font-weight: 700; }
+table.mx tr.click { cursor: pointer; }
+table.mx tr.click:hover td { background: var(--bg); }
+.kv { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 6px 10px; font-size: 13px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; overflow-wrap: anywhere; }
+.log { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+.sheet-bg { position: fixed; inset: 0; z-index: 30; background: rgba(10, 8, 20, .45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--surface); width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto; border-radius: 16px 16px 0 0; padding: 18px max(16px, env(safe-area-inset-left, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 14px; }
+.sheet h3 { margin: 0; font-size: 18px; }
+.sheet .x { position: sticky; top: 0; align-self: flex-end; margin-bottom: -40px; }
+.prac { display: flex; align-items: center; gap: 12px; }
+.prac .big { min-width: 2.2em; text-align: center; }
+nav { position: fixed; inset: auto 0 0; z-index: 9; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+.tabs button { position: relative; border: 0; background: transparent; padding: 15px 0; font-size: 14px; color: var(--muted); }
+.tabs button[aria-current="page"] { color: var(--accent); font-weight: 700; box-shadow: inset 0 2px 0 var(--accent); }
+.badge { position: absolute; top: 6px; margin-left: 4px; background: var(--bad); color: #fff; font-size: 10px; border-radius: 99px; padding: 0 6px; font-weight: 700; }
+#toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 40; background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: 13px; max-width: calc(100% - 32px); }
+.login { max-width: 420px; margin: 24px auto; }
+.tile.off { background: var(--bg); border-style: dashed; color: var(--muted); }
+.tile.off .btn { align-self: flex-start; }
+.row-act { display: flex; gap: 6px; }
+.who small { font-size: 10px; color: var(--muted); margin-left: 4px; } .who .sw { font-size: 11px; color: var(--accent); margin-left: 6px; }
+
+.rank { display: inline-block; vertical-align: middle; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; white-space: nowrap; letter-spacing: .02em; }
+.rk0 { background: #eceaf2; color: #5d5a6b; } .rk1 { background: #e4eefa; color: #1d5fa8; } .rk2 { background: #e3f2ea; color: #1f6b4a; }
+.rk3 { background: #fbf0d9; color: #8a5a00; } .rk4 { background: #f6e3ef; color: #9a2f6c; } .rk5 { background: #54347e; color: #fff; }
+.hero .rank { font-size: 12px; background: #fff; color: #54347e; }
+.rk-t { font-size: 10px; opacity: .75; margin-left: 2px; }
+table.mx .rank { font-size: 10px; padding: 0 6px; }
+
+.sc { display: flex; flex-direction: column; gap: 10px; }
+.sc-sec { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.sc-h { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; font-size: 14px; }
+.sc-h b { font-size: 16px; } .sc-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.sc-r { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.sc-r > span { min-width: 0; }
+.sc-b { display: flex; gap: 4px; flex-shrink: 0; }
+.sc-b button { min-width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.sc-b button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.sc-v { font-variant-numeric: tabular-nums; font-weight: 600; flex-shrink: 0; }
+.sc-tot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; border-radius: 12px; background: var(--info-soft); color: var(--info); font-weight: 700; }
+.sc-tot b { font-size: 26px; } .sc-g { font-size: 22px; padding: 2px 12px; border-radius: 10px; background: var(--surface); }
+.sc-note { font-size: 12px; white-space: pre-wrap; color: var(--ink); background: var(--warn-soft); border-radius: 8px; padding: 6px 8px; }
+.sc-rule { font-size: 11px; color: var(--muted); }
+.od-row .od-sc { flex-shrink: 0; font-size: 13px; } .od-row .od-sc b { font-size: 20px; }
+.sc-hist { display: flex; flex-direction: column; gap: 8px; }
+.sc-past { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.sc-past > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; list-style: none; }
+.sc-past > summary::-webkit-details-marker { display: none; }
+.sc-past > summary::after { content: '開く ▾'; margin-left: auto; font-size: 11px; color: var(--muted); }
+.sc-past[open] > summary::after { content: '閉じる ▴'; }
+.sc-past[open] > summary { margin-bottom: 8px; }
+.sc-past b { font-size: 16px; } .sc-g2 { font-weight: 700; color: var(--info); }
+.sec-t { font-size: 12px; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
+.crit { list-style: none; padding: 0; margin: -6px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.crit li { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.crit .cn { font-family: var(--font-num); color: var(--accent); font-weight: 500; min-width: 1em; }
+.crit label { display: flex; gap: 10px; align-items: flex-start; width: 100%; cursor: pointer; }
+.crit input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--good); flex: none; margin: 1px 0 0; }
+.guide { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.guide summary { cursor: pointer; font-weight: 500; font-size: 14px; color: var(--accent); }
+.g-body { white-space: pre-wrap; font-size: 13px; margin-top: 8px; overflow-wrap: anywhere; }
+.links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
+.links .btn { text-decoration: none; color: var(--accent); }
+.hist { display: flex; flex-direction: column; gap: 6px; margin-top: -6px; }
+.h-row { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 12px; color: var(--muted); }
+.h-note { width: 100%; color: var(--ink); font-size: 13px; }
+
+.hero { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #1a6e8e)); color: #fff; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.hero-top { display: flex; align-items: center; gap: 16px; }
+.ring-box { position: relative; width: 88px; height: 88px; flex: none; }
+.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 8; }
+.ring-bg { stroke: rgba(255,255,255,.22); }
+.ring-fg { stroke: #fff; }
+.ring-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-num); }
+.ring-num b { font-size: 28px; font-weight: 500; } .ring-num small { font-size: 12px; margin-left: 1px; opacity: .8; }
+.hero-txt { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.hero-name { font-size: 22px; font-weight: 700; letter-spacing: .02em; }
+.hero .sub { color: rgba(255,255,255,.8); }
+.stats { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: rgba(255,255,255,.85); }
+.stats b { font-family: var(--font-num); font-size: 18px; font-weight: 500; color: #fff; margin-right: 3px; }
+.next { background: rgba(255,255,255,.12); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.next-h { font-size: 11px; letter-spacing: .1em; opacity: .85; }
+.next-it { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 8px; align-items: center; background: none; border: 0; color: #fff; padding: 5px 0; text-align: left; }
+.next-t { font-weight: 500; overflow-wrap: anywhere; } .next-s { font-size: 11px; opacity: .8; white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.5); }
+.dot.d-lectured, .dot.d-redo { background: #9cc8ff; } .dot.d-requested { background: #ffd27a; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 560px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tile { display: flex; flex-direction: column; gap: 8px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.tile[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.tile-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.tile-h { font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
+.tile-n { font-family: var(--font-num); font-size: 13px; color: var(--muted); } .tile-n b { font-size: 20px; color: var(--ink); font-weight: 500; margin-right: 2px; }
+.tile.done .tile-n b { color: var(--good); }
+.list-head { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 80px; }
+.list-head .btn { align-self: flex-start; }
+.seg2 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; background: var(--surface); border: 1px solid var(--line); padding: 3px; border-radius: 10px; }
+.seg2 button { border: 0; background: transparent; padding: 7px 2px; border-radius: 7px; font-size: 13px; color: var(--muted); }
+.seg2 button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 500; }
+.row.item { grid-template-columns: auto minmax(0, 1fr) auto; }
+.it-body { min-width: 0; }
+.ico { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; }
+.ico.i-lectured, .ico.i-redo { border-color: var(--info); background: linear-gradient(90deg, var(--info) 50%, transparent 50%); }
+.ico.i-requested { border-color: var(--warn); background: var(--warn); color: var(--surface); }
+.ico.i-passed { border-color: var(--good); background: var(--good); color: var(--surface); }
+.st { font-size: 11px; font-weight: 700; white-space: nowrap; color: var(--muted); }
+.st.t-passed { color: var(--good); } .st.t-requested { color: var(--warn); } .st.t-lectured, .st.t-redo { color: var(--info); }
+.row.item.s-passed .name { color: var(--muted); }
+.group h2 { position: sticky; top: calc(57px + env(safe-area-inset-top, 0px)); background: var(--bg); padding-block: 6px; z-index: 2; }
+table.mx td.cell { position: relative; }
+table.mx td.h0 { color: var(--muted); }
+table.mx td.h1 { background: color-mix(in srgb, var(--good) 12%, transparent); }
+table.mx td.h2 { background: color-mix(in srgb, var(--good) 26%, transparent); }
+table.mx td.h3 { background: color-mix(in srgb, var(--good) 42%, transparent); }
+table.mx td.full { background: var(--good); color: var(--surface); }
+
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <div class="brand">achieve<small>カリキュラム</small></div>
+  <button type="button" class="who" id="who" data-act="whoSwitch" hidden></button>
+</div></header>
+<main class="wrap" id="main"><div class="empty">読み込んでいます</div></main>
+<nav id="nav" hidden><div class="wrap tabs" id="tabs"></div></nav>
+<div id="sheet"></div>
+<div id="toast" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="who.js?v=4"></script>
+<script>
+const STORES = [['hair', 'achieve'], ['liss', 'Liss'], ['till', 'till'], ['free', '所属なし']];
+const CATS = ['基礎スキル', 'SP.SPA', 'COLOR', '縮毛矯正', 'HAIR SET , MAKE', 'CUT', 'MODEL', 'KITSUKE', 'ソムリエ'];
+const STATE = { none: '未着手', lectured: 'レクチャー済', requested: '申請中', redo: '再挑戦', passed: '合格' };
+const STD_WORD = { 'チェック': 'チェック', 'オーディション': 'オーディション', '講義': '講義' };
+const SEED_ITEMS = [{"cat": "基礎スキル", "title": "各種メニュー準備", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["各メニューに必要な道具・薬剤を指示なしで揃えられる", "準備が施術開始に間に合う", "使用後の片付け・補充までできる"], "guide": "", "links": [], "src": "draft"}, {"cat": "基礎スキル", "title": "ドライ", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["根元から乾かし、毛先のオーバードライがない", "風・熱の当て方でお客様に不快感を与えない", "ツヤ・まとまりのある仕上がり", "ミディアム目安10分以内"], "guide": "", "links": [], "src": "draft"}, {"cat": "基礎スキル", "title": "お会計", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["メニュー・金額を正確に確認できる", "現金・カード操作にミスがない", "次回予約・店販の声かけができる", "お見送りまで丁寧な所作"], "guide": "", "links": [], "src": "draft"}, {"cat": "基礎スキル", "title": "お出迎え", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["笑顔と明るい挨拶ができる", "荷物・上着を丁寧にお預かりできる", "席へのご案内と待ち時間の声かけができる"], "guide": "", "links": [], "src": "draft"}, {"cat": "基礎スキル", "title": "パーマターバン", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["薬剤が顔・首に垂れない", "締め付け具合の声かけができる", "見た目がきれいに整っている"], "guide": "", "links": [], "src": "draft"}, {"cat": "基礎スキル", "title": "パーマ薬剤塗布", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["塗布ムラ・塗り漏れがない", "地肌・顔周りに薬剤をつけない", "規定時間内に塗布できる"], "guide": "", "links": [], "src": "draft"}, {"cat": "基礎スキル", "title": "カラーオフ,乳化", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["乳化が十分で色残り・薬剤残りがない", "生え際・襟足の洗い残しがない", "お湯加減・力加減の声かけができる"], "guide": "", "links": [{"t": "カラーオフ、乳化", "u": "https://education.milbon.co.jp/home/movies/2000568/2000380/details.html"}], "src": "draft"}, {"cat": "基礎スキル", "title": "マニキュアオフ", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["肌・生え際についた色を落とせる", "洗い残しがない", "お湯加減の声かけができる"], "guide": "", "links": [], "src": "draft"}, {"cat": "基礎スキル", "title": "ストレート２液", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["塗布ムラがない", "規定の放置時間を守れる", "流し残しがない"], "guide": "", "links": [], "src": "draft"}, {"cat": "SP.SPA", "title": "お流し", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["洗い残しがない", "お湯加減の声かけができる", "顔・耳に水がかからない"], "guide": "", "links": [], "src": "draft"}, {"cat": "SP.SPA", "title": "シャンプー", "std": "オーディション", "yearLabel": "1年目", "time": 10, "criteria": ["規定TIME 10分以内（オイル塗布開始〜お湯を止めるまで）", "声かけを決められたタイミングで全てできる", "洗い残し・すすぎ残しがない", "顔・首への水はねがない"], "guide": "【シャンプーテスト　10分】\n・セット面からスタート\n・シャンプー台へ移動して自己紹介\n・オイルをつけ始めたらタイムスタート\n・シャンプー\n・流し終わってお湯を止めたらタイムストップ\n\n【声かけのタイミング】\nご案内：「〇〇様、シャンプー台へご案内いたします」（お待たせした場合は最初に「お待たせしました」）\nシャンプー台までお客様のペースに合わせて案内し、どの台か口頭で伝える\n自己紹介：「本日シャンプー担当させていただく〇〇と申します。よろしくお願いいたします」\n「失礼します。クロスしていきます。お首苦しくないですか？」\n「椅子を倒していきます」\n位置を直す時：「少し足元の方に下がれますか？」「少し上にあがっていただいてよろしいですか？」→「ありがとうございます」\n「お首の位置大丈夫ですか？」\n「頭皮を保湿してくれるオイルをつけていきます」\nタオルターバン後：「オイルを浸透させていくために少し温かめなお湯をかけていきます」\nお湯5回→センター→左側に移る時：「お湯加減いかがですか？」\nシャンプー2線目：「力加減いかがですか？」\n椅子を起こす時：「お疲れ様でした。椅子起こします」\n席へ：「お席へご案内いたします。こちらどうぞ」", "links": [], "src": "notion"}, {"cat": "SP.SPA", "title": "トリートメントマッサージ", "std": "オーディション", "yearLabel": "1年目", "time": 17, "criteria": ["規定TIME 17分以内（オイル塗布開始〜椅子を起こすまで）", "セット面で自己紹介と頭皮ケアの説明ができる", "マッサージの圧・リズムが一定", "タオルドライ・タオルターバンまで丁寧"], "guide": "【トリートメントマッサージテスト　17分】\n・セット面で自己紹介、頭皮ケアの説明\n・シャンプー台へ移動\n・オイルをつけ始めたらタイムスタート\n・シャンプー\n・トリートメントマッサージ\n・タオルドライ、タオルターバン\n・席を起こした時点でタイムストップ", "links": [], "src": "notion"}, {"cat": "SP.SPA", "title": "頭皮ケアメニュー説明", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["ハニーパック・頭皮クレンジング・スペシャルシャンプー・頭浸浴の違いを説明できる", "季節に合わせた提案ができる", "最後に「本日はどうされますか？」と選んでもらえる"], "guide": "失礼します！（メニュー表を見せながら）\n当店はシャンプーメニューを選ぶことができます。通常はシャンプーをしてトリートメントマッサージをしていきます。\n\n⭐️ハニーパック：50%以上がはちみつ成分の頭皮用保湿パック。頭皮の乾燥やかゆみが気になる方におすすめ。\n⭐️頭皮クレンジング：人の皮脂に近い“ホホバオイル”でオイルマッサージ。毛穴の奥の汚れを落とし、保湿もできる。マッサージが10分ほど長くなるのでリラックスしたい方におすすめ。\n⭐️スペシャルシャンプー：ハニーパックと頭皮クレンジングの両方ができるコース。\n⭐️頭浸浴：上からお湯が出る機械に5分ほど頭を浸す。炭酸の効果で毛穴の汚れを取り、髪と頭皮をリセット。カラーやトリートメントの入りも良くなる。\n\n「本日はどうされますか？」\n\n季節の提案\n春：花粉や黄砂で頭皮が炎症しやすい時期なので〇〇でケア\n夏：紫外線が強い時期。〇〇で頭皮ケア、皮脂による毛穴詰まりを〇〇で除去\n秋：夏の紫外線の影響で抜け毛が気になる方が多い。〇〇でケア\n冬：乾燥が気になる方が多いので〇〇で保湿", "links": [], "src": "notion"}, {"cat": "SP.SPA", "title": "システムトリートメント", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["4ステップ・5ステップの手順を正確にできる", "塗布量・放置時間を守れる", "セット面・シャンプー台どちらでもできる"], "guide": "", "links": [{"t": "4ステップ セット面", "u": "https://education.milbon.co.jp/home/movies/2001266/2001267/details.html"}, {"t": "4ステップ シャンプー台", "u": "https://education.milbon.co.jp/home/movies/2001266/2001268/details.html"}, {"t": "5ステップ セット面", "u": "https://education.milbon.co.jp/home/movies/2001266/2001269/details.html"}, {"t": "5ステップ シャンプー台", "u": "https://education.milbon.co.jp/home/movies/2001266/2001270/details.html"}], "src": "draft"}, {"cat": "SP.SPA", "title": "ハニーパック", "std": "オーディション", "yearLabel": "1年目", "time": null, "criteria": ["効果を説明できる", "塗布ムラがない", "流し残しがない"], "guide": "", "links": [], "src": "draft"}, {"cat": "SP.SPA", "title": "頭皮クレンジング", "std": "オーディション", "yearLabel": "1年目", "time": null, "criteria": ["マッサージを手順どおりにできる", "圧・リズムが一定", "オイルの流し残しがない"], "guide": "", "links": [], "src": "draft"}, {"cat": "SP.SPA", "title": "頭浸浴", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["機械の準備・操作ができる", "5分の時間管理ができる", "効果を説明できる"], "guide": "", "links": [], "src": "draft"}, {"cat": "SP.SPA", "title": "SPA", "std": "オーディション", "yearLabel": "1年目", "time": null, "criteria": ["一連の流れを規定時間内にできる", "接客・声かけが自然", "仕上がりに洗い残し・オイル残りがない"], "guide": "", "links": [], "src": "draft"}, {"cat": "COLOR", "title": "ハケの使い方", "std": "講義", "yearLabel": "1年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [{"t": "ハケの使い方", "u": "https://education.milbon.co.jp/home/movies/2000568/2000371/details.html"}], "src": "draft"}, {"cat": "COLOR", "title": "放置作業", "std": "講義", "yearLabel": "1年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [{"t": "カラー放置", "u": "https://education.milbon.co.jp/home/movies/2000568/2000378/details.html"}], "src": "draft"}, {"cat": "COLOR", "title": "カラーチェック", "std": "講義", "yearLabel": "1年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [{"t": "カラーチェック", "u": "https://education.milbon.co.jp/home/movies/2000568/2000379/details.html"}], "src": "draft"}, {"cat": "COLOR", "title": "トナー", "std": "講義", "yearLabel": "1年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [{"t": "トナー", "u": "https://education.milbon.co.jp/home/movies/2000568/2000381/details.html"}], "src": "draft"}, {"cat": "COLOR", "title": "ファッションリタッチ", "std": "オーディション", "yearLabel": "1年目", "time": 15, "criteria": ["規定TIME 15分以内", "適切な塗布量", "均一さ", "スピード", "姿勢", "仕事の綺麗さ", "仕上がりムラがない", "最根本の明度", "既染部とのつながり"], "guide": "セミゼロ塗布。ファッションカラーリタッチODチェック表の項目で採点。", "links": [{"t": "セミゼロ塗布", "u": "https://education.milbon.co.jp/home/movies/2000568/2000374/details.html"}], "src": "notion"}, {"cat": "COLOR", "title": "グレイリタッチ", "std": "オーディション", "yearLabel": "1年目", "time": 15, "criteria": ["規定TIME 15分以内", "根元ギリギリまで塗れている", "白髪の染め残しがない", "既染部に薬剤を重ねていない", "肌への付着がない"], "guide": "ベタ塗り", "links": [{"t": "ベタ塗り", "u": "https://education.milbon.co.jp/home/movies/2000568/2000373/details.html"}], "src": "notion"}, {"cat": "COLOR", "title": "ワンタッチ(毛先塗布)", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["中間〜毛先に均一に塗布できる", "適切な塗布量", "肌・衣服に付着させない"], "guide": "", "links": [{"t": "中間毛先塗布", "u": "https://education.milbon.co.jp/home/movies/2000568/2000376/details.html"}], "src": "draft"}, {"cat": "COLOR", "title": "マニキュア,ゼロ塗布", "std": "オーディション", "yearLabel": "1年目", "time": 25, "criteria": ["規定TIME 25分以内", "地肌につけずに塗布できる（ゼロテク）", "塗布ムラがない", "肌についた色をすぐ拭き取れる"], "guide": "", "links": [{"t": "マニキュア塗布", "u": "https://education.milbon.co.jp/home/movies/2000568/2000377/details.html"}], "src": "notion"}, {"cat": "COLOR", "title": "ウィービング", "std": "オーディション", "yearLabel": "1年目", "time": 30, "criteria": ["規定TIME 30分以内", "取る毛束の幅・厚さが均一", "ホイルのズレ・薬剤漏れがない", "仕上がりのデザインが指定どおり"], "guide": "", "links": [], "src": "notion"}, {"cat": "COLOR", "title": "カラーモデル", "std": "オーディション", "yearLabel": "1年目", "time": null, "criteria": ["ヘアカラーモデルカルテを記入できる", "カウンセリングでオーダーを確認できる", "仕上がりがオーダーどおり", "施術時間が適正"], "guide": "ヘアカラーモデルカルテ原本（Notion）を使用", "links": [], "src": "draft"}, {"cat": "COLOR", "title": "カラーリストOD", "std": "オーディション", "yearLabel": "1年目", "time": null, "criteria": ["COLORのチェック・オーディションを全て合格済み", "モデル施術でカウンセリング〜仕上げまで一人でできる", "仕上がりの明度・色味がオーダーどおり"], "guide": "", "links": [], "src": "draft"}, {"cat": "縮毛矯正", "title": "ストレート理論", "std": "講義", "yearLabel": "1年目", "time": null, "criteria": ["理論・薬剤の違い・酸化剤と還元剤・薬剤選定の動画を受講した", "薬剤選定の考え方を説明できる", "講師の口頭確認に答えられる"], "guide": "テキスト：ストレートパーマ理論技術_動画連動テキスト.pdf（Notion）", "links": [{"t": "理論", "u": "https://education.milbon.co.jp/home/movies/2001527/2001537/details.html"}, {"t": "薬剤の違い", "u": "https://education.milbon.co.jp/home/movies/2001527/2001536/details.html"}, {"t": "酸化剤、還元剤", "u": "https://education.milbon.co.jp/home/movies/2001527/2001535/details.html"}, {"t": "薬剤選定", "u": "https://education.milbon.co.jp/home/movies/2001527/2001534/details.html"}], "src": "draft"}, {"cat": "縮毛矯正", "title": "縮毛矯正薬剤塗布", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["根元ギリギリまで塗布できる", "既矯正部に薬剤を重ねない", "塗布ムラがない", "規定時間内"], "guide": "", "links": [{"t": "薬剤塗布", "u": "https://education.milbon.co.jp/home/movies/2001527/2001533/details.html"}], "src": "draft"}, {"cat": "縮毛矯正", "title": "軟化チェック、流し", "std": "講義", "yearLabel": "1年目", "time": null, "criteria": ["軟化の見極め方を説明できる", "流し残しなく流せる", "講師の口頭確認に答えられる"], "guide": "", "links": [{"t": "軟化チェック", "u": "https://education.milbon.co.jp/home/movies/2001527/2001532/details.html"}, {"t": "お流し", "u": "https://education.milbon.co.jp/home/movies/2001527/2001531/details.html"}], "src": "draft"}, {"cat": "縮毛矯正", "title": "アイロンワーク", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["適切な温度設定ができる", "パネルの厚さ・テンションが一定", "アイロン跡・折れがない", "規定時間内"], "guide": "", "links": [{"t": "アイロン操作", "u": "https://education.milbon.co.jp/home/movies/2001527/2001530/details.html"}], "src": "draft"}, {"cat": "縮毛矯正", "title": "モデルアイロンワーク", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["モデルで根元〜毛先まで自然なストレートに仕上がる", "アイロン跡・折れがない", "施術時間が適正"], "guide": "", "links": [], "src": "draft"}, {"cat": "HAIR SET , MAKE", "title": "シニヨン", "std": "オーディション", "yearLabel": "1年目", "time": null, "criteria": ["指定時間内に仕上げられる", "左右のバランス・高さが整っている", "ピンが見えず崩れない", "後れ毛・面がきれい"], "guide": "", "links": [], "src": "draft"}, {"cat": "HAIR SET , MAKE", "title": "編みおろし", "std": "オーディション", "yearLabel": "1年目", "time": null, "criteria": ["指定時間内に仕上げられる", "編み目が均一", "崩れにくい", "全体のバランスが整っている"], "guide": "", "links": [], "src": "draft"}, {"cat": "HAIR SET , MAKE", "title": "フィニッシュワーク", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["スタイリング剤を適量・適切に使える", "顔周りの毛流れが整っている", "お客様に再現方法を説明できる"], "guide": "", "links": [], "src": "draft"}, {"cat": "HAIR SET , MAKE", "title": "MAKE", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["ベースメイクのムラがない", "左右のバランスが整っている", "シーン・オーダーに合ったメイク"], "guide": "", "links": [], "src": "draft"}, {"cat": "HAIR SET , MAKE", "title": "眉カット", "std": "チェック", "yearLabel": "1年目", "time": null, "criteria": ["左右対称に整えられる", "骨格に合った形を提案できる", "肌を傷つけない"], "guide": "", "links": [], "src": "draft"}, {"cat": "CUT", "title": "ミディアムレイヤー", "std": "オーディション", "yearLabel": "1年目", "time": null, "criteria": ["ウィッグで指定時間内に切れる", "ガイド・ラインが正確", "左右差がない", "ベース・セクションの理解を説明できる"], "guide": "", "links": [], "src": "draft"}, {"cat": "MODEL", "title": "鎖骨下〜ロングOD", "std": "オーディション", "yearLabel": "1年目", "time": null, "criteria": ["カウンセリングでオーダーを確認できる", "モデルで指定時間内に仕上げられる", "仕上がりがオーダーどおりで左右差がない", "ドライ・スタイリングまで仕上げられる"], "guide": "", "links": [], "src": "draft"}, {"cat": "CUT", "title": "セイムレイヤー", "std": "オーディション", "yearLabel": "1年目", "time": null, "criteria": ["ウィッグで指定時間内に切れる", "ガイド・ラインが正確", "左右差がない", "ベース・セクションの理解を説明できる"], "guide": "", "links": [], "src": "draft"}, {"cat": "CUT", "title": "ワンレングス", "std": "オーディション", "yearLabel": "1年目", "time": null, "criteria": ["ウィッグで指定時間内に切れる", "ガイド・ラインが正確", "左右差がない", "ベース・セクションの理解を説明できる"], "guide": "", "links": [], "src": "draft"}, {"cat": "MODEL", "title": "ボブOD", "std": "オーディション", "yearLabel": "1年目", "time": null, "criteria": ["カウンセリングでオーダーを確認できる", "モデルで指定時間内に仕上げられる", "仕上がりがオーダーどおりで左右差がない", "ドライ・スタイリングまで仕上げられる"], "guide": "", "links": [], "src": "draft"}, {"cat": "CUT", "title": "ラウンドグラデーション", "std": "オーディション", "yearLabel": "2年目", "time": null, "criteria": ["ウィッグで指定時間内に切れる", "ガイド・ラインが正確", "左右差がない", "ベース・セクションの理解を説明できる"], "guide": "", "links": [], "src": "draft"}, {"cat": "CUT", "title": "ウィッグスタイルカット", "std": "チェック", "yearLabel": "2年目", "time": null, "criteria": ["写真のスタイルをウィッグで再現できる", "ベースとデザインの切り分けを説明できる", "指定時間内"], "guide": "", "links": [], "src": "draft"}, {"cat": "MODEL", "title": "ショートOD", "std": "オーディション", "yearLabel": "2年目", "time": null, "criteria": ["カウンセリングでオーダーを確認できる", "モデルで指定時間内に仕上げられる", "仕上がりがオーダーどおりで左右差がない", "ドライ・スタイリングまで仕上げられる"], "guide": "", "links": [], "src": "draft"}, {"cat": "MODEL", "title": "レディースパーマMODEL", "std": "チェック", "yearLabel": "2年目", "time": null, "criteria": ["ロッド選定・巻き方を説明できる", "モデルでオーダーどおりのウェーブ", "施術時間が適正"], "guide": "", "links": [], "src": "draft"}, {"cat": "CUT", "title": "メンズ刈り上げ", "std": "オーディション", "yearLabel": "2年目", "time": null, "criteria": ["バリカン・刈り上げのつながりにムラがない", "左右差がない", "指定時間内"], "guide": "", "links": [], "src": "draft"}, {"cat": "MODEL", "title": "メンズOD", "std": "オーディション", "yearLabel": "2年目", "time": null, "criteria": ["カウンセリングでオーダーを確認できる", "モデルで指定時間内に仕上げられる", "仕上がりがオーダーどおりで左右差がない", "ドライ・スタイリングまで仕上げられる"], "guide": "", "links": [], "src": "draft"}, {"cat": "MODEL", "title": "メンズパーマMODEL", "std": "チェック", "yearLabel": "2年目", "time": null, "criteria": ["ロッド選定・巻き方を説明できる", "モデルでオーダーどおりのウェーブ", "施術時間が適正"], "guide": "", "links": [], "src": "draft"}, {"cat": "KITSUKE", "title": "３歳被布", "std": "オーディション", "yearLabel": "1年目", "time": null, "criteria": ["指定時間内に着付けられる", "衿合わせ・裾線が整っている", "着崩れしない", "お客様に苦しさを与えない"], "guide": "", "links": [], "src": "draft"}, {"cat": "KITSUKE", "title": "５歳袴", "std": "オーディション", "yearLabel": "1年目", "time": null, "criteria": ["指定時間内に着付けられる", "衿合わせ・裾線が整っている", "着崩れしない", "お客様に苦しさを与えない"], "guide": "", "links": [], "src": "draft"}, {"cat": "KITSUKE", "title": "７歳七五三", "std": "オーディション", "yearLabel": "1年目", "time": null, "criteria": ["指定時間内に着付けられる", "衿合わせ・裾線が整っている", "着崩れしない", "お客様に苦しさを与えない"], "guide": "", "links": [], "src": "draft"}, {"cat": "KITSUKE", "title": "浴衣", "std": "オーディション", "yearLabel": "1年目", "time": null, "criteria": ["指定時間内に着付けられる", "衿合わせ・裾線が整っている", "着崩れしない", "お客様に苦しさを与えない"], "guide": "", "links": [], "src": "draft"}, {"cat": "KITSUKE", "title": "振袖", "std": "オーディション", "yearLabel": "2年目", "time": null, "criteria": ["指定時間内に着付けられる", "衿合わせ・裾線が整っている", "着崩れしない", "お客様に苦しさを与えない"], "guide": "", "links": [], "src": "draft"}, {"cat": "KITSUKE", "title": "訪問着", "std": "オーディション", "yearLabel": "3年目", "time": null, "criteria": ["指定時間内に着付けられる", "衿合わせ・裾線が整っている", "着崩れしない", "お客様に苦しさを与えない"], "guide": "", "links": [], "src": "draft"}, {"cat": "KITSUKE", "title": "留袖", "std": "オーディション", "yearLabel": "3年目", "time": null, "criteria": ["指定時間内に着付けられる", "衿合わせ・裾線が整っている", "着崩れしない", "お客様に苦しさを与えない"], "guide": "", "links": [], "src": "draft"}, {"cat": "KITSUKE", "title": "婚礼", "std": "オーディション", "yearLabel": "4〜5年目", "time": null, "criteria": ["指定時間内に着付けられる", "衿合わせ・裾線が整っている", "着崩れしない", "お客様に苦しさを与えない"], "guide": "", "links": [], "src": "draft"}, {"cat": "ソムリエ", "title": "ヘアケアソムリエ知識", "std": "講義", "yearLabel": "1年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [], "src": "draft"}, {"cat": "ソムリエ", "title": "ヘアケアソムリエ技術", "std": "講義", "yearLabel": "1年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [], "src": "draft"}, {"cat": "ソムリエ", "title": "ヘアケアソムリエカウンセリング", "std": "講義", "yearLabel": "1年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [], "src": "draft"}, {"cat": "ソムリエ", "title": "カラーソムリエ知識", "std": "講義", "yearLabel": "1年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [], "src": "draft"}, {"cat": "ソムリエ", "title": "カラーソムリエ技術", "std": "講義", "yearLabel": "2年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [], "src": "draft"}, {"cat": "ソムリエ", "title": "カラーソムリエカウンセリング", "std": "講義", "yearLabel": "2年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [], "src": "draft"}, {"cat": "ソムリエ", "title": "デザインロジック知識", "std": "講義", "yearLabel": "2〜3年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [], "src": "draft"}, {"cat": "ソムリエ", "title": "デザインロジックカウンセリング", "std": "講義", "yearLabel": "2〜3年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [], "src": "draft"}, {"cat": "ソムリエ", "title": "コスメソムリエ知識", "std": "講義", "yearLabel": "2〜3年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [], "src": "draft"}, {"cat": "ソムリエ", "title": "コスメソムリエ技術", "std": "講義", "yearLabel": "2〜3年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [], "src": "draft"}, {"cat": "ソムリエ", "title": "コスメソムリエカウンセリング", "std": "講義", "yearLabel": "2〜3年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [], "src": "draft"}, {"cat": "ソムリエ", "title": "MCM", "std": "講義", "yearLabel": "4〜5年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [], "src": "draft"}, {"cat": "ソムリエ", "title": "ビューティソムリエ", "std": "講義", "yearLabel": "4〜5年目", "time": null, "criteria": ["講義・動画を受講した", "要点を自分の言葉で説明できる", "講師の口頭確認に答えられる"], "guide": "", "links": [], "src": "draft"}];
+const yNum = l => Number(String(l || 1).match(/\d+/)?.[0] || 1);
+const yl = it => it.yearLabel || ((it.year || 1) + '年目');
+const SEED_STAFF = ['サラ', 'みく', 'koharu', 'りおな', 'rinka', 'あみ', 'みりあ', 'カレン', 'ゆり', 'タイセイ', 'nodoka', 'ミチル'];
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const ymd = t => { if (!t) return ''; const d = new Date(t); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
+const days = t => Math.max(0, Math.floor((Date.now() - t) / 864e5));
+const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
+
+const S = { user: undefined, ready: new Set(), staff: [], items: [], prog: {}, pin: null,
+  me: lsGet('cur.me') || '', tab: 'me', teacher: false, cat: '', open: null, viewStaff: '', err: '', editStaff: null, pickingMe: false };
+
+/* ---- 計算 ---- */
+const pOf = (sid, iid) => S.prog[sid + '_' + iid] || { state: 'none', practice: [] };
+const staffOf = id => S.staff.find(s => s.id === id);
+const itemOf = id => S.items.find(i => i.id === id);
+const activeStaff = () => S.staff.filter(s => !s.hidden);
+function yearNow(st) { if (!st || !st.start) return 0; return Math.floor((Date.now() - new Date(st.start).getTime()) / (365.25 * 864e5)) + 1; }
+const isLate = (st, it, p) => p.state !== 'passed' && yearNow(st) > 0 && yearNow(st) > yNum(it.yearLabel || it.year);
+const OPT = ['KITSUKE'];
+const optOn = (sid, cat) => !OPT.includes(cat) || !!(staffOf(sid) || {}).kitsuke;
+const itemsFor = sid => S.items.filter(i => optOn(sid, i.cat));
+function tally(sid, cat) {
+  const list = itemsFor(sid).filter(i => !cat || i.cat === cat);
+  const t = { total: list.length, passed: 0, requested: 0, going: 0 };
+  list.forEach(i => { const s = pOf(sid, i.id).state; if (s === 'passed') t.passed++; else if (s === 'requested') t.requested++; else if (s !== 'none') t.going++; });
+  return t;
+}
+const pendings = () => { const out = []; Object.values(S.prog).forEach(p => { const st = staffOf(p.staffId), it = itemOf(p.itemId); if (!st || st.hidden || !it) return; (p.pend || []).forEach(e => out.push({ p, st, it, e })); }); return out.sort((a, b) => a.e.t - b.e.t); };
+const PK = { practice: '練習1回', lecture: 'レクチャーを受けた' };
+const requests = () => Object.values(S.prog).filter(p => p.state === 'requested' && staffOf(p.staffId) && !staffOf(p.staffId).hidden && itemOf(p.itemId)).sort((a, b) => (a.requestedAt || 0) - (b.requestedAt || 0));
+
+/* ---- 表示 ---- */
+function pill(state) { return `<span class="pill p-${state}">${STATE[state] || state}</span>`; }
+function bar(t) {
+  const w = n => t.total ? (n / t.total * 100).toFixed(1) + '%' : '0';
+  return `<span class="bar"><i class="g" style="width:${w(t.passed)}"></i><i class="w" style="width:${w(t.requested)}"></i><i class="b" style="width:${w(t.going)}"></i></span>`;
+}
+function render() {
+  const m = $('main');
+  $('who').hidden = !S.user || !WHO.me;
+  if (S.user === undefined) { m.innerHTML = '<div class="empty">読み込んでいます</div>'; return; }
+  if (!S.user) { $('nav').hidden = true; m.innerHTML = loginView(); return; }
+  if (S.err) { m.innerHTML = `<div class="card"><div class="err">${esc(S.err)}</div></div>`; return; }
+  if (S.ready.size < 4) { m.innerHTML = '<div class="empty">読み込んでいます</div>'; return; }
+  const g = WHO.gate();
+  if (g) { $('nav').hidden = true; m.innerHTML = g; return; }
+  S.teacher = WHO.isAdmin();
+  const mine = S.staff.find(x => x.personId === WHO.me.id && !x.hidden);
+  S.me = mine ? mine.id : '';
+  if (S.tab === 'teacher' && !S.teacher) S.tab = 'me';
+  $('nav').hidden = false;
+  const n = requests().length + pendings().length;
+  const tabs = (S.me ? [['me', '自分']] : []).concat(S.teacher ? [['teacher', '講師']] : []).concat([['all', '全体']]);
+  if (!tabs.some(t => t[0] === S.tab)) S.tab = tabs[0][0];
+  $('tabs').style.gridTemplateColumns = `repeat(${tabs.length}, 1fr)`;
+  $('tabs').innerHTML = tabs.map(([id, l]) => `<button type="button" id="tab-${id}" data-act="tab" data-id="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>${l}${id === 'teacher' && n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
+  $('who').innerHTML = WHO.bar() + ' <span class="sw">切替</span>';
+  if (!S.items.length) { m.innerHTML = setupView(); renderSheet(); return; }
+  m.innerHTML = S.tab === 'me' ? meView() : S.tab === 'teacher' ? teacherView() : allView();
+  WHO.badge(S.teacher ? requests().length + pendings().length : 0);
+  renderSheet();
+}
+function loginView() {
+  return `<form class="card login" id="login-form">
+    <h3>ログイン</h3>
+    <div class="sub">在庫アプリと同じスタッフ用アカウントでログインします。</div>
+    <label class="lbl">メールアドレス<input class="field" id="lg-email" type="email" autocomplete="username" required></label>
+    <label class="lbl">パスワード<input class="field" id="lg-pass" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="lg-err"></div>
+    <button class="btn primary" id="lg-go">ログイン</button>
+  </form>`;
+}
+function setupView() {
+  return `<section class="card"><h3>カリキュラムの初期設定</h3>
+    <div class="sub">Notionの「カリキュラム技術規定マニュアル一覧表」の${SEED_ITEMS.length}項目と、アシスタント${SEED_STAFF.length}名を登録します。講師のPINが必要です。</div>
+    <input class="field" id="seed-pin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN">
+    <button type="button" class="btn primary" id="seed-go" data-act="seed">登録する</button></section>`;
+}
+function staffPicker() {
+  const groups = STORES.map(([id, l]) => [l, activeStaff().filter(s => s.store === id)]).concat([['店舗未設定', activeStaff().filter(s => !STORES.some(x => x[0] === s.store))]]).filter(g => g[1].length);
+  return `<section class="card"><h3>あなたの名前を選んでください</h3>
+    <div class="sub">この端末では次から自動で選ばれます。</div>
+    ${groups.map(([l, arr]) => `<div class="group"><h2>${esc(l)}</h2><div class="chips">${arr.map(s => `<button type="button" class="chip" id="me-${s.id}" data-act="setMe" data-id="${s.id}" aria-pressed="${S.me === s.id}">${esc(s.name)} <small class="rk-t">${rankOf(s.id).name}</small></button>`).join('')}</div></div>`).join('')}
+    ${S.me ? `<button type="button" class="btn small" data-act="cancelPick">閉じる</button>` : ''}
+  </section>`;
+}
+const CAT_SHORT = { '基礎スキル': '基礎', 'HAIR SET , MAKE': 'SET・MAKE', '縮毛矯正': '縮毛矯正', 'KITSUKE': '着付け' };
+const RANKS = [
+  { name: '新人', next: 'アシスタント', need: it => it.title === 'シャンプー', label: 'シャンプー合格' },
+  { name: 'アシスタント', next: 'ケアリスト', need: it => /^ヘアケアソムリエ/.test(it.title), label: 'ヘアケアソムリエ合格' },
+  { name: 'ケアリスト', next: 'カラーリスト', need: it => it.title === 'カラーリストOD', label: 'カラーリストOD合格' },
+  { name: 'カラーリスト', next: 'Jrスタイリスト', need: it => it.cat === 'MODEL' && /OD$/.test(it.title), any: true, label: 'MODEL ODを1つ合格' },
+  { name: 'Jrスタイリスト', next: 'スタイリスト', need: it => it.cat === 'MODEL' && /OD$/.test(it.title), label: 'MODEL ODを全部合格' },
+  { name: 'スタイリスト' },
+];
+function rankOf(sid) {
+  for (let i = 0; i < RANKS.length - 1; i++) {
+    const r = RANKS[i], list = S.items.filter(r.need);
+    const done = list.filter(it => pOf(sid, it.id).state === 'passed');
+    const ok = list.length && (r.any ? done.length >= 1 : done.length === list.length);
+    if (!ok) return { i, name: r.name, next: r.next, label: r.label, left: list.filter(it => pOf(sid, it.id).state !== 'passed'), done: done.length, of: r.any ? 1 : list.length };
+  }
+  return { i: RANKS.length - 1, name: 'スタイリスト' };
+}
+const rankTag = sid => { const r = rankOf(sid); return `<span class="rank rk${r.i}">${r.name}</span>`; };
+function ring(pct) {
+  const r = 34, c = 2 * Math.PI * r, d = c * pct / 100;
+  return `<svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${r}" class="ring-bg"/><circle cx="40" cy="40" r="${r}" class="ring-fg" stroke-dasharray="${d.toFixed(1)} ${c.toFixed(1)}"/></svg>`;
+}
+function nextUp(sid) {
+  return itemsFor(sid).filter(i => pOf(sid, i.id).state !== 'passed').sort((a, b) => {
+    const rank = x => ({ requested: 3, redo: 0, lectured: 1, none: 2 }[pOf(sid, x.id).state] ?? 2);
+    return yNum(a.yearLabel || a.year) - yNum(b.yearLabel || b.year) || rank(a) - rank(b) || (a.order || 0) - (b.order || 0);
+  }).slice(0, 3);
+}
+function progressCard(sid) {
+  const all = tally(sid), st = staffOf(sid);
+  const pct = all.total ? Math.round(all.passed / all.total * 100) : 0;
+  const store = (STORES.find(x => x[0] === st.store) || [, ''])[1];
+  const nx = nextUp(sid);
+  return `<section class="hero">
+    <div class="hero-top">
+      <div class="ring-box">${ring(pct)}<div class="ring-num"><b>${pct}</b><small>%</small></div></div>
+      <div class="hero-txt"><div class="hero-name">${esc(st.name)} ${rankTag(sid)}</div>
+        <div class="sub">${[store, yearNow(st) ? yearNow(st) + '年目' : ''].filter(Boolean).map(esc).join(' ・ ') || '店舗・入社日 未設定'}</div>
+        <div class="stats"><span><b>${all.passed}</b>合格</span><span><b>${all.requested}</b>申請中</span><span><b>${all.going}</b>練習中</span><span><b>${all.total - all.passed - all.requested - all.going}</b>未着手</span></div>
+      </div>
+    </div>
+    ${(r => r.next ? `<div class="next"><div class="next-h">${esc(r.next)}まで：${esc(r.label)}${r.of > 1 ? `（${r.done}/${r.of}）` : ''}</div>${r.left.slice(0, 4).map(it => `<button type="button" class="next-it" data-act="open" data-sid="${sid}" data-id="${it.id}"><span class="dot d-${pOf(sid, it.id).state}"></span><span class="next-t">${esc(it.title)}</span><span class="next-s">${STATE[pOf(sid, it.id).state]}</span></button>`).join('')}</div>` : '')(rankOf(sid))}
+    ${nx.length ? `<div class="next"><div class="next-h">次の目標</div>${nx.map(it => { const p = pOf(sid, it.id); return `<button type="button" class="next-it" data-act="open" data-sid="${sid}" data-id="${it.id}"><span class="dot d-${p.state}"></span><span class="next-t">${esc(it.title)}</span><span class="next-s">${esc(CAT_SHORT[it.cat] || it.cat)}・${esc(yl(it))}</span></button>`; }).join('')}</div>` : '<div class="next"><div class="next-h">全項目合格です 🎉</div></div>'}
+  </section>`;
+}
+function catGrid(sid) {
+  const cats = CATS.filter(c => S.items.some(i => i.cat === c));
+  const st = staffOf(sid), canT = S.teacher || S.me === sid;
+  return `<div class="tiles">${cats.map(c => { if (!optOn(sid, c)) return `<div class="tile off"><span class="tile-top"><span class="tile-h">${esc(CAT_SHORT[c] || c)}</span><span class="tile-n">選択制</span></span>${canT ? `<button type="button" class="btn small" data-act="optIn" data-id="${sid}">取り組む</button>` : '<span class="sub">取り組んでいません</span>'}</div>`;
+    const t = tally(sid, c); const done = t.passed === t.total;
+    return `<button type="button" class="tile${done ? ' done' : ''}" data-act="cat" data-id="${esc(c)}" aria-pressed="${S.cat === c}">
+      <span class="tile-top"><span class="tile-h">${esc(CAT_SHORT[c] || c)}</span><span class="tile-n"><b>${t.passed}</b>/${t.total}</span></span>${bar(t)}</button>`; }).join('')}</div>`;
+}
+const SF = [['', 'すべて'], ['open', '未合格'], ['requested', '申請中'], ['passed', '合格']];
+function itemList(sid) {
+  const st = staffOf(sid);
+  const cats = CATS.filter(c => S.items.some(i => i.cat === c));
+  const sfOk = p => !S.sf || (S.sf === 'open' ? p.state !== 'passed' : p.state === S.sf);
+  const filt = `<div class="seg2">${SF.map(([id, l]) => `<button type="button" data-act="sf" data-id="${id}" aria-pressed="${(S.sf || '') === id}">${l}</button>`).join('')}</div>`;
+  const groups = (S.cat ? [S.cat] : cats).map(c => {
+    if (!optOn(sid, c)) return '';
+    const arr = S.items.filter(i => i.cat === c && sfOk(pOf(sid, i.id)));
+    if (!arr.length) return '';
+    const t = tally(sid, c);
+    return `<div class="group"><h2><span>${esc(c)}${OPT.includes(c) && (S.teacher || S.me === sid) ? ` <button type="button" class="btn small" data-act="optOut" data-id="${sid}" style="padding:2px 8px;font-size:11px">やめる</button>` : ''}</span><span>${t.passed} / ${t.total} 合格</span></h2><div class="list">${arr.map(it => {
+      const p = pOf(sid, it.id), n = (p.practice || []).length;
+      return `<button type="button" class="row item s-${p.state}" id="it-${it.id}" data-act="open" data-sid="${sid}" data-id="${it.id}">
+        <span class="ico i-${p.state}" aria-hidden="true">${p.state === 'passed' ? '✓' : p.state === 'requested' ? '!' : ''}</span>
+        <div class="it-body"><div class="name">${esc(it.title)}</div>
+        <div class="sub"><span>${esc(it.std)}</span><span>・${esc(yl(it))}</span>${n ? `<span>・練習 ${n}回</span>` : ''}${(p.pend || []).length ? '<span class="pill p-requested">承認待ち</span>' : ''}${isLate(st, it, p) ? '<span class="pill p-late">目安超え</span>' : ''}</div></div>
+        <span class="st t-${p.state}">${STATE[p.state]}</span></button>`;
+    }).join('')}</div></div>`;
+  }).join('');
+  return `<div class="list-head">${S.cat ? `<button type="button" class="btn small" data-act="cat" data-id="${esc(S.cat)}">‹ すべてのカテゴリ</button>` : ''}${filt}</div>` + (groups || '<div class="empty">該当する項目はありません</div>');
+}
+/* カットOD の採点履歴（1人分／全員の最近） */
+function odAttempts(sid) { const out = []; S.items.filter(isScored).forEach(it => { const p = pOf(sid, it.id); ((p.scores || []).length ? p.scores : (p.lastScore ? [p.lastScore] : [])).forEach((sc, k) => out.push({ it, sc, n: k + 1, sid })); }); return out.sort((a, b) => (b.sc.t || 0) - (a.sc.t || 0)); }
+function odRow(x, withName) { const g = x.sc.grade || scGrade(x.it, x.sc.total || 0), st = staffOf(x.sid);
+  return `<button type="button" class="row od-row" data-act="open" data-sid="${x.sid}" data-id="${x.it.id}"><div><div class="name">${withName && st ? esc(st.name) + '　' : ''}${esc(x.it.title)} <span class="sub">第${x.n}回</span></div><div class="sub"><span>${x.sc.t ? ymd(x.sc.t) : ''}</span>${x.sc.ok != null ? `<span class="pill p-${x.sc.ok ? 'passed' : 'redo'}">${x.sc.ok ? '合格' : '再オーディション'}</span>` : ''}</div></div><span class="od-sc"><b>${x.sc.total ?? scTotals(x.sc).total}</b>点 <span class="sc-g2">${esc(g === '再' ? '再' : g)}</span></span></button>`; }
+function odCard(sid) { const L = odAttempts(sid); if (!L.length) return '';
+  return `<section class="card"><div class="card-head"><h3>カットOD 採点履歴</h3><span class="sub">${L.length}回</span></div><div class="sub">タップすると、その回の採点表（項目ごとの点数・コメント）が見られます。</div><div class="list">${L.map(x => odRow(x, false)).join('')}</div></section>`; }
+function odRecentCard() { const L = S.staff.filter(st => !st.hidden).flatMap(st => odAttempts(st.id)).sort((a, b) => (b.sc.t || 0) - (a.sc.t || 0)); if (!L.length) return '';
+  return `<section class="card"><div class="card-head"><h3>カットOD 採点履歴（全員）</h3><span class="sub">新しい順</span></div><div class="list">${L.slice(0, S.odAll ? 200 : 8).map(x => odRow(x, true)).join('')}</div>${L.length > 8 ? `<button type="button" class="btn small" data-act="odAll">${S.odAll ? '少なく表示' : `すべて表示（${L.length}回）`}</button>` : ''}</section>`; }
+function meView() {
+  if (!S.me || !staffOf(S.me)) return '<div class="empty">カリキュラムの対象ではありません。「全体」タブで全員の進み具合を見られます。</div>';
+  return progressCard(S.me) + odCard(S.me) + catGrid(S.me) + itemList(S.me);
+}
+function teacherView() {
+  if (!S.teacher) return '<div class="empty">講師（管理者・オーナー）だけが使える画面です。</div>';
+  if (S.viewStaff && staffOf(S.viewStaff)) return `<button type="button" class="btn small" data-act="back" style="align-self:flex-start">‹ 一覧に戻る</button>` + progressCard(S.viewStaff) + odCard(S.viewStaff) + catGrid(S.viewStaff) + itemList(S.viewStaff);
+  const reqs = requests();
+  const reqCard = `<section class="card"><div class="card-head"><h3>チェック申請</h3><span class="sub">${reqs.length}件</span></div>
+    ${reqs.length ? `<div class="list">${reqs.map(p => { const it = itemOf(p.itemId), st = staffOf(p.staffId); return `<button type="button" class="row" data-act="open" data-sid="${st.id}" data-id="${it.id}"><div><div class="name">${esc(st.name)} ${rankTag(st.id)}：${esc(it.title)}</div>
+      <div class="sub"><span class="pill p-std">${esc(it.std)}</span><span>${esc(it.cat)}</span><span>練習 ${(p.practice || []).length}回</span><span>${ymd(p.requestedAt)} 申請</span></div></div><span class="pill p-requested">見る</span></button>`; }).join('')}</div>` : '<div class="empty" style="padding:12px">申請はありません</div>'}
+  </section>`;
+  const pend = pendings();
+  const pendCard = `<section class="card"><div class="card-head"><h3>記録の承認待ち</h3><span class="sub">${pend.length}件</span></div>
+    ${pend.length ? `<div class="list">${pend.map(x => `<div class="row"><div><div class="name">${esc(x.st.name)}：${esc(x.it.title)}</div><div class="sub"><span class="pill p-${x.e.k === 'practice' ? 'lectured' : 'std'}">${PK[x.e.k]}</span><span>${new Date(x.e.t).getMonth() + 1}/${new Date(x.e.t).getDate()} ${String(new Date(x.e.t).getHours()).padStart(2, '0')}:${String(new Date(x.e.t).getMinutes()).padStart(2, '0')}</span></div></div>
+      <div class="row-act"><button type="button" class="btn small good" data-act="okPend" data-sid="${x.st.id}" data-iid="${x.it.id}" data-id="${x.e.id}">承認</button><button type="button" class="btn small" data-act="ngPend" data-sid="${x.st.id}" data-iid="${x.it.id}" data-id="${x.e.id}">却下</button></div></div>`).join('')}</div>
+      <button type="button" class="btn" data-act="okAll">すべて承認する</button>` : '<div class="empty" style="padding:12px">承認待ちはありません</div>'}</section>`;
+  const needImp = S.items.some(i => !i.criteria);
+  const imp = needImp ? `<section class="card"><h3>合格基準・動画の取り込み</h3><div class="sub">各項目に合格基準・規定TIME・手順・ミルボン教育動画のリンクを入れます（記録は消えません）。</div><button type="button" class="btn primary" data-act="importV2">取り込む</button></section>` : '';
+  return WHO.badgeOffer() + imp + pendCard + reqCard + odRecentCard() + matrixCard(true) + staffAdmin();
+}
+function matrixCard(clickable) {
+  const cats = CATS.filter(c => S.items.some(i => i.cat === c));
+  const short = c => ({ '基礎スキル': '基礎', 'HAIR SET , MAKE': 'SET/MK', '縮毛矯正': '縮毛', 'ソムリエ': 'ソムリエ', 'KITSUKE': '着付' }[c] || c);
+  const rows = STORES.map(([sid, l]) => [l, activeStaff().filter(s => s.store === sid)]).concat([['店舗未設定', activeStaff().filter(s => !STORES.some(x => x[0] === s.store))]]).filter(g => g[1].length);
+  return `<section class="card"><h3>全員の進み具合</h3><div class="tbl-wrap"><table class="mx">
+    <thead><tr><th>名前</th><th>合計</th>${cats.map(c => `<th>${esc(short(c))}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(([l, arr]) => (l ? `<tr><td colspan="${cats.length + 2}" style="color:var(--muted);font-size:11px;padding-top:12px">${esc(l)}</td></tr>` : '') + arr.map(s => { const a = tally(s.id); return `<tr class="${clickable ? 'click' : ''}" ${clickable ? `data-act="viewStaff" data-id="${s.id}"` : ''}><td>${esc(s.name)} ${rankTag(s.id)}${tally(s.id).requested ? ' <span class="pill p-requested">申請</span>' : ''}</td><td class="cell">${Math.round(a.passed / (a.total || 1) * 100)}%</td>${cats.map(c => { if (!optOn(s.id, c)) return '<td class="cell h0">—</td>'; const t = tally(s.id, c); const r = t.passed / (t.total || 1); return `<td class="cell ${t.passed === t.total ? 'full' : r === 0 ? 'h0' : r < .34 ? 'h1' : r < .67 ? 'h2' : 'h3'}">${t.passed}/${t.total}</td>`; }).join('')}</tr>`; }).join('')).join('')}</tbody>
+  </table></div>${clickable ? '<div class="sub">名前を押すと、その人の項目を開けます。</div>' : ''}</section>`;
+}
+function allView() {
+  if (S.viewStaff && staffOf(S.viewStaff)) return `<button type="button" class="btn small" data-act="back" style="align-self:flex-start">‹ 全員の一覧に戻る</button>${S.teacher ? '' : '<div class="note" style="background:var(--accent-soft);color:var(--accent)">確認用の表示です。記録の変更はできません。</div>'}` + progressCard(S.viewStaff) + odCard(S.viewStaff) + catGrid(S.viewStaff) + itemList(S.viewStaff);
+  return matrixCard(true) + reqSummary();
+}
+function reqSummary() {
+  const reqs = requests();
+  if (!reqs.length) return '';
+  return `<section class="card"><div class="card-head"><h3>チェック待ち</h3><span class="sub">${reqs.length}件</span></div><div class="list">${reqs.map(p => { const it = itemOf(p.itemId), st = staffOf(p.staffId); return `<button type="button" class="row" data-act="open" data-sid="${st.id}" data-id="${it.id}"><div><div class="name">${esc(st.name)} ${rankTag(st.id)}：${esc(it.title)}</div><div class="sub"><span>${esc(it.std)}</span><span>練習 ${(p.practice || []).length}回</span><span>${ymd(p.requestedAt)} 申請</span></div></div><span class="sub">見る</span></button>`; }).join('')}</div><div class="sub">判定は「講師」タブから行います。</div></section>`;
+}
+function staffAdmin() {
+  const e = S.editStaff;
+  const form = e ? `<div class="card" style="background:var(--bg)">
+      <label class="lbl">名前<input class="field" id="sf-name" value="${esc(e.name || '')}"></label>
+      <label class="lbl">店舗<select class="field" id="sf-store"><option value="">未設定</option>${STORES.map(([id, l]) => `<option value="${id}" ${e.store === id ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="lbl">入社日（目安年数の判定に使います）<input class="field" id="sf-start" type="date" value="${esc(e.start || '')}"></label>
+      <label class="lbl">名簿の本人（この人がPINで入ると、自分の記録になります）<select class="field" id="sf-person"><option value="">未設定</option>${WHO.byStore(WHO.active()).map(([l, arr]) => `<optgroup label="${esc(l)}">${arr.map(p => `<option value="${p.id}" ${e.personId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <div class="actions"><button type="button" class="btn primary" data-act="saveStaff">保存</button><button type="button" class="btn" data-act="cancelStaff">やめる</button>
+      ${e.id ? `<button type="button" class="btn danger" data-act="hideStaff">${e.hidden ? '表示に戻す' : '一覧から外す（卒業など）'}</button>` : ''}</div></div>` : '';
+  return `<section class="card"><div class="card-head"><h3>スタッフ</h3><button type="button" class="btn small" data-act="newStaff">＋ 追加</button></div>
+    ${form}
+    <details ${e ? 'open' : ''}><summary class="sub" style="cursor:pointer;padding:4px 0">スタッフ一覧（${S.staff.length}名）を開く・店舗と入社日の設定</summary><div class="list" style="margin-top:8px">${S.staff.map(s => `<button type="button" class="row" data-act="editStaff" data-id="${s.id}"><div><div class="name">${esc(s.name)} ${rankTag(s.id)}${s.hidden ? '（非表示）' : ''}</div><div class="sub"><span>${esc((STORES.find(x => x[0] === s.store) || [, '店舗未設定'])[1])}</span>${s.start ? `<span>入社 ${ymd(s.start)}</span>` : '<span>入社日未設定</span>'}</div></div><span class="sub">編集</span></button>`).join('')}</div></details>
+  </section>`;
+}
+function renderSheet() {
+  const o = S.open, box = $('sheet');
+  if (!o) { box.innerHTML = ''; box.dataset.key = ''; document.body.style.overflow = ''; return; }
+  const it = itemOf(o.iid), st = staffOf(o.sid);
+  if (!it || !st) { S.open = null; box.innerHTML = ''; return; }
+  const p = pOf(o.sid, o.iid), pr = p.practice || [], self = S.tab === 'me' && S.me === o.sid, t = S.teacher && S.tab !== 'me';
+  const ws = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : '';
+  const key = o.sid + '_' + o.iid, keep = box.dataset.key === key ? { s: $('note-staff') && $('note-staff').value, t: $('note-teacher') && $('note-teacher').value } : {};
+  const sTop = box.dataset.key === key && box.querySelector('.sheet') ? box.querySelector('.sheet').scrollTop : 0, wTop = window.scrollY;
+  box.dataset.key = key;
+  box.innerHTML = `<div class="sheet-bg" data-act="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(it.title)}" data-stop="1">
+    <button type="button" class="btn small x" data-act="close" aria-label="閉じる">✕</button>
+    <div><div class="sub">${esc(st.name)} ・ ${esc(it.cat)}</div><h3>${esc(it.title)}</h3></div>
+    <div class="sub">${pill(p.state)}<span class="pill p-std">${esc(it.std)}</span><span>目安 ${esc(yl(it))}</span>${isLate(st, it, p) ? '<span class="pill p-late">目安超え</span>' : ''}</div>
+    <dl class="kv">
+      <dt>レクチャー日</dt><dd>${p.lectureAt ? `${ymd(p.lectureAt)}（${days(p.lectureAt)}日経過）` : '—'}</dd>
+      <dt>練習</dt><dd>${pr.length ? `${pr.length}回（最後 ${ymd(pr[pr.length - 1])}）` : '—'}${(p.pend || []).filter(e => e.k === 'practice').length ? ` <span class="pill p-requested">承認待ち +${(p.pend || []).filter(e => e.k === 'practice').length}</span>` : ''}</dd>
+      ${(p.pend || []).some(e => e.k === 'lecture') ? '<dt>レクチャー</dt><dd><span class="pill p-requested">受講の承認待ち</span></dd>' : ''}
+      ${p.requestedAt && p.state === 'requested' ? `<dt>申請日</dt><dd>${ymd(p.requestedAt)}</dd>` : ''}
+      ${p.passedAt ? `<dt>合格日</dt><dd>${ymd(p.passedAt)}</dd>` : ''}
+      ${it.time ? `<dt>規定TIME</dt><dd>${it.time}分以内</dd>` : ''}
+      ${p.timeMin ? `<dt>前回タイム</dt><dd>${p.timeMin}分</dd>` : ''}
+    </dl>
+    ${o.edit && t ? itemEditor(it) : itemInfo(it, p, t && p.state !== 'passed')}
+    ${t && p.state !== 'passed' ? `<div class="prac"><button type="button" class="btn" data-act="pracMinus" ${pr.length ? '' : 'disabled'} aria-label="練習を1回取り消す">−</button><span class="big">${pr.length}</span><button type="button" class="btn primary" data-act="pracPlus">＋ 練習1回</button></div>` : ''}
+    ${self && !t && p.state !== 'passed' ? (() => { const np = (p.pend || []).filter(e => e.k === 'practice').length; return `<div class="prac"><button type="button" class="btn" data-act="pracMinus" ${np ? '' : 'disabled'} aria-label="申請中の練習を1回取り消す">−</button><span class="big">${pr.length}${np ? `<small style="font-size:14px;color:var(--warn)"> +${np}</small>` : ''}</span><button type="button" class="btn primary" data-act="pracPlus">＋ 練習1回を申請</button></div><div class="sub">練習は講師が承認すると回数に入ります。</div>`; })() : ''}
+    ${self ? `<label class="lbl">自分のふり返り（講師も見られます）<textarea class="field" id="note-staff">${esc(p.staffNote || '')}</textarea></label>` : (p.staffNote ? `<dl class="kv"><dt>本人のふり返り</dt><dd>${esc(p.staffNote)}</dd></dl>` : '')}
+    ${t ? `<label class="lbl">講師コメント<textarea class="field" id="note-teacher">${esc(p.teacherNote || '')}</textarea></label>` : (p.teacherNote ? `<dl class="kv"><dt>講師コメント</dt><dd>${esc(p.teacherNote)}</dd></dl>` : '')}
+    <div class="actions">${actionsFor(p, self, t)}</div>
+    ${(p.history || []).length ? `<div class="sec-t">判定の記録</div><div class="hist">${p.history.slice().reverse().map(h => `<div class="h-row"><span class="pill p-${h.ok ? 'passed' : 'redo'}">${h.ok ? '合格' : 'やり直し'}</span><span>${ymd(h.t)}</span>${h.score != null ? `<span><b>${h.score}点</b> ${esc(h.grade === '再' ? '再OD' : h.grade)}</span>` : `<span>基準 ${h.n}/${h.of}</span>`}${h.time ? `<span>${h.time}分</span>` : ''}${h.note ? `<div class="h-note">${esc(h.note)}</div>` : ''}</div>`).join('')}</div>` : ''}
+    ${(p.log || []).length ? `<div class="log">${p.log.slice(-8).reverse().map(l => `<span>${ymd(l.t)} ${esc(l.a)}</span>`).join('')}</div>` : ''}
+  </div></div>`;
+  if (keep.s != null && $('note-staff')) $('note-staff').value = keep.s;
+  if (keep.t != null && $('note-teacher')) $('note-teacher').value = keep.t;
+  document.body.style.overflow = 'hidden';
+  if (sTop && box.querySelector('.sheet')) box.querySelector('.sheet').scrollTop = sTop;
+  if (ws && $(ws)) $(ws).focus({ preventScroll: true });
+}
+/* ---- モデルカットOD 採点表（100点） ---- */
+const SHEET = [
+  { t: '① 身だしなみ・準備', items: [['清潔感のある身だしなみ', 1], ['道具の準備・整理整頓', 1], ['モデルへの挨拶・笑顔', 1], ['時間厳守', 1], ['施術前準備がスムーズ', 1]] },
+  { t: '② カウンセリング', items: [['第一印象・笑顔', 2], ['悩みを引き出せる', 2], ['希望を正確に確認できる', 2], ['ライフスタイルまでヒアリング', 2], ['骨格・髪質診断ができる', 2], ['似合わせ提案ができる', 2], ['メニュー説明', 2], ['料金説明', 2], ['所要時間説明', 2], ['仕上がりイメージ共有', 2]] },
+  { t: '③ 技術', items: [['ブロッキング', 4, 'ベースカット'], ['姿勢', 4], ['シザー操作', 4], ['パネルコントロール', 4], ['左右バランス', 4], ['ガイド設定', 2], ['フォルム', 4], ['質感調整', 2], ['ブロー技術', 4, 'ドライ・仕上げ'], ['アイロン操作', 2], ['スタイリング剤選定', 2], ['再現性', 4]] },
+  { t: '④ 接客・コミュニケーション', items: [['声の大きさ', 3], ['言葉遣い', 3], ['気遣い', 3], ['会話力', 3], ['お客様の反応確認', 3], ['安心感', 3], ['クロージング', 2]] },
+  { t: '⑤ 提案力', items: [['ホームケア提案', 3], ['スタイリング方法説明', 3], ['次回提案', 3], ['カラー・トリートメント提案', 3], ['次回予約への案内', 3]] },
+];
+const isScored = it => it && it.cat === 'MODEL' && /OD$/.test(it.title);
+const isMens = it => /メンズ/.test(it.title);
+const scKey = (i, j) => i + '_' + j;
+function scTotals(sc) { const v = (sc && sc.s) || {}, mx = (sc && sc.mx) || {}; const secs = SHEET.map((sec, i) => ({ got: sec.items.reduce((a, x, j) => a + (Number(v[scKey(i, j)]) || 0), 0), max: sec.items.reduce((a, x, j) => a + (mx[scKey(i, j)] != null ? mx[scKey(i, j)] : x[1]), 0) })); return { secs, total: secs.reduce((a, x) => a + x.got, 0), max: secs.reduce((a, x) => a + x.max, 0) }; }
+function scGrade(it, total) { const m = isMens(it); const [s, a, b] = m ? [85, 70, 60] : [90, 80, 70]; return total >= s ? 'S' : total >= a ? 'A' : total >= b ? 'B' : '再'; }
+const GRADE_T = { S: 'S（即デビュー）', A: 'A（合格）', B: 'B（条件付き合格・再確認）', '再': '再オーディション' };
+function scRule(it) { return isMens(it) ? 'メンズ：85〜S／70〜A／60〜B／60未満 再オーディション' : 'レディース：90〜S／80〜A／70〜B／70未満 再オーディション'; }
+function scoreSheet(it, p, judging, past) {
+  if (judging) { if (!S.open.sc) S.open.sc = JSON.parse(JSON.stringify(p.scoreDraft || { s: {}, n: {}, c: '' })); }
+  const sc = judging ? S.open.sc : (past || p.lastScore); if (!sc) return '';
+  const T = scTotals(sc), g = scGrade(it, T.total), v = sc.s || {};
+  const secs = SHEET.map((sec, i) => `<div class="sc-sec"><div class="sc-h"><span>${esc(sec.t)}</span><span><b>${T.secs[i].got}</b> / ${T.secs[i].max}点</span></div>
+    ${sec.items.map(([name, max0, sub], j) => { const cur = v[scKey(i, j)], max = !judging && sc.mx && sc.mx[scKey(i, j)] != null ? sc.mx[scKey(i, j)] : max0;
+      return (sub ? `<div class="sc-sub">${esc(sub)}</div>` : '') + `<div class="sc-r"><span>${esc(name)}</span>${judging
+        ? `<span class="sc-b">${Array.from({ length: max + 1 }, (_, n) => `<button type="button" data-act="sc" data-k="${scKey(i, j)}" data-n="${n}" aria-pressed="${cur === n}" aria-label="${esc(name)} ${n}点">${n}</button>`).join('')}</span>`
+        : `<span class="sc-v">${cur == null ? '—' : cur} / ${max}</span>`}</div>`; }).join('')}
+    ${judging ? `<textarea class="field" data-scn="${i}" placeholder="${esc(sec.t.slice(2))}のコメント（任意）" rows="2">${esc((sc.n || {})[i] || '')}</textarea>` : ((sc.n || {})[i] ? `<div class="sc-note">${esc(sc.n[i])}</div>` : '')}</div>`).join('');
+  const head = judging || past ? '' : `<div class="sub">${sc.t ? ymd(sc.t) + ' の採点' : '前回の採点'}</div>`;
+  const comment = judging ? `<label class="lbl">オーディション総合コメント<textarea class="field" data-scn="c" rows="3">${esc(sc.c || '')}</textarea></label>` : (sc.c ? `<dl class="kv"><dt>総合コメント</dt><dd>${esc(sc.c)}</dd></dl>` : '');
+  return `${past ? '' : `<div class="sec-t">${judging ? '今回の採点（100点満点）' : '採点表（100点満点）'}</div>`}${head}<div class="sc">${secs}
+    <div class="sc-tot"${judging ? ' id="sc-tot"' : ''}><span>合計 <b>${T.total}</b> / ${T.max}点</span><span class="sc-g">${esc(GRADE_T[g])}</span></div><div class="sc-rule">${scRule(it)}</div>${comment}
+    ${judging ? `<button type="button" class="btn" data-act="scSave">採点を途中保存</button>` : ''}</div>`;
+}
+function scSnap(it) { const sc = S.open.sc || { s: {}, n: {}, c: '' }, T = scTotals(Object.assign({}, sc, { mx: null })), mx = {}; SHEET.forEach((sec, i) => sec.items.forEach((x, j) => mx[scKey(i, j)] = x[1])); return Object.assign({}, sc, { mx, total: T.total, grade: scGrade(it, T.total), t: Date.now() }); }
+function scoreHistory(it, p, judging) {
+  const L = (p.scores || []).length ? p.scores : (p.lastScore ? [p.lastScore] : []);
+  if (!L.length) return '';
+  const rows = L.map((sc, k) => ({ sc, k })).reverse().map(({ sc, k }, idx) => { const g = sc.grade || scGrade(it, sc.total || 0);
+    return `<details class="sc-past"${!judging && idx === 0 ? ' open' : ''}><summary><span>第${k + 1}回</span><span>${sc.t ? ymd(sc.t) : ''}</span><b>${sc.total ?? scTotals(sc).total}点</b><span class="sc-g2">${esc(g === '再' ? '再OD' : g)}</span>${sc.ok != null ? `<span class="pill p-${sc.ok ? 'passed' : 'redo'}">${sc.ok ? '合格' : '再オーディション'}</span>` : ''}</summary>${scoreSheet(it, p, false, sc)}</details>`; }).join('');
+  return `<div class="sec-t">これまでの採点（${L.length}回）</div><div class="sc-hist">${rows}</div>`;
+}
+function itemInfo(it, p, judging) {
+  if (isScored(it)) { const g = it.guide ? `<details class="guide"><summary>手順・ポイントを見る</summary><div class="g-body">${esc(it.guide)}</div></details>` : ''; return scoreHistory(it, p, judging) + (judging ? scoreSheet(it, p, true) : '') + g; }
+  const crit = it.criteria || [];
+  if (judging && (!S.open.checks || S.open.checks.length !== crit.length)) S.open.checks = crit.map((_, k) => !!(p.checks && p.checks[k]));
+  const ck = S.open.checks || [];
+  const critHtml = crit.length ? `<div class="sec-t">合格基準${judging ? `<span class="sub" id="jhint">　${ck.filter(Boolean).length}/${crit.length} 達成</span>` : ''}</div><ul class="crit">${crit.map((c, k) => judging
+    ? `<li><label><input type="checkbox" data-chg="chk" data-k="${k}" ${ck[k] ? 'checked' : ''}><span>${esc(c)}</span></label></li>`
+    : `<li><span class="cn">${k + 1}</span><span>${esc(c)}</span></li>`).join('')}</ul>` : '';
+  const timeIn = judging ? `<label class="lbl">今回のタイム（分）<input class="field" id="judge-time" type="number" inputmode="decimal" min="0" step="0.5" placeholder="${it.time ? '規定 ' + it.time + '分' : '任意'}"></label>` : '';
+  const guide = it.guide ? `<details class="guide"><summary>手順・ポイントを見る</summary><div class="g-body">${esc(it.guide)}</div></details>` : '';
+  const links = (it.links || []).length ? `<div class="sec-t">動画・資料</div><div class="links">${it.links.map(l => `<a class="btn small" href="${esc(l.u)}" target="_blank" rel="noopener">▶ ${esc(l.t)}</a>`).join('')}</div>` : '';
+  return critHtml + timeIn + guide + links;
+}
+function itemEditor(it) {
+  return `<div class="card" style="background:var(--bg)"><div class="sec-t">項目を編集</div>
+    <label class="lbl">項目名<input class="field" id="ie-title" value="${esc(it.title)}"></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <label class="lbl">種類<select class="field" id="ie-std">${['チェック', 'オーディション', '講義'].map(x => `<option ${it.std === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+      <label class="lbl">目安<input class="field" id="ie-year" value="${esc(yl(it))}"></label>
+      <label class="lbl">規定TIME(分)<input class="field" id="ie-time" type="number" inputmode="numeric" value="${it.time ?? ''}"></label>
+    </div>
+    <label class="lbl">合格基準（1行に1つ）<textarea class="field" id="ie-crit" style="min-height:140px">${esc((it.criteria || []).join('\n'))}</textarea></label>
+    <label class="lbl">手順・ポイント<textarea class="field" id="ie-guide" style="min-height:120px">${esc(it.guide || '')}</textarea></label>
+    <label class="lbl">動画・資料（「タイトル|URL」を1行ずつ）<textarea class="field" id="ie-links">${esc((it.links || []).map(l => l.t + '|' + l.u).join('\n'))}</textarea></label>
+    <div class="actions"><button type="button" class="btn primary" data-act="saveItem">保存</button><button type="button" class="btn" data-act="editItem">やめる</button></div></div>`;
+}
+function actionsFor(p, self, t) {
+  const b = [];
+  if (t) {
+    if (p.state === 'passed') b.push('<button type="button" class="btn danger" data-act="unpass">合格を取り消す</button>');
+    else {
+      if (isScored(itemOf(S.open.iid))) { b.push('<button type="button" class="btn good" data-act="pass">合格で確定</button>'); b.push('<button type="button" class="btn danger" data-act="redo">再オーディションで確定</button>'); }
+      else {
+      b.push('<button type="button" class="btn good" data-act="pass">合格にする</button>');
+      if (p.state === 'requested') b.push('<button type="button" class="btn" data-act="redo">やり直し</button>');
+      }
+      if (!p.lectureAt) b.push('<button type="button" class="btn" data-act="lecture">今日レクチャーした</button>');
+    }
+    if (WHO.isOwner()) {
+      if (p.state === 'redo') b.push('<button type="button" class="btn danger" data-act="cancelRedo">再挑戦を取り消す</button>');
+      if (p.lectureAt) b.push('<button type="button" class="btn danger" data-act="cancelLecture">レクチャー日を取り消す</button>');
+    }
+    b.push('<button type="button" class="btn" data-act="saveNote">コメントを保存</button>');
+    b.push(`<button type="button" class="btn" data-act="editItem">${S.open.edit ? '編集をやめる' : '項目を編集'}</button>`);
+  } else if (self) {
+    if (!p.lectureAt && p.state !== 'passed' && !(p.pend || []).some(e => e.k === 'lecture')) b.push('<button type="button" class="btn" data-act="lecture">レクチャーを受けたと申請</button>');
+    if (p.state === 'requested') b.push('<button type="button" class="btn" data-act="unrequest">申請を取り消す</button>');
+    else if (p.state !== 'passed') b.push(`<button type="button" class="btn primary" data-act="request">${'チェックをお願いする'}</button>`);
+    b.push('<button type="button" class="btn" data-act="saveNote">ふり返りを保存</button>');
+  } else if (S.tab === 'me') {
+    b.push('<div class="sub">自分以外の記録は見るだけです。</div>');
+  }
+  return b.join('');
+}
+
+/* ---- 書き込み ---- */
+async function upd(sid, iid, patch, logMsg) {
+  const id = sid + '_' + iid, cur = pOf(sid, iid);
+  const log = (cur.log || []).slice(-30);
+  if (logMsg) log.push({ t: Date.now(), a: logMsg });
+  const data = Object.assign({ staffId: sid, itemId: iid, state: cur.state || 'none', practice: cur.practice || [] }, patch, { log, at: Date.now() });
+  S.prog[id] = Object.assign({}, cur, data);
+  render();
+  try { await db.doc('cur_prog/' + id).set(data, { merge: true }); } catch (e) { toast('保存できませんでした：' + e.message); }
+}
+async function decide(sid, iid, eid, ok) {
+  const p = pOf(sid, iid), e = (p.pend || []).find(x => x.id === eid); if (!e) return;
+  const patch = { pend: (p.pend || []).filter(x => x.id !== eid) };
+  if (ok && e.k === 'practice') { patch.practice = (p.practice || []).concat(e.t).sort((a, b) => a - b); if (p.state === 'none') patch.state = 'lectured'; }
+  if (ok && e.k === 'lecture') { patch.lectureAt = e.t; if (p.state === 'none') patch.state = 'lectured'; }
+  await upd(sid, iid, patch, (ok ? '承認：' : '却下：') + PK[e.k]);
+}
+async function checkPin(v) {
+  if (S.pin == null) { const d = await db.doc('settings/app').get(); S.pin = d.exists ? String(d.data().pin || '') : ''; }
+  return !!S.pin && String(v).trim() === S.pin;
+}
+async function seed(pin) {
+  if (!(await checkPin(pin))) { toast('PINが違います'); return; }
+  const b = db.batch(); let n = 0, ord = 0;
+  SEED_ITEMS.forEach(d => { ord++; b.set(db.collection('cur_items').doc('i' + String(ord).padStart(3, '0')), Object.assign({}, d, { year: yNum(d.yearLabel), order: ord })); n++; });
+  SEED_STAFF.forEach((name, i) => b.set(db.collection('cur_staff').doc('s' + String(i + 1).padStart(2, '0')), { name, store: '', start: '', order: i + 1, hidden: false }));
+  await b.commit(); toast(`${n}項目と${SEED_STAFF.length}名を登録しました`);
+}
+
+/* ---- 操作 ---- */
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-act]');
+  if (!el) return;
+  if (el.dataset.act === 'close' && ev.target.closest('[data-stop]') && !ev.target.closest('.x')) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  const o = S.open;
+  if (a === 'whoSwitch') { WHO.handle('whoOut', el); window.scrollTo(0, 0); return; }
+  if (await WHO.handle(a, el)) return;
+  switch (a) {
+    case 'tab': S.tab = id; S.open = null; S.viewStaff = ''; S.cat = ''; S.sf = ''; render(); window.scrollTo(0, 0); break;
+    case 'pickMe': S.pickingMe = true; S.tab = 'me'; render(); break;
+    case 'cancelPick': S.pickingMe = false; render(); break;
+    case 'setMe': S.me = id; S.pickingMe = false; lsSet('cur.me', id); render(); window.scrollTo(0, 0); break;
+    case 'cat': S.cat = S.cat === id ? '' : id; render(); { const g = document.querySelector('.list-head'); if (g && S.cat) g.scrollIntoView({ block: 'start', behavior: 'smooth' }); } break;
+    case 'sf': S.sf = id; render(); break;
+    case 'odAll': S.odAll = !S.odAll; render(); break;
+    case 'open': S.open = { sid: el.dataset.sid, iid: id }; renderSheet(); break;
+    case 'sc': { const k = el.dataset.k, n = Number(el.dataset.n); o.sc.s[k] = o.sc.s[k] === n ? undefined : n; if (o.sc.s[k] === undefined) delete o.sc.s[k]; renderSheet(); break; }
+    case 'scSave': { await upd(o.sid, o.iid, { scoreDraft: scSnap(itemOf(o.iid)) }, ''); toast('採点を保存しました'); break; }
+    case 'close': S.open = null; renderSheet(); break;
+    case 'viewStaff': S.viewStaff = id; S.cat = ''; render(); window.scrollTo(0, 0); break;
+    case 'back': S.viewStaff = ''; render(); break;
+    case 'unlock': { const v = $('t-pin').value; if (await checkPin(v)) { S.teacher = true; render(); } else $('t-err').textContent = 'PINが違います'; break; }
+    case 'lock': S.teacher = false; S.viewStaff = ''; render(); break;
+    case 'seed': el.disabled = true; try { await seed($('seed-pin').value); } catch (e) { toast(e.message); } el.disabled = false; break;
+    case 'pracPlus': if (!(S.teacher && S.tab !== 'me')) { const p = pOf(o.sid, o.iid); const pend = (p.pend || []).concat({ id: Math.random().toString(36).slice(2, 9), k: 'practice', t: Date.now() }); await upd(o.sid, o.iid, { pend }, '練習1回を申請'); toast('練習1回を申請しました（講師の承認で回数に入ります）'); break; }
+    /* falls through */
+    case 'pracPlusT': { const p = pOf(o.sid, o.iid); const pr = (p.practice || []).concat(Date.now()); await upd(o.sid, o.iid, { practice: pr, state: p.state === 'none' ? 'lectured' : p.state }, `練習 ${pr.length}回目`); toast(`練習 ${pr.length}回目を記録しました`); break; }
+    case 'pracMinus': if (!(S.teacher && S.tab !== 'me')) { const p = pOf(o.sid, o.iid); const pend = (p.pend || []).slice(); const k = pend.map(e => e.k).lastIndexOf('practice'); if (k >= 0) { pend.splice(k, 1); await upd(o.sid, o.iid, { pend }, '練習の申請を1回取り消し'); } break; }
+    /* falls through */
+    case 'pracMinusT': { const p = pOf(o.sid, o.iid); await upd(o.sid, o.iid, { practice: (p.practice || []).slice(0, -1) }, '練習を1回取り消し'); break; }
+    case 'lecture': if (!(S.teacher && S.tab !== 'me')) { const p = pOf(o.sid, o.iid); await upd(o.sid, o.iid, { pend: (p.pend || []).concat({ id: Math.random().toString(36).slice(2, 9), k: 'lecture', t: Date.now() }) }, 'レクチャー受講を申請'); toast('申請しました（講師の承認で記録されます）'); break; }
+      await upd(o.sid, o.iid, { lectureAt: Date.now(), state: pOf(o.sid, o.iid).state === 'none' ? 'lectured' : pOf(o.sid, o.iid).state }, 'レクチャー'); toast('レクチャー日を記録しました'); break;
+    case 'optIn': case 'optOut': { const on = a === 'optIn'; await db.doc('cur_staff/' + id).update({ kitsuke: on }); toast(on ? '着付けを追加しました' : '着付けを外しました'); break; }
+    case 'okPend': case 'ngPend': await decide(el.dataset.sid, el.dataset.iid, id, a === 'okPend'); break;
+    case 'okAll': { const all = pendings(); for (const x of all) await decide(x.st.id, x.it.id, x.e.id, true); toast(all.length + '件を承認しました'); break; }
+    case 'request': await upd(o.sid, o.iid, { state: 'requested', requestedAt: Date.now(), staffNote: noteVal('note-staff') }, 'チェック申請'); toast('講師に申請しました'); break;
+    case 'unrequest': await upd(o.sid, o.iid, { state: pOf(o.sid, o.iid).lectureAt || (pOf(o.sid, o.iid).practice || []).length ? 'lectured' : 'none' }, '申請を取り消し'); break;
+    case 'pass': case 'redo': {
+      let patch0 = null; const ok = a === 'pass', it = itemOf(o.iid), p = pOf(o.sid, o.iid), ck = (o.checks || []).slice(), tm = $('judge-time') ? parseFloat($('judge-time').value) : NaN, note = noteVal('note-teacher');
+      const n = ck.filter(Boolean).length, of = (it.criteria || []).length;
+      const h = { t: Date.now(), ok, n, of, time: isNaN(tm) ? null : tm, note };
+      if (isScored(it)) { const snap = scSnap(it); snap.ok = ok; h.score = snap.total; h.grade = snap.grade; patch0 = { lastScore: snap, scoreDraft: null, scores: (p.scores || []).concat([snap]).slice(-20) }; }
+      const patch = Object.assign({ state: ok ? 'passed' : 'redo', teacherNote: note, checks: ck, history: (p.history || []).concat([h]).slice(-20) }, patch0 || {});
+      if (!isNaN(tm)) patch.timeMin = tm;
+      if (ok) patch.passedAt = Date.now();
+      await upd(o.sid, o.iid, patch, ok ? '合格' : 'やり直し'); toast(ok ? '合格にしました' : (isScored(it) ? '再オーディションで確定しました' : 'やり直しにしました'));
+      o.sc = null; if (ok) { S.open = null; renderSheet(); }
+      break;
+    }
+    case 'cancelRedo': { if (!WHO.isOwner()) break; const p = pOf(o.sid, o.iid), h = (p.history || []).slice(); if (h.length && !h[h.length - 1].ok) h.pop();
+      await upd(o.sid, o.iid, { state: p.lectureAt || (p.practice || []).length ? 'lectured' : 'none', history: h }, '再挑戦を取り消し'); toast('再挑戦を取り消しました'); break; }
+    case 'cancelLecture': { if (!WHO.isOwner()) break; const p = pOf(o.sid, o.iid);
+      await upd(o.sid, o.iid, { lectureAt: null, state: p.state === 'lectured' && !(p.practice || []).length ? 'none' : p.state }, 'レクチャー日を取り消し'); toast('レクチャー日を取り消しました'); break; }
+    case 'editItem': o.edit = !o.edit; renderSheet(); break;
+    case 'saveItem': {
+      const links = $('ie-links').value.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const k = x.lastIndexOf('|'); return k < 0 ? { t: x, u: x } : { t: x.slice(0, k).trim(), u: x.slice(k + 1).trim() }; });
+      const tm = parseFloat($('ie-time').value), yLabel = $('ie-year').value.trim();
+      const data = { title: $('ie-title').value.trim() || itemOf(o.iid).title, std: $('ie-std').value, yearLabel: yLabel, year: yNum(yLabel), time: isNaN(tm) ? null : tm,
+        criteria: $('ie-crit').value.split('\n').map(x => x.trim()).filter(Boolean), guide: $('ie-guide').value, links, src: 'edited' };
+      try { await db.doc('cur_items/' + o.iid).update(data); o.edit = false; o.checks = null; toast('保存しました'); } catch (e) { toast(e.message); }
+      renderSheet(); break;
+    }
+    case 'importV2': {
+      el.disabled = true;
+      try {
+        const b = db.batch(); let n = 0;
+        S.items.forEach(it => { const k = Number(String(it.id).slice(1)) - 1, d = SEED_ITEMS[k]; if (!d || d.title !== it.title || it.criteria) return; b.update(db.doc('cur_items/' + it.id), { cat: d.cat, yearLabel: d.yearLabel, year: yNum(d.yearLabel), time: d.time, criteria: d.criteria, guide: d.guide, links: d.links, src: d.src }); n++; });
+        await b.commit(); toast(n + '項目に合格基準・動画を取り込みました');
+      } catch (e) { toast(e.message); }
+      el.disabled = false; break;
+    }
+    case 'unpass': await upd(o.sid, o.iid, { state: 'redo', passedAt: null }, '合格を取り消し'); break;
+    case 'saveNote': { const patch = {}; if ($('note-staff')) patch.staffNote = noteVal('note-staff'); if ($('note-teacher')) patch.teacherNote = noteVal('note-teacher'); await upd(o.sid, o.iid, patch, ''); toast('保存しました'); break; }
+    case 'newStaff': S.editStaff = { name: '', store: '', start: '' }; render(); break;
+    case 'editStaff': S.editStaff = Object.assign({}, staffOf(id)); render(); break;
+    case 'cancelStaff': S.editStaff = null; render(); break;
+    case 'saveStaff': {
+      const name = $('sf-name').value.trim(); if (!name) { toast('名前を入れてください'); break; }
+      const data = { name, store: $('sf-store').value, start: $('sf-start').value, personId: $('sf-person').value };
+      try {
+        if (S.editStaff.id) await db.doc('cur_staff/' + S.editStaff.id).update(data);
+        else await db.collection('cur_staff').doc().set(Object.assign(data, { hidden: false, order: S.staff.length + 1 }));
+        S.editStaff = null; toast('保存しました');
+      } catch (e) { toast(e.message); }
+      render(); break;
+    }
+    case 'hideStaff': try { await db.doc('cur_staff/' + S.editStaff.id).update({ hidden: !S.editStaff.hidden }); S.editStaff = null; render(); } catch (e) { toast(e.message); } break;
+  }
+});
+const noteVal = id => ($(id) ? $(id).value.trim() : (pOf(S.open.sid, S.open.iid)[id === 'note-staff' ? 'staffNote' : 'teacherNote'] || ''));
+document.addEventListener('change', ev => {
+  const el = ev.target;
+  if (el.dataset.chg === 'chk' && S.open) { S.open.checks[Number(el.dataset.k)] = el.checked; const h = $('jhint'); if (h) h.textContent = `　${S.open.checks.filter(Boolean).length}/${S.open.checks.length} 達成`; }
+});
+document.addEventListener('input', ev => { const el = ev.target; if (el.dataset.scn == null || !S.open || !S.open.sc) return; if (el.dataset.scn === 'c') S.open.sc.c = el.value; else (S.open.sc.n ||= {})[el.dataset.scn] = el.value; });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && S.open) { S.open = null; renderSheet(); } });
+document.addEventListener('submit', async ev => {
+  if (ev.target.id !== 'login-form') return;
+  ev.preventDefault();
+  try { await firebase.auth().signInWithEmailAndPassword($('lg-email').value.trim(), $('lg-pass').value); }
+  catch (e) { $('lg-err').textContent = 'メールアドレスかパスワードが違います'; }
+});
+
+/* ---- 接続 ---- */
+let db, unsub = [];
+function listen() {
+  const typing = () => { const a = document.activeElement; return a && a.matches('input,textarea,select'); };
+  const soft = () => { if (typing()) { if (S.open) return; return; } render(); };
+  WHO.init(db, soft); S.ready.add('w');
+  unsub.push(db.collection('cur_items').onSnapshot(s => { S.items = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.order || 0) - (b.order || 0)); S.ready.add('i'); soft(); }, e => { S.err = e.message; render(); }));
+  unsub.push(db.collection('cur_staff').onSnapshot(s => { S.staff = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.order || 0) - (b.order || 0)); S.ready.add('s'); soft(); }, e => { S.err = e.message; render(); }));
+  unsub.push(db.collection('cur_prog').onSnapshot(s => { const m = {}; s.docs.forEach(d => m[d.id] = d.data()); S.prog = m; S.ready.add('p'); soft(); }, e => { S.err = e.message; render(); }));
+  S.ready.add('x');
+}
+document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!(a && a.matches('input,textarea,select'))) { if (S.open) renderSheet(); } }, 0));
+(function init() {
+  if (typeof firebaseConfig === 'undefined' || !window.firebase) { $('main').innerHTML = '<div class="empty">設定ファイル（config.js）が読み込めません。</div>'; return; }
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  firebase.auth().onAuthStateChanged(u => {
+    S.user = u || null;
+    if (u && !unsub.length) listen();
+    render();
+  });
+})();
+</script>
+</body>
+</html>

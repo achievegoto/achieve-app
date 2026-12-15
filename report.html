@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2a4c">
+<link rel="apple-touch-icon" href="report-icon.png?v=1">
+<link rel="icon" href="report-icon.png?v=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="月報">
+<title>achieve 月報</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&family=Jost:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f4f4f7; --surface: #ffffff; --line: #e2e1e9; --ink: #1d1b26; --muted: #6a6778;
+  --accent: #54347e; --accent-ink: #ffffff; --accent-soft: #eee8f6;
+  --bad: #b3261e; --bad-soft: #fbe9e7; --warn: #8a5a00; --warn-soft: #fbf0d9; --good: #1f6b4a; --good-soft: #e3f2ea; --info: #1d5fa8; --info-soft: #e4eefa;
+  --font-body: "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-num: "Jost", "IBM Plex Sans JP", "Hiragino Sans", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15141b; --surface: #1f1d28; --line: #33303f; --ink: #efedf5; --muted: #a29eb2;
+  --accent: #c4a6ea; --accent-ink: #1d1529; --accent-soft: #2f2740;
+  --bad: #ff9b90; --bad-soft: #3f2220; --warn: #eec26e; --warn-soft: #3a2e16; --good: #7fd3ab; --good-soft: #1b3429; --info: #8cbcf2; --info-soft: #1b2a3d;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1f1d28; --line: #33303f; --ink: #efedf5; --muted: #a29eb2;
+  --accent: #c4a6ea; --accent-ink: #1d1529; --accent-soft: #2f2740;
+  --bad: #ff9b90; --bad-soft: #3f2220; --warn: #eec26e; --warn-soft: #3a2e16; --good: #7fd3ab; --good-soft: #1b3429; --info: #8cbcf2; --info-soft: #1b2a3d;
+  color-scheme: dark }
+* { box-sizing: border-box }
+html { padding: env(safe-area-inset-top, 0px) 0 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 760px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--surface); border-bottom: 1px solid var(--line); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 12px; }
+.brand { font-family: var(--font-num); font-size: 20px; letter-spacing: .08em; display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.brand small { font-family: var(--font-body); font-size: 12px; letter-spacing: .04em; color: var(--muted); }
+.who { border: 1px solid var(--line); background: var(--bg); border-radius: 99px; padding: 5px 12px; font-size: 13px; white-space: nowrap; }
+main { padding-block: 16px 104px; display: flex; flex-direction: column; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card h3 { margin: 0; font-size: 16px; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.big { font-family: var(--font-num); font-size: 30px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1; }
+.big small { font-size: 14px; color: var(--muted); margin-left: 4px; }
+.field, select.field, textarea.field { width: 100%; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+textarea.field { min-height: 72px; resize: vertical; }
+label.lbl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { flex: none; border: 1px solid var(--line); background: var(--surface); padding: 5px 12px; border-radius: 99px; font-size: 13px; color: var(--muted); }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+.group { display: flex; flex-direction: column; gap: 6px; }
+.dkg { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; }
+.dk { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.dk-l { font-size: 12px; color: var(--muted); }
+.dk > b { font-family: var(--font-num, inherit); font-size: 20px; }
+.dk-t { font-size: 11px; color: var(--muted); } .dk-t b.ok { color: var(--good); } .dk-t b.ng { color: var(--bad); }
+.rt-tot { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.rt-tot b { font-size: 20px; color: var(--ink); font-family: var(--font-num, inherit); }
+.rt-list { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.rt-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: baseline; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.rt-row:last-child { border-bottom: 0; }
+.rt-n { min-width: 0; overflow-wrap: anywhere; }
+.rt-q { white-space: nowrap; color: var(--muted); font-size: 12px; } .rt-q b { font-size: 17px; color: var(--ink); margin-right: 2px; }
+.rt-s { white-space: nowrap; color: var(--muted); font-size: 12px; min-width: 5.5em; text-align: right; }
+.group h2 span { margin-left: auto; }
+
+.group h2 { font-size: 12px; letter-spacing: .08em; color: var(--muted); font-weight: 500; margin: 0; display: flex; justify-content: space-between; }
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 11px 14px; width: 100%; text-align: left; border: 0; background: transparent; }
+.row + .row { border-top: 1px solid var(--line); }
+button.row:hover { background: var(--bg); }
+.name { font-weight: 500; overflow-wrap: anywhere; }
+.sub { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+.p-none { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.p-lectured, .p-redo { background: var(--info-soft); color: var(--info); }
+.p-requested { background: var(--warn-soft); color: var(--warn); }
+.p-passed { background: var(--good-soft); color: var(--good); }
+.p-late { background: var(--bad-soft); color: var(--bad); }
+.p-std { background: var(--accent-soft); color: var(--accent); }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 10px 16px; border-radius: 8px; font-weight: 500; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.good { background: var(--good); border-color: var(--good); color: var(--surface); }
+.btn.danger { color: var(--bad); }
+.btn.small { padding: 6px 12px; font-size: 13px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions .btn { flex: 1 1 140px; }
+.empty { padding: 32px 16px; text-align: center; color: var(--muted); }
+.note { padding: 10px 12px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); font-size: 13px; }
+.err { color: var(--bad); font-size: 13px; }
+.bars { display: flex; flex-direction: column; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 3.6em; gap: 10px; align-items: center; font-size: 13px; border: 0; background: none; padding: 0; text-align: left; }
+.bar { height: 10px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; display: flex; }
+.bar i { display: block; height: 100%; }
+.bar i.g { background: var(--good); } .bar i.w { background: var(--warn); } .bar i.b { background: var(--info); }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; text-align: right; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: 0; }
+.legend .lg::before { background: var(--good); } .legend .lw::before { background: var(--warn); } .legend .lb::before { background: var(--info); }
+.tbl-wrap { overflow-x: auto; margin: 0 -14px; padding: 0 14px; }
+table.mx { border-collapse: collapse; font-size: 12px; min-width: 100%; }
+table.mx th, table.mx td { padding: 7px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; text-align: center; }
+table.mx th:first-child, table.mx td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
+table.mx thead th { color: var(--muted); font-weight: 500; }
+table.mx td.cell { font-family: var(--font-num); }
+table.mx td.full { color: var(--good); font-weight: 700; }
+table.mx tr.click { cursor: pointer; }
+table.mx tr.click:hover td { background: var(--bg); }
+.kv { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 6px 10px; font-size: 13px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; overflow-wrap: anywhere; }
+.log { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+.sheet-bg { position: fixed; inset: 0; z-index: 30; background: rgba(10, 8, 20, .45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--surface); width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto; border-radius: 16px 16px 0 0; padding: 18px max(16px, env(safe-area-inset-left, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 14px; }
+.sheet h3 { margin: 0; font-size: 18px; }
+.sheet .x { position: sticky; top: 0; align-self: flex-end; margin-bottom: -40px; }
+.prac { display: flex; align-items: center; gap: 12px; }
+.prac .big { min-width: 2.2em; text-align: center; }
+nav { position: fixed; inset: auto 0 0; z-index: 9; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+.tabs button { position: relative; border: 0; background: transparent; padding: 15px 0; font-size: 14px; color: var(--muted); }
+.tabs button[aria-current="page"] { color: var(--accent); font-weight: 700; box-shadow: inset 0 2px 0 var(--accent); }
+.badge { position: absolute; top: 6px; margin-left: 4px; background: var(--bad); color: #fff; font-size: 10px; border-radius: 99px; padding: 0 6px; font-weight: 700; }
+#toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 40; background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: 13px; max-width: calc(100% - 32px); }
+.login { max-width: 420px; margin: 24px auto; }
+.rank { display: inline-block; vertical-align: middle; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; white-space: nowrap; letter-spacing: .02em; }
+.rk0 { background: #eceaf2; color: #5d5a6b; } .rk1 { background: #e4eefa; color: #1d5fa8; } .rk2 { background: #e3f2ea; color: #1f6b4a; }
+.rk3 { background: #fbf0d9; color: #8a5a00; } .rk4 { background: #f6e3ef; color: #9a2f6c; } .rk5 { background: #54347e; color: #fff; }
+.hero .rank { font-size: 12px; background: #fff; color: #54347e; }
+.rk-t { font-size: 10px; opacity: .75; margin-left: 2px; }
+table.mx .rank { font-size: 10px; padding: 0 6px; }
+
+.sec-t { font-size: 12px; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
+.crit { list-style: none; padding: 0; margin: -6px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.crit li { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.crit .cn { font-family: var(--font-num); color: var(--accent); font-weight: 500; min-width: 1em; }
+.crit label { display: flex; gap: 10px; align-items: flex-start; width: 100%; cursor: pointer; }
+.crit input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--good); flex: none; margin: 1px 0 0; }
+.guide { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.guide summary { cursor: pointer; font-weight: 500; font-size: 14px; color: var(--accent); }
+.g-body { white-space: pre-wrap; font-size: 13px; margin-top: 8px; overflow-wrap: anywhere; }
+.links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
+.links .btn { text-decoration: none; color: var(--accent); }
+.hist { display: flex; flex-direction: column; gap: 6px; margin-top: -6px; }
+.h-row { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 12px; color: var(--muted); }
+.h-note { width: 100%; color: var(--ink); font-size: 13px; }
+
+.hero { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #1a6e8e)); color: #fff; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.hero-top { display: flex; align-items: center; gap: 16px; }
+.ring-box { position: relative; width: 88px; height: 88px; flex: none; }
+.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 8; }
+.ring-bg { stroke: rgba(255,255,255,.22); }
+.ring-fg { stroke: #fff; }
+.ring-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-num); }
+.ring-num b { font-size: 28px; font-weight: 500; } .ring-num small { font-size: 12px; margin-left: 1px; opacity: .8; }
+.hero-txt { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.hero-name { font-size: 22px; font-weight: 700; letter-spacing: .02em; }
+.hero .sub { color: rgba(255,255,255,.8); }
+.stats { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: rgba(255,255,255,.85); }
+.stats b { font-family: var(--font-num); font-size: 18px; font-weight: 500; color: #fff; margin-right: 3px; }
+.next { background: rgba(255,255,255,.12); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.next-h { font-size: 11px; letter-spacing: .1em; opacity: .85; }
+.next-it { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 8px; align-items: center; background: none; border: 0; color: #fff; padding: 5px 0; text-align: left; }
+.next-t { font-weight: 500; overflow-wrap: anywhere; } .next-s { font-size: 11px; opacity: .8; white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.5); }
+.dot.d-lectured, .dot.d-redo { background: #9cc8ff; } .dot.d-requested { background: #ffd27a; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 560px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tile { display: flex; flex-direction: column; gap: 8px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.tile[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.tile-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.tile-h { font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
+.tile-n { font-family: var(--font-num); font-size: 13px; color: var(--muted); } .tile-n b { font-size: 20px; color: var(--ink); font-weight: 500; margin-right: 2px; }
+.tile.done .tile-n b { color: var(--good); }
+.list-head { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 80px; }
+.list-head .btn { align-self: flex-start; }
+.seg2 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; background: var(--surface); border: 1px solid var(--line); padding: 3px; border-radius: 10px; }
+.seg2 button { border: 0; background: transparent; padding: 7px 2px; border-radius: 7px; font-size: 13px; color: var(--muted); }
+.seg2 button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 500; }
+.row.item { grid-template-columns: auto minmax(0, 1fr) auto; }
+.it-body { min-width: 0; }
+.ico { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; }
+.ico.i-lectured, .ico.i-redo { border-color: var(--info); background: linear-gradient(90deg, var(--info) 50%, transparent 50%); }
+.ico.i-requested { border-color: var(--warn); background: var(--warn); color: var(--surface); }
+.ico.i-passed { border-color: var(--good); background: var(--good); color: var(--surface); }
+.st { font-size: 11px; font-weight: 700; white-space: nowrap; color: var(--muted); }
+.st.t-passed { color: var(--good); } .st.t-requested { color: var(--warn); } .st.t-lectured, .st.t-redo { color: var(--info); }
+.row.item.s-passed .name { color: var(--muted); }
+.group h2 { position: sticky; top: calc(57px + env(safe-area-inset-top, 0px)); background: var(--bg); padding-block: 6px; z-index: 2; }
+table.mx td.cell { position: relative; }
+table.mx td.h0 { color: var(--muted); }
+table.mx td.h1 { background: color-mix(in srgb, var(--good) 12%, transparent); }
+table.mx td.h2 { background: color-mix(in srgb, var(--good) 26%, transparent); }
+table.mx td.h3 { background: color-mix(in srgb, var(--good) 42%, transparent); }
+table.mx td.full { background: var(--good); color: var(--surface); }
+
+
+.hero { background: linear-gradient(135deg, #1f4e8c, #2a7a9b); }
+.hero-top { justify-content: space-between; }
+.lv { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.lv-l { font-size: 12px; opacity: .85; margin-right: 6px; }
+.lv-big { font-family: var(--font-num); font-size: 48px; font-weight: 500; line-height: 1; }
+.lv-u { font-size: 14px; margin-left: 2px; }
+.lv-side { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; opacity: .9; }
+.lv-side b { font-family: var(--font-num); font-size: 16px; font-weight: 500; }
+.hbar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.25); overflow: hidden; }
+.hbar i { display: block; height: 100%; background: #fff; }
+.duty { display: flex; align-items: center; gap: 10px; font-size: 12px; background: rgba(255,255,255,.12); border-radius: 10px; padding: 8px 12px; }
+.duty .dots { display: flex; gap: 4px; flex: 1; }
+.duty .dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); }
+.duty .dots i.on { background: #fff; border-color: #fff; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.row-act { display: flex; gap: 6px; }
+.pill.s-pending { background: var(--warn-soft); color: var(--warn); } .pill.s-approved { background: var(--good-soft); color: var(--good); }
+.pill.s-rejected, .pill.s-cancelled { background: var(--bg); color: var(--muted); border: 1px solid var(--line); } .pill.late { background: var(--bad-soft); color: var(--bad); }
+.tp { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 6px; }
+.t-absent { background: var(--bad-soft); color: var(--bad); } .t-late, .t-early { background: var(--warn-soft); color: var(--warn); }
+.t-paid, .t-half { background: var(--info-soft); color: var(--info); } .t-pend { background: var(--bg); color: var(--muted); border: 1px dashed var(--line); }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.tiles .tile { border-radius: 10px; padding: 8px 4px; text-align: center; display: flex; flex-direction: column; gap: 2px; font-size: 11px; border: 0; }
+.tiles .tile b { font-family: var(--font-num); font-size: 22px; font-weight: 500; }
+.mnav { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.mnav b { font-size: 15px; min-width: 7em; text-align: center; }
+.seg3 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.seg3 label { position: relative; }
+.seg3 input { position: absolute; opacity: 0; inset: 0; }
+.seg3 span { display: block; text-align: center; padding: 9px 2px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; background: var(--surface); }
+.seg3 input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.seg3 input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row.cal { grid-template-columns: 6.5em minmax(0, 1fr); align-items: start; }
+.row.cal.today { background: var(--accent-soft); }
+.cal-d { font-weight: 700; font-size: 13px; padding-top: 1px; }
+.cal-n { display: flex; flex-wrap: wrap; gap: 4px; }
+table.mx tr.grp td { color: var(--muted); font-size: 11px; padding-top: 12px; text-align: left; letter-spacing: .06em; }
+.who small { font-size: 10px; color: var(--muted); margin-left: 4px; } .who .sw { font-size: 11px; color: var(--accent); margin-left: 6px; }
+.rank-o { font-size: 10px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); vertical-align: middle; }
+button.row:disabled { cursor: default; opacity: 1; }
+table.mx td.hot { font-weight: 700; } table.mx td.ok { color: var(--good); font-weight: 700; } table.mx td.warnc { background: var(--warn-soft); color: var(--warn); font-weight: 700; }
+
+.hero { background: linear-gradient(135deg, #2b2a4c, #6b4f2a); }
+.hero-top { align-items: flex-end; }
+.lv-big { font-size: 34px; }
+.pcard { text-align: left; width: 100%; font: inherit; color: inherit; cursor: pointer; }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
+@media (max-width: 420px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kpi .kl { font-size: 11px; color: var(--muted); }
+.kpi b { font-family: var(--font-num); font-size: 18px; font-weight: 500; } .kpi b small { font-size: 11px; margin-left: 1px; }
+.kpi .ks { font-size: 11px; color: var(--muted); }
+.pos { color: var(--good); } .neg { color: var(--bad); }
+.pbar { position: relative; height: 6px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); margin-top: 3px; }
+.pbar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; } .pbar i.ok { background: var(--good); } .pbar i.ng { background: var(--warn); }
+.pbar b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+table.rep { border-collapse: collapse; font-size: 12px; min-width: 100%; }
+table.rep th, table.rep td { padding: 6px 7px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.rep thead th { color: var(--muted); font-weight: 500; text-align: right; } table.rep thead th:first-child { text-align: left; }
+table.rep tbody th { text-align: left; font-weight: 500; position: sticky; left: 0; background: var(--surface); }
+table.rep td.c { text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+table.rep tr.r-prev td, table.rep tr.r-prev th { color: var(--muted); }
+table.rep tr.r-cur td { background: color-mix(in srgb, var(--warn-soft) 70%, transparent); }
+table.rep tr.r-yoy td { background: color-mix(in srgb, var(--info-soft) 60%, transparent); }
+table.rep tr.r-yoy { border-bottom: 2px solid var(--line); }
+table.rep tr.r-tg td { background: var(--accent-soft); }
+table.rep td.tot { font-weight: 700; }
+table.rep.tg td { padding: 4px; } table.rep.tg .tgin { width: 7.5em; padding: 6px 8px; text-align: right; }
+table.rep tr.grp td { color: var(--muted); font-size: 11px; padding-top: 12px; }
+.ptop { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.ptop .psel { width: auto; min-width: 0; flex: 1 1 120px; max-width: 260px; font-weight: 500; }
+.ptop .mnav { margin: 0; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tile { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 3px; min-width: 0; color: var(--ink); font: inherit; cursor: pointer; }
+.tile.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.tile .kl { font-size: 11px; color: var(--muted); }
+.tile b { font-family: var(--font-num); font-size: 20px; font-weight: 500; line-height: 1.15; } .tile b small { font-size: 12px; margin-left: 1px; }
+.tile .ks { display: flex; gap: 6px; flex-wrap: wrap; font-size: 11px; color: var(--muted); align-items: baseline; }
+.dt { font-family: var(--font-num); font-weight: 600; } .dt.up { color: var(--good); } .dt.dn { color: var(--bad); }
+.spark { width: 100%; height: 22px; margin-top: 2px; } .spark polyline { fill: none; stroke: var(--accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; opacity: .8; }
+.chart { margin-top: 10px; overflow-x: auto; } .chart svg { width: 100%; min-width: 320px; max-width: 620px; margin: 0 auto; height: auto; display: block; }
+.chart .b-cur { fill: color-mix(in srgb, var(--accent) 60%, transparent); } .chart .b-cur.sel { fill: var(--accent); }
+.chart .b-prev { fill: color-mix(in srgb, var(--muted) 35%, transparent); }
+.chart .b-tg { stroke: var(--warn); stroke-width: 2; stroke-dasharray: 3 2; }
+.chart .axis { stroke: var(--line); } .chart text { font-size: 10px; fill: var(--muted); text-anchor: middle; font-family: var(--font-num); } .chart text.sel { fill: var(--ink); font-weight: 600; } .chart text.ymax { text-anchor: start; }
+.legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); margin-top: 6px; } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.lg-cur { background: var(--accent); } .lg-prev { background: color-mix(in srgb, var(--muted) 35%, transparent); } .lg-tg { background: var(--warn); height: 3px !important; vertical-align: 2px !important; }
+details > summary { list-style: none; } details > summary::-webkit-details-marker { display: none; }
+details[open] > summary .sub { display: none; }
+table.mlist { margin-top: 8px; font-size: 13px; } table.mlist th small { color: var(--muted); font-size: 10px; margin-left: 2px; }
+table.mlist thead th { position: static; } table.mlist tr.here th, table.mlist tr.here td { background: var(--accent-soft); }
+table.rep td.pos { color: var(--good); } table.rep td.neg { color: var(--bad); }
+.lv-free { display: flex; flex-wrap: wrap; white-space: nowrap; gap: 4px 8px; align-items: baseline; margin-top: 6px; font-size: 12px; color: rgba(255,255,255,.85); } .lv-free b { font-family: var(--font-num); font-size: 18px; font-weight: 500; color: #fff; } .hero .dt.up { color: #b9f3d6; } .hero .dt.dn { color: #ffc4bd; }
+@media (min-width: 641px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.cmp { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+.cmp-row { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) auto; gap: 10px; align-items: center; background: none; border: 0; padding: 7px 4px; border-radius: 8px; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.cmp-row:hover { background: var(--accent-soft); }
+.cmp-n { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cmp-n i { font-style: normal; font-family: var(--font-num); color: var(--muted); font-size: 11px; display: inline-block; width: 1.6em; }
+.cmp-bar { height: 10px; background: var(--bg); border-radius: 99px; overflow: hidden; } .cmp-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.cmp-v { font-family: var(--font-num); font-size: 13px; white-space: nowrap; text-align: right; }
+@media (max-width: 480px) { .cmp-row { grid-template-columns: minmax(0, 1fr) auto; } .cmp-bar { grid-column: 1 / -1; grid-row: 2; } }
+.stores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } @media (max-width: 900px) { .stores { grid-template-columns: minmax(0, 1fr); } } .scard .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } @media (min-width: 901px) { .scard .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 420px) { .scard .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+table.mlist td.tot { font-weight: 600; }
+.crate { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin: 2px 0 10px; font-size: 12px; text-align: left; } .crate b { font-family: var(--font-num); font-size: 17px; font-weight: 500; margin-left: 4px; } .crate small { color: var(--muted); font-size: 11px; margin-left: 4px; } .crate b small { margin-left: 1px; } .crate .cnote { color: var(--muted); font-size: 11px; }
+.ctot { display: flex; gap: 8px; align-items: baseline; margin: 2px 0 10px; font-size: 12px; text-align: left; } .ctot small { color: var(--muted); font-size: 11px; } .ctot b { font-family: var(--font-num); font-size: 22px; font-weight: 500; }
+
+/* ==== 見やすさ改善（2026-11） ==== */
+main { gap: 12px; }
+.card { padding: 14px 14px; gap: 10px; border-radius: 14px; }
+.card h3 { font-size: 15px; }
+.group { gap: 8px; }
+.group h2 { font-size: 13px; color: var(--ink); font-weight: 700; letter-spacing: .04em; align-items: baseline; }
+.group h2 span { font-size: 11px; color: var(--muted); font-weight: 500; }
+/* ヒーロー */
+.hero { padding: 16px; gap: 10px; border-radius: 16px; }
+.hero .sub { color: rgba(255,255,255,.78); font-size: 12px; }
+.hz-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.hero .lv-big { font-size: clamp(30px, 9vw, 40px); }
+.hz-yoy { display: flex; flex-direction: column; align-items: flex-end; font-size: 11px; opacity: .9; }
+.hz-yoy b { font-family: var(--font-num); font-size: 20px; font-weight: 500; }
+.hz-split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.hz-c { background: rgba(255,255,255,.12); border-radius: 10px; padding: 8px 9px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.hz-c span { font-size: 10.5px; opacity: .85; white-space: nowrap; }
+.hz-c b { font-family: var(--font-num); font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hz-c i { display: block; height: 14px; }
+.hz-goal { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; opacity: .92; }
+.hz-goal b { font-family: var(--font-num); font-size: 18px; font-weight: 500; }
+.hero .hbar { position: relative; overflow: visible; }
+.hero .hbar i { border-radius: 99px; }
+.hero .hbar b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fff; opacity: .9; }
+.hz-note { font-size: 11px; opacity: .72; line-height: 1.5; }
+.hero .dt { font-size: 11px; } .hero .dt.up { color: #a6efc9; } .hero .dt.dn { color: #ffc0b5; }
+.hero .crate { margin: 0; color: rgba(255,255,255,.85); }
+/* KPI（値と比較を同じ行に） */
+.kpis { gap: 10px 14px; }
+.kpi { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 6px; row-gap: 1px; }
+.kpi .kl { grid-column: 1 / -1; }
+.kpi b { font-size: 16px; white-space: nowrap; }
+.kpi .ks { font-size: 10.5px; display: flex; gap: 4px; flex-wrap: wrap; min-width: 0; }
+.kpi .pbar { grid-column: 1 / -1; }
+.scard .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 560px) { .scard .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ctot { margin: 0; } .crate { margin: 0; }
+/* スタッフ一覧（今月の進捗） */
+.plist { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.prow { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; border: 0; background: transparent; padding: 11px 14px; font: inherit; color: var(--ink); }
+.prow + .prow { border-top: 1px solid var(--line); }
+.prow:hover { background: var(--bg); }
+.prow-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.prow-n { font-weight: 700; font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
+.prow-t { font-family: var(--font-num); font-size: 17px; white-space: nowrap; display: flex; gap: 6px; align-items: baseline; }
+.prow-t .dt { font-size: 11px; }
+.prow-g { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.prow-g b { font-family: var(--font-num); color: var(--ink); font-size: 14px; font-weight: 500; }
+.prow-a.ok { color: var(--good); font-weight: 700; } .prow-a.ng { color: var(--warn); font-weight: 700; }
+.prow-s { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 11px; color: var(--muted); }
+.prow-s b { font-family: var(--font-num); color: var(--ink); font-weight: 500; font-size: 12px; }
+/* 切り替え */
+.seg4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; background: var(--surface); border: 1px solid var(--line); padding: 3px; border-radius: 10px; }
+.seg4 button { border: 0; background: transparent; padding: 8px 2px; border-radius: 7px; font-size: 14px; color: var(--muted); }
+.seg4 button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.chips.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+.chips.scroll::-webkit-scrollbar { display: none; }
+.chip { padding: 6px 13px; }
+.chip-sel { width: auto; flex: none; padding: 5px 28px 5px 12px; border-radius: 99px; font-size: 13px; }
+.mnav { gap: 12px; } .mnav b { font-size: 16px; }
+.mnav .btn.small { width: 40px; height: 36px; padding: 0; font-size: 18px; border-radius: 10px; }
+/* 日報 KPI */
+.dk-tot { display: flex; flex-direction: column; align-items: flex-end; font-size: 11px; color: var(--muted); }
+.dk-tot b { font-family: var(--font-num); font-size: 22px; color: var(--ink); font-weight: 500; }
+.dkg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+@media (min-width: 560px) { .dkg { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.dk > b { font-size: 18px; font-weight: 500; }
+.dk-t { font-size: 10.5px; }
+.dk-t b.ng { color: var(--warn); }
+/* 表 */
+table.mx { font-size: 12.5px; }
+table.mx th, table.mx td { padding: 8px 7px; }
+table.mx td.cell { text-align: right; font-variant-numeric: tabular-nums; }
+table.mx td .ok { color: var(--good); font-weight: 700; } table.mx td .ng { color: var(--warn); font-weight: 700; }
+/* 個人の月報 */
+.tiles .tile b { font-size: 18px; }
+.ptop .psel { border-radius: 10px; }
+.dk-r { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+.dk-r b { font-family: var(--font-num); font-size: 16px; color: var(--ink); font-weight: 500; margin-left: 4px; }
+.dk-tot span .dt { font-size: 12px; } .dk > b .dt { font-size: 11px; vertical-align: 2px; }
+.cline { border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.cline b { font-family: var(--font-num); color: var(--ink); font-weight: 500; font-size: 14px; margin-left: 2px; }
+.cline-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; } .cline-h b { font-size: 17px; } .cline-h small { font-size: 11px; }
+.cline-s { display: flex; flex-wrap: wrap; gap: 2px 12px; } .cline .dt { font-size: 10px; margin-left: 3px; }
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <div class="brand">achieve<small>月報</small></div>
+  <button type="button" class="who" id="who" data-act="whoSwitch" hidden></button>
+</div></header>
+<main class="wrap" id="main"><div class="empty">読み込んでいます</div></main>
+<nav id="nav" hidden><div class="wrap tabs" id="tabs"></div></nav>
+<div id="toast" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="who.js?v=4"></script>
+<script>
+const STORES = [['hair', 'achieve'], ['liss', 'Liss'], ['till', 'till'], ['free', '所属なし']];
+const M = [
+  ['tech', '指名技術売上', 'yen', 'sum'], ['free', 'フリー技術売上', 'yen', 'sum'], ['retail', '店販売上', 'yen', 'sum'], ['cust', '客数', 'n', 'sum'], ['unit', '客単価', 'yen', 'calc'],
+  ['buyers', '購入者', 'n', 'sum'], ['buyRate', '店販購入率', 'pct', 'calc'], ['retRate', '店販売上比率', 'pct', 'calc'],
+  ['colorRate', 'カラー比率', 'pct', 'calc'], ['vlRate', 'ヴィラロドラ比率', 'pct', 'calc'], ['ptRate', 'プレトワ比率', 'pct', 'calc'], ['vpRate', 'ヴィラ&プレトワ比率', 'pct', 'calc'], ['orgRate', 'ヴィラ・プレトワ計', 'pct', 'calc'], ['repeat', '再来店率', 'pct', 'avg'], ['next', '次予率', 'pct', 'avg'], ['newc', '新規入客', 'n', 'sum'],
+  ['over', '時間超過人数', 'n', 'sum', 'noyoy'], ['overRate', '時間超過率', 'pct', 'avg', 'noyoy'],
+];
+const TG = [['tech', '指名技術売上'], ['free', 'フリー技術売上'], ['retail', '店販売上'], ['cust', '客数'], ['newc', '新規入客'], ['next', '次予率']];
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const nowYm = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
+const shiftYm = (ym, n) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
+const ymLabel = ym => { const [y, m] = ym.split('-'); return `${y}年${Number(m)}月`; };
+const fmt = (v, t) => v == null || isNaN(v) ? '' : t === 'yen' ? Math.round(v).toLocaleString() : t === 'pct' ? Number(v).toFixed(1) : Math.round(v).toLocaleString();
+const yoy = (c, p) => c == null || !p ? null : (c / p - 1) * 100;
+const yoyCell = v => v == null ? '<td class="c h0">—</td>' : `<td class="c ${v < 0 ? 'neg' : 'pos'}">${v < 0 ? `(${Math.abs(v).toFixed(1)})` : v.toFixed(1)}</td>`;
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
+
+const S = { user: undefined, ready: new Set(), people: [], data: {}, targets: {}, meta: {}, orders: [], itemCat: {}, costReady: false, tab: 'month', retail: {}, rq: '', day: {}, rdays: {}, rwks: {}, rmons: {}, dp: 'w', dd: '', dsc: 'ALL', ym: nowYm(), pid: '', year: new Date().getFullYear(), err: '', editTg: false, metric: 'tech' };
+
+/* ---- 計算 ---- */
+const D0 = (pid, ym) => S.data[pid + '_' + ym] || null;
+const AGG = [['ALL', '全員']].concat([['hair', 'achieve'], ['liss', 'Liss'], ['till', 'till']].map(([id, l]) => ['S:' + id, l + ' 全体']));
+const GROUP = id => id === 'ALL' ? active().filter(p => !p.ownerOnly) : String(id).startsWith('S:') ? active().filter(p => p.store === id.slice(2) && !p.ownerOnly) : null;
+const SUMK = ['tech', 'free', 'retail', 'cust', 'custAll', 'buyers', 'newc', 'over', 'techCust', 'colorCust', 'vlCust', 'ptCust', 'vpCust'], WK = ['repeat', 'next', 'overRate'];
+/* 店舗合計はサロンアンサーの店舗別集計（mr_smonth/<store>_<ym>）があればそれを使う。
+   スタッフの所属店で足すと、フリー・後藤さん・ヘルプ分がずれるため。客数系の比率（カラー比率など）はスタッフ合計のまま */
+const SMK = ['tech', 'free', 'retail', 'cust', 'custAll', 'newc', 'buyers'];
+function smScope(pid) { if (pid === 'ALL') return ['hair', 'liss', 'till']; return String(pid).startsWith('S:') ? [pid.slice(2)] : null; }
+function smApply(o, stores, ym) {
+  if (!o || !stores) return o;
+  const docs = stores.map(st => (S.smon || {})[st + '_' + ym]); if (docs.some(d => !d)) return o;
+  SMK.forEach(k => { if (docs.every(d => d[k] != null)) o[k] = docs.reduce((a, d) => a + Number(d[k]), 0); });
+  o.smon = true; return o;
+}
+function scopeOfPids(pids) {
+  const key = [...pids].sort().join(',');
+  for (const id of ['ALL', 'S:hair', 'S:liss', 'S:till']) { const g = GROUP(id); if (g && g.map(p => p.id).sort().join(',') === key) return id; }
+  return null;
+}
+function D(pid, ym) {
+  const g = GROUP(pid); if (!g) return D0(pid, ym);
+  const rows = g.map(p => D0(p.id, ym)).filter(Boolean); if (!rows.length) return null;
+  const o = { pid, ym };
+  SUMK.forEach(k => { const r = rows.filter(d => d[k] != null); if (r.length) o[k] = r.reduce((a, d) => a + d[k], 0); });
+  WK.forEach(k => { const r = rows.filter(d => d[k] != null && d.cust); const w = r.reduce((a, d) => a + d.cust, 0); if (w) o[k] = r.reduce((a, d) => a + d[k] * d.cust, 0) / w; });
+  return smApply(o, smScope(pid), ym);
+}
+function val(d, k) {
+  if (!d) return null;
+  if (k === 'unit') return d.unit != null ? d.unit : d.tech != null && d.cust ? (d.tech + (d.free || 0)) / d.cust : null;
+  if (k === 'buyRate') { const c = d.custAll || d.cust; return d.buyers != null && c ? d.buyers / c * 100 : null; }
+  if (k === 'colorRate') return d.colorCust != null && d.techCust ? d.colorCust / d.techCust * 100 : null;
+  if (k === 'vlRate' || k === 'ptRate' || k === 'vpRate' || k === 'orgRate') { if (d.colorCust == null || !d.colorCust) return null; const v = k === 'orgRate' ? (d.vlCust || 0) + (d.ptCust || 0) + (d.vpCust || 0) : d[k.slice(0, 2) + 'Cust'] || 0; return v / d.colorCust * 100; }
+  if (k === 'retRate') { const t = (d.tech || 0) + (d.free || 0) + (d.retail || 0); return d.retail != null && t ? d.retail / t * 100 : null; }
+  return d[k] ?? null;
+}
+const T0 = (pid, ym) => S.targets[pid + '_' + ym] || {};
+function T(pid, ym) {
+  const g = GROUP(pid); if (!g) return T0(pid, ym);
+  const o = {}; g.forEach(p => { const t = T0(p.id, ym); ['tech', 'free', 'retail', 'cust', 'newc'].forEach(k => { if (Number(t[k])) o[k] = (o[k] || 0) + Number(t[k]); }); }); return o;
+}
+/* ownerOnly の人（後藤）はオーナーだけに表示し、全員・店舗の合計には入れない */
+const active = () => S.people.filter(p => !p.hidden && (!p.ownerOnly || WHO.isOwner()));
+const byStore = list => STORES.map(([id, l]) => [l, list.filter(s => s.store === id)]).concat([['店舗未設定', list.filter(s => !STORES.some(x => x[0] === s.store))]]).filter(g => g[1].length);
+function pace(ym) {
+  const m = S.meta[ym]; const [y, mo] = ym.split('-').map(Number); const days = new Date(y, mo, 0).getDate();
+  if (!m || !m.asOf) return { ratio: 1, label: '' };
+  const d = new Date(m.asOf); if (d.getFullYear() !== y || d.getMonth() + 1 !== mo) return { ratio: 1, label: '' };
+  return { ratio: d.getDate() / days, label: `${mo}/${d.getDate()}時点（${d.getDate()}/${days}日）` };
+}
+function yearAgg(pid, y, k, kind) {
+  const vals = []; for (let m = 1; m <= 12; m++) { const d = D(pid, `${y}-${pad(m)}`); const v = val(d, k); if (v != null) vals.push([v, d]); }
+  if (!vals.length) return null;
+  if (k === 'unit') { let t = 0, c = 0; vals.forEach(([, d]) => { t += d.tech || 0; c += d.cust || 0; }); return c ? t / c : null; }
+  if (['buyRate', 'retRate', 'colorRate', 'vlRate', 'ptRate', 'vpRate', 'orgRate'].includes(k)) { const o = { techCust: 0, colorCust: 0, vlCust: 0, ptCust: 0, vpCust: 0, tech: 0, free: 0, retail: 0, cust: 0, custAll: 0, buyers: 0 }; vals.forEach(([, d]) => Object.keys(o).forEach(x => o[x] += d[x] || 0)); return val(o, k); }
+  const s = vals.reduce((a, x) => a + x[0], 0);
+  return kind === 'avg' ? s / vals.length : s;
+}
+
+/* ---- 表示 ---- */
+function render() {
+  const m = $('main');
+  $('who').hidden = !S.user || !WHO.me;
+  if (S.user === undefined) { m.innerHTML = '<div class="empty">読み込んでいます</div>'; return; }
+  if (!S.user) { $('nav').hidden = true; m.innerHTML = loginView(); return; }
+  if (S.err) { m.innerHTML = `<div class="card"><div class="err">${esc(S.err)}</div></div>`; return; }
+  if (S.ready.size < 4) { m.innerHTML = '<div class="empty">読み込んでいます</div>'; return; }
+  const g = WHO.gate(); if (g) { $('nav').hidden = true; m.innerHTML = g; return; }
+  $('who').innerHTML = WHO.bar() + ' <span class="sw">切替</span>';
+  const tabs = [['month', '今月の進捗'], ['person', '個人の月報'], ['daily', '日報・週報']].concat(WHO.isAdmin() ? [['target', '目標']] : []);
+  if (!tabs.some(t => t[0] === S.tab)) S.tab = 'month';
+  $('nav').hidden = false;
+  $('tabs').style.gridTemplateColumns = `repeat(${tabs.length}, 1fr)`;
+  $('tabs').innerHTML = tabs.map(([id, l]) => `<button type="button" id="tab-${id}" data-act="tab" data-id="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>${l}</button>`).join('');
+  if (!S.pid) { const mine = active().find(p => WHO.me && p.personId === WHO.me.id); S.pid = (mine || active()[0] || {}).id || ''; }
+  m.innerHTML = S.tab === 'month' ? monthView() : S.tab === 'person' ? personView() : S.tab === 'daily' ? dailyView() : targetView();
+}
+/* ---- 店販 販売実績（サロンアンサー 店販売上集計・商品ごと・全店合計・税抜） ---- */
+/* ---- 日報・週報（日 / 週=月〜日 / 月）。各店・個人。店販は商品別個数 ---- */
+const CODE2PID = { 1: 's01', 3: 'm01', 8: 'm02', 2: 'm03', 7: 'm04', 5: 'm05', 6: 'm06', 17: 'm07', 19: 'm08', 18: 'm09', 21: 'm10', 9: 'm11', 22: 's22', 25: 's25', 26: 's26', 27: 's27', 28: 's28', 29: 's29', 50: 's50' };
+const c2p = c => CODE2PID[c] || ('s' + c);
+const ymdOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const pdate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addD = (s, n) => { const d = pdate(s); d.setDate(d.getDate() + n); return ymdOf(d); };
+const isOpen = s => { const w = pdate(s).getDay(); return w !== 1 && w !== 2; }; /* 月火は定休 */
+const wkStart = s => addD(s, -((pdate(s).getDay() + 6) % 7)); /* 月曜はじまり（月〜日） */
+/* 週の表示の終わり：データのある最終日（無ければ今日か日曜の早い方） */
+const wkEndLabel = dates => { const has = dates.filter(dt => S.rdays && S.rdays[dt] || Object.keys(S.day || {}).some(k => k.endsWith('_' + dt))); if (has.length) return has[has.length - 1]; const t = ymdOf(new Date()); return t >= dates[0] && t <= dates[dates.length - 1] ? t : dates[dates.length - 1]; };
+const openDays = ym => { const [y, m] = ym.split('-').map(Number); let n = 0; for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) if (isOpen(`${ym}-${pad(d)}`)) n++; return n || 1; };
+const md2 = s => `${Number(s.slice(5, 7))}/${Number(s.slice(8))}`;
+const WD = ['日', '月', '火', '水', '木', '金', '土'];
+function dRange() {
+  const d = S.dd || ymdOf(new Date());
+  if (S.dp === 'd') return [d];
+  if (S.dp === 'w') { const w = wkStart(d); return [0, 1, 2, 3, 4, 5, 6].map(i => addD(w, i)); }
+  if (S.dp === 'y') { const y = Number(d.slice(0, 4)), out = []; for (let m = 1; m <= 12; m++) for (let i = 1; i <= new Date(y, m, 0).getDate(); i++) out.push(`${y}-${pad(m)}-${pad(i)}`); return out; }
+  const ym = d.slice(0, 7), [y, m] = ym.split('-').map(Number); const out = []; for (let i = 1; i <= new Date(y, m, 0).getDate(); i++) out.push(`${ym}-${pad(i)}`); return out;
+}
+function scopePids() { const g = GROUP(S.dsc); return g ? g.map(p => p.id) : [S.dsc]; }
+function sumDays(pids, dates) {
+  const o = { techCust: 0, colorCust: 0, vlCust: 0, ptCust: 0, vpCust: 0, tech: 0, free: 0, retail: 0, cust: 0, custAll: 0, newc: 0, buyers: 0 }; let any = false;
+  pids.forEach(p => dates.forEach(dt => { const x = S.day[p + '_' + dt]; if (!x) return; any = true; Object.keys(o).forEach(k => o[k] += Number(x[k]) || 0); }));
+  return any ? o : null;
+}
+function sumMonth(pids, ym) {
+  const o = { techCust: 0, colorCust: 0, vlCust: 0, ptCust: 0, vpCust: 0, tech: 0, free: 0, retail: 0, cust: 0, custAll: 0, newc: 0, buyers: 0 }; let any = false;
+  pids.forEach(p => { const x = D0(p, ym); if (!x) return; any = true; Object.keys(o).forEach(k => o[k] += Number(x[k]) || 0); });
+  return any ? smApply(o, smScope(scopeOfPids(pids)), ym) : null;
+}
+const yearYms = y => Array.from({ length: 12 }, (_, i) => `${y}-${pad(i + 1)}`);
+function sumYear(pids, y) {
+  const o = { techCust: 0, colorCust: 0, vlCust: 0, ptCust: 0, vpCust: 0, tech: 0, free: 0, retail: 0, cust: 0, custAll: 0, newc: 0, buyers: 0 }; let any = false;
+  yearYms(y).forEach(ym => { const m = sumMonth(pids, ym); if (!m) return; any = true; Object.keys(o).forEach(k => o[k] += m[k]); });
+  return any ? o : null;
+}
+const ADDK = ['tech', 'free', 'retail', 'cust', 'custAll', 'newc', 'buyers', 'techCust', 'colorCust', 'vlCust', 'ptCust', 'vpCust'];
+const scaleObj = (o, r) => { if (!o) return null; const x = {}; ADDK.forEach(k => x[k] = (o[k] || 0) * r); return x; };
+/* 前年同期：今年なら1月〜今月（今月は同じ日数分に換算）、過去の年なら1年分 */
+function prevYTD(pids, yr) {
+  const now = nowYm(), isCur = String(yr) === now.slice(0, 4), cut = isCur ? Number(now.slice(5)) : 12, r = isCur ? pace(now).ratio : 1;
+  const o = {}; ADDK.forEach(k => o[k] = 0); let any = false;
+  for (let m = 1; m <= cut; m++) { const d = sumMonth(pids, `${yr - 1}-${pad(m)}`); if (!d) continue; any = true; const f = m === cut ? r : 1; ADDK.forEach(k => o[k] += (d[k] || 0) * f); }
+  return any ? o : null;
+}
+function periodTarget(pids, dates, k) { /* 月目標を営業日（水〜日）で割って期間分を合計 */
+  let t = 0; dates.forEach(dt => { if (!isOpen(dt)) return; const ym = dt.slice(0, 7); const mt = pids.reduce((a, p) => a + (Number(T0(p, ym)[k]) || 0), 0); t += mt / openDays(ym); }); return t;
+}
+function retailRows(pids, dates) {
+  const set = new Set(pids), acc = {}; let src = 0;
+  const add = (r, p) => { if (!set.has(p)) return; const key = r.n; const a = acc[key] ||= { mid: r.m, name: r.n, qty: 0, sales: 0 }; a.qty += Number(r.q) || 0; a.sales += Number(r.s) || 0; };
+  if (S.dp === 'm') { const ym = dates[0].slice(0, 7), mm = S.rmons[ym]; if (mm) { src = 1; (mm.rows || []).forEach(r => add(r, r.p)); } }
+  else if (S.dp === 'y') { yearYms(dates[0].slice(0, 4)).forEach(ym => { const mm = S.rmons[ym]; if (mm) { src = 1; (mm.rows || []).forEach(r => add(r, r.p)); } }); }
+  else if (S.dp === 'w' && (S.rwks[dates[0]] || S.rwks[dates[2]]) && dates.some(dt => isOpen(dt) && !S.rdays[dt])) { src = 1; ((S.rwks[dates[0]] || S.rwks[dates[2]]).rows || []).forEach(r => add(r, r.p)); }
+  else dates.forEach(dt => { const x = S.rdays[dt]; if (x) { src = 1; (x.rows || []).forEach(r => add(r, r.p)); } });
+  return src ? Object.values(acc) : null;
+}
+function kpiCard(cur, pids, dates, scope, label, prev, prevLabel) {
+  if (!cur) return `<section class="card"><div class="empty">${esc(label)}のデータはまだありません（毎日の自動取得の日から貯まります）</div></section>`;
+  const tot = cur.tech + cur.free + cur.retail, today = ymdOf(new Date()), past = dates.filter(dt => dt <= today);
+  const line = (k, l, unit) => { const tg = periodTarget(pids, dates, k), tgNow = past.length < dates.length ? periodTarget(pids, past, k) : tg, v = cur[k];
+    const f = x => unit === 'yen' ? '¥' + fmt(x, 'yen') : fmt(x, 'n') + unit;
+    return `<div class="dk"><span class="dk-l">${l}</span><b>${f(v)}${prev && prev[k] ? ' ' + diffTag(v, prev[k], k) : ''}</b>${tg ? `<span class="dk-t">目標 ${f(tg)}・<b class="${v >= tgNow ? 'ok' : 'ng'}">${Math.round(v / tg * 100)}%</b></span>${progBar(v, tg, tgNow / tg)}` : ''}</div>`; };
+  const hasBuy = cur.buyers > 0 || dates[0] >= '2026-11-01';
+  return `<section class="card"><div class="card-head"><div><h3>${esc(scope)}</h3><div class="sub">${esc(label)}</div></div><div class="dk-tot"><span>総売上</span><b>¥${fmt(tot, 'yen')}</b>${prev ? (() => { const pt = prev.tech + prev.free + prev.retail; return pt ? `<span>${esc(prevLabel || '昨対')} ${diffTag(tot, pt, 'tot')}</span>` : ''; })() : ''}</div></div>
+    <div class="dkg">${line('tech', '指名技術', 'yen')}${line('free', 'フリー技術', 'yen')}${line('retail', '店販', 'yen')}${line('cust', '客数（指名）', '人')}${line('newc', '新規', '人')}${hasBuy ? line('buyers', '店販購入', '人') : ''}</div>
+    <div class="dk-r">${hasBuy && (cur.custAll || cur.cust) ? `<span>店販購入率 <b>${(cur.buyers / (cur.custAll || cur.cust) * 100).toFixed(1)}%</b></span>` : ''}${cur.custAll ? `<span>総客数 <b>${fmt(cur.custAll, 'n')}人</b></span>` : ''}${cur.techCust ? `<span>カラー比率 <b>${val(cur, 'colorRate').toFixed(1)}%</b></span><span>ヴィラロドラ <b>${val(cur, 'vlRate')?.toFixed(1) ?? '-'}%</b></span><span>プレトワ <b>${val(cur, 'ptRate')?.toFixed(1) ?? '-'}%</b></span><span>V&P <b>${val(cur, 'vpRate')?.toFixed(1) ?? '-'}%</b></span><span>ヴィラ・プレトワ計 <b>${val(cur, 'orgRate')?.toFixed(1) ?? '-'}%</b></span>` : ''}${tot ? `<span>店販売上比率 <b>${(cur.retail / tot * 100).toFixed(1)}%</b></span>` : ''}</div></section>`;
+}
+/* 古い月の日報データは見るときだけ読み込む */
+const DAYS = { since: '9999-99', oldD: {}, oldR: {}, liveD: {}, liveR: {}, done: new Set(), wk: new Set() };
+function ensureDays(yms) {
+  yms.forEach(ym => {
+    if (!DAYS.wk.has(ym)) { DAYS.wk.add(ym); db.collection('mr_rwk').where('ym', '==', ym).get().then(c => { c.docs.forEach(d => S.rwks[d.id] = d.data()); if (S.tab === 'daily') soft(); }).catch(() => DAYS.wk.delete(ym)); }
+    if (ym >= DAYS.since || DAYS.done.has(ym)) return; DAYS.done.add(ym);
+    Promise.all([db.collection('mr_day').where('ym', '==', ym).get(), db.collection('mr_rday').where('ym', '==', ym).get()]).then(([a, b]) => {
+      a.docs.forEach(d => DAYS.oldD[d.id] = d.data()); b.docs.forEach(d => DAYS.oldR[d.id] = d.data());
+      S.day = { ...DAYS.oldD, ...DAYS.liveD }; S.rdays = { ...DAYS.oldR, ...DAYS.liveR }; if (S.tab === 'daily') soft();
+    }).catch(() => DAYS.done.delete(ym));
+  });
+}
+function dailyView() {
+  if (!S.dd) { const ds = Object.values(S.day).map(x => x.date).filter(Boolean).sort(); S.dd = ds.length ? ds[ds.length - 1] : ymdOf(new Date()); }
+  const own = WHO.isOwner(), dates = dRange(), pids = scopePids(), ym = S.dd.slice(0, 7);
+  const yr = S.dd.slice(0, 4);
+  if (S.dp !== 'y') ensureDays([...new Set(dates.map(d => d.slice(0, 7)))]);
+  const label = S.dp === 'd' ? `${md2(dates[0])}（${WD[pdate(dates[0]).getDay()]}）の日報` : S.dp === 'w' ? `${md2(dates[0])}〜${md2(wkEndLabel(dates))} の週報（月〜日）` : S.dp === 'y' ? `${yr}年の年間累計` : `${ymLabel(ym)}の月報`;
+  const cur = S.dp === 'm' ? sumMonth(pids, ym) : S.dp === 'y' ? sumYear(pids, yr) : sumDays(pids, dates);
+  const prevC = S.dp === 'y' ? prevYTD(pids, Number(yr)) : S.dp === 'm' ? scaleObj(sumMonth(pids, shiftYm(ym, -12)), ym === nowYm() ? pace(ym).ratio : 1) : null;
+  const scopeName = S.dsc === 'ALL' ? '全員' : S.dsc.startsWith('S:') ? (STORES.find(x => x[0] === S.dsc.slice(2)) || [, ''])[1] : ((S.people.find(p => p.id === S.dsc) || {}).name || '');
+  const nav = `<div class="mnav"><button type="button" class="btn small" data-act="dnav" data-id="-1" aria-label="前">‹</button><b>${S.dp === 'd' ? md2(dates[0]) + '（' + WD[pdate(dates[0]).getDay()] + '）' : S.dp === 'w' ? md2(dates[0]) + '〜' + md2(wkEndLabel(dates)) : S.dp === 'y' ? yr + '年' : ymLabel(ym)}</b><button type="button" class="btn small" data-act="dnav" data-id="1" aria-label="次">›</button></div>`;
+  const pchips = `<div class="seg4">${[['d', '日報'], ['w', '週報'], ['m', '月'], ['y', '年間']].map(([id, l]) => `<button type="button" data-act="dp" data-id="${id}" aria-pressed="${S.dp === id}">${l}</button>`).join('')}</div>`;
+  const ppl = active().filter(p => !p.ownerOnly || own);
+  const schips = `<div class="chips scroll">${AGG.map(([id, l]) => `<button type="button" class="chip" data-act="dsc" data-id="${id}" aria-pressed="${S.dsc === id}">${esc(l.replace(' 全体', ''))}</button>`).join('')}<select class="field chip-sel" data-chg="dscSel" aria-label="個人"><option value="">個人を選ぶ</option>${ppl.map(p => `<option value="${p.id}" ${S.dsc === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>`;
+  /* 月の累計（週報・日報のときの進捗） */
+  let monthLine = '';
+  if (S.dp === 'y') {
+    const now = nowYm(), yms = yearYms(yr);
+    const tg = ym2 => pids.reduce((a, p) => a + (Number(T0(p, ym2).tech) || 0), 0);
+    const yt = yms.reduce((a, m) => a + tg(m), 0);
+    const paceT = yms.reduce((a, m) => a + (m < now ? tg(m) : m === now ? tg(m) * pace(m).ratio : 0), 0);
+    const yc = cur ? cur.tech : 0;
+    const mrows = yms.map(m => ({ m, d: sumMonth(pids, m), t: tg(m) })).filter(x => x.d || x.t);
+    let cum = 0, cumT = 0, cumP = 0;
+    monthLine = `<section class="card"><div class="card-head"><h3>指名技術の年間進捗</h3>${yr === now.slice(0, 4) ? `<span class="sub">今日時点の目標 ¥${fmt(paceT, 'yen')}</span>` : ''}</div><div class="dk"><b>¥${fmt(yc, 'yen')}${prevC && prevC.tech ? ' ' + diffTag(yc, prevC.tech, 'tech') : ''}</b>${prevC && prevC.tech ? `<span class="dk-t">前年同期 ¥${fmt(prevC.tech, 'yen')}</span>` : ''}${yt ? `<span class="dk-t">年間目標 ¥${fmt(yt, 'yen')}・<b class="${yc >= (yr === now.slice(0, 4) ? paceT : yt) ? 'ok' : 'ng'}">${Math.round(yc / yt * 100)}%</b></span>${progBar(yc, yt, yr === now.slice(0, 4) && yt ? paceT / yt : 1)}` : ''}</div></section>
+    ${mrows.length ? `<section class="card"><h3>月別（累計）</h3><div class="tbl-wrap"><table class="mx"><thead><tr><th>月</th><th>指名技術</th><th>前年</th><th>昨対</th><th>累計</th><th>前年累計</th><th>累計目標</th><th>フリー</th><th>店販</th><th>客数</th><th>新規</th></tr></thead><tbody>${mrows.map(({ m, d, t }) => { const v = d ? d.tech : 0, pm = sumMonth(pids, shiftYm(m, -12)), pv = pm ? pm.tech : 0, pvS = m === nowYm() ? pv * pace(m).ratio : pv; cum += v; cumT += t; cumP += d ? pvS : 0; const y1 = d && pvS ? yoy(v, pvS) : null, y2 = cumP ? yoy(cum, cumP) : null;
+      return `<tr><td>${Number(m.slice(5))}月</td><td class="cell">${d ? fmt(v, 'yen') : '-'}</td><td class="cell">${pm ? fmt(pvS, 'yen') : '-'}</td><td class="cell">${y1 == null ? '-' : `<span class="${y1 >= 0 ? 'ok' : 'ng'}">${y1 >= 0 ? '+' : ''}${y1.toFixed(1)}%</span>`}</td><td class="cell"><b>${fmt(cum, 'yen')}</b></td><td class="cell">${cumP ? fmt(cumP, 'yen') + (y2 == null ? '' : `<br><span class="${y2 >= 0 ? 'ok' : 'ng'}">${y2 >= 0 ? '+' : ''}${y2.toFixed(1)}%</span>`) : '-'}</td><td class="cell">${cumT ? fmt(cumT, 'yen') + `<br><span class="${cum >= cumT ? 'ok' : 'ng'}">${Math.round(cum / cumT * 100)}%</span>` : '-'}</td><td class="cell">${d ? fmt(d.free, 'yen') : '-'}</td><td class="cell">${d ? fmt(d.retail, 'yen') : '-'}</td><td class="cell">${d ? fmt(d.cust, 'n') : '-'}</td><td class="cell">${d ? fmt(d.newc, 'n') : '-'}</td></tr>`; }).join('')}</tbody></table></div></section>` : ''}`;
+  } else if (S.dp !== 'm') { const mc = sumMonth(pids, ym), mt = pids.reduce((a, p) => a + (Number(T0(p, ym).tech) || 0), 0), pc = pace(ym);
+    if (mc) monthLine = `<section class="card"><div class="card-head"><h3>${Number(ym.slice(5))}月の指名技術</h3><span class="sub">${pc.label || ''}</span></div><div class="dk"><b>¥${fmt(mc.tech, 'yen')}</b>${mt ? `<span class="dk-t">月目標 ¥${fmt(mt, 'yen')}・<b class="${mc.tech >= mt * pc.ratio ? 'ok' : 'ng'}">${Math.round(mc.tech / mt * 100)}%</b>（ペース ${Math.round(pc.ratio * 100)}%）</span>${progBar(mc.tech, mt, pc.ratio)}` : ''}</div></section>`; }
+  /* 人別の表（全員・店舗のとき） */
+  const prevOf = ids => S.dp === 'y' ? prevYTD(ids, Number(yr)) : S.dp === 'm' ? scaleObj(sumMonth(ids, shiftYm(ym, -12)), ym === nowYm() ? pace(ym).ratio : 1) : null;
+  let table = '';
+  if (pids.length > 1) {
+    const rows = ppl.filter(p => pids.includes(p.id)).map(p => ({ p, d: S.dp === 'm' ? sumMonth([p.id], ym) : S.dp === 'y' ? sumYear([p.id], yr) : sumDays([p.id], dates) })).filter(x => x.d);
+    if (own) rows.sort((a, b) => (b.d.tech || 0) - (a.d.tech || 0));
+    if (rows.length) table = `<section class="card"><h3>人別</h3><div class="tbl-wrap"><table class="mx"><thead><tr><th>名前</th><th>指名技術</th>${S.dp === 'y' || S.dp === 'm' ? '<th>総売上 昨対</th>' : ''}<th>フリー</th><th>店販</th><th>店販比</th><th>客数</th><th>新規</th>${rows.some(r => r.d.buyers) ? '<th>購入率</th>' : ''}${rows.some(r => r.d.techCust) ? '<th>カラー比</th><th>ヴィラ・プレトワ</th>' : ''}</tr></thead><tbody>${rows.map(({ p, d }) => { const r = val(d, 'retRate'), br = val(d, 'buyRate'); return `<tr class="click" data-act="dsc" data-id="${p.id}"><td>${esc(p.name)}</td><td class="cell">${fmt(d.tech, 'yen')}</td>${S.dp === 'y' || S.dp === 'm' ? (() => { const q = prevOf([p.id]), a = d.tech + d.free + d.retail, b = q ? q.tech + q.free + q.retail : 0, yv = b ? yoy(a, b) : null; return `<td class="cell">${yv == null ? '-' : `<span class="${yv >= 0 ? 'ok' : 'ng'}">${yv >= 0 ? '+' : ''}${yv.toFixed(1)}%</span>`}</td>`; })() : ''}<td class="cell">${fmt(d.free, 'yen')}</td><td class="cell">${fmt(d.retail, 'yen')}</td><td class="cell">${r == null ? '' : r.toFixed(1) + '%'}</td><td class="cell">${fmt(d.cust, 'n')}</td><td class="cell">${fmt(d.newc, 'n')}</td>${rows.some(x => x.d.buyers) ? `<td class="cell">${br == null ? '' : br.toFixed(1) + '%'}</td>` : ''}${rows.some(x => x.d.techCust) ? `<td class="cell">${val(d, 'colorRate') == null ? '' : val(d, 'colorRate').toFixed(1) + '%'}</td><td class="cell">${val(d, 'orgRate') == null ? '' : val(d, 'orgRate').toFixed(1) + '%'}</td>` : ''}</tr>`; }).join('')}</tbody></table></div></section>`;
+  }
+  /* 店販 商品別 */
+  let rt = retailRows(pids, dates); let rtNote = '';
+  let rhtml = '';
+  if (rt) {
+    const q = S.rq.trim().toLowerCase(); const items = rt.filter(x => x.qty && (!q || (x.name + ' ' + x.mid).toLowerCase().includes(q)));
+    const tq = items.reduce((a, x) => a + x.qty, 0), ts = items.reduce((a, x) => a + x.sales, 0);
+    const g = {}; items.forEach(x => (g[x.mid || 'その他'] ||= []).push(x));
+    const groups = Object.entries(g).map(([m, arr]) => [m, arr.sort((a, b) => b.qty - a.qty || b.sales - a.sales)]).sort((a, b) => b[1].reduce((s, x) => s + x.qty, 0) - a[1].reduce((s, x) => s + x.qty, 0));
+    rhtml = `<section class="card"><div class="card-head"><h3>店販 商品別${rtNote}</h3><span class="sub">合計 <b style="font-size:18px;color:var(--ink)">${fmt(tq, 'n')}</b>個・${items.length}商品${own ? `・¥${fmt(ts, 'yen')}` : ''}</span></div>
+      <input class="field" id="rt-q" type="search" placeholder="商品名・中分類で探す" value="${esc(S.rq)}" aria-label="商品名で探す"></section>
+      ${groups.map(([m, arr]) => `<section class="group"><h2>${esc(m)}<span>${arr.reduce((s, x) => s + x.qty, 0)}個</span></h2><div class="rt-list">${arr.map(x => `<div class="rt-row"><span class="rt-n">${esc(x.name)}</span><span class="rt-q"><b>${x.qty}</b>個</span>${own ? `<span class="rt-s">¥${fmt(x.sales, 'yen')}</span>` : ''}</div>`).join('')}</div></section>`).join('')}`;
+  } else rhtml = `<section class="card"><div class="empty" style="padding:10px">${S.dp === 'd' && dates[0] < '2026-11-01' ? 'この日の店販（商品別）はありません。週報・月で見られます' : 'この期間の店販（商品別）はまだありません'}</div></section>`;
+  return `${pchips}${nav}${schips}${kpiCard(cur, pids, dates, scopeName.replace(' 全体', ''), label, prevC, S.dp === 'y' ? '前年同期比' : '昨対')}${monthLine}${table}${rhtml}
+    <div class="sub">サロンアンサー（明細担当・税抜）から毎日自動で取り込み。店販のEC連携はミルボンiDの担当付き販売分です。週は月曜〜日曜、目標は月の目標を営業日（水〜日）で割って計算しています。</div>`;
+}
+/* サロンアンサーのタブから #retail=… で渡されたデータを保存 */
+async function importRetail() {
+  const h = location.hash; if (!h.startsWith('#retail=')) return;
+  try {
+    const o = JSON.parse(decodeURIComponent(h.slice(8)));
+    if (o && o.k === 'ssm' && Array.isArray(o.list)) { /* 店舗別の店販を複数日まとめて：o.list = [{store, key, items}] */
+      const b = db.batch(), done = [];
+      for (const x of o.list) { if (!['hair', 'liss', 'till'].includes(x.store) || !/^\d{4}-\d\d-\d\d$/.test(x.key || '') || !Array.isArray(x.items)) throw new Error('形式が違います');
+        const rows = x.items.map(a => ({ p: c2p(String(a[0])), m: a[1] || '', c: String(a[2] || ''), n: a[3] || '', q: Number(a[4]) || 0 }));
+        b.set(db.doc('mr_rsday/' + x.key + '_' + x.store), { date: x.key, store: x.store, rows, asOf: Date.now(), n: rows.length }); done.push(x.key + '_' + x.store + ':' + rows.length); }
+      await b.commit(); window.__retailSaved = 'ss_' + done.join(','); toast('店舗別の店販を保存しました（' + done.join('、') + '）');
+      history.replaceState(null, '', location.pathname + location.search); return;
+    }
+    if (!o || !o.key || (!Array.isArray(o.items) && o.k !== 'cs')) throw new Error('形式が違います');
+    if (o.k === 'cs') { /* 店舗比較月報（店舗別の月合計）：o.key = YYYY-MM, o.stores = {hair:{tech,free,retail,cust,custAll,newc,buyers},...} */
+      const b = db.batch(); let n = 0;
+      for (const st of ['hair', 'liss', 'till']) { const v = (o.stores || {})[st]; if (!v) continue; const doc = { store: st, ym: o.key, asOf: Date.now(), src: 'サロンアンサー 店舗比較月報' }; ['tech', 'free', 'retail', 'cust', 'custAll', 'newc', 'buyers', 'techAll'].forEach(k => { if (v[k] != null && isFinite(v[k])) doc[k] = Number(v[k]); }); b.set(db.doc('mr_smonth/' + st + '_' + o.key), doc); n++; }
+      await b.commit(); window.__retailSaved = 'cs_' + o.key + ':' + n; toast('店舗別の月合計を保存しました');
+      history.replaceState(null, '', location.pathname + location.search); return;
+    }
+    if (o.k === 'ss') { /* 店舗別の店販（在庫アプリで在庫から引く用）：o.store = hair/liss/till */
+      if (!['hair', 'liss', 'till'].includes(o.store)) throw new Error('店舗が違います');
+      const rows = o.items.map(a => ({ p: c2p(String(a[0])), m: a[1] || '', c: String(a[2] || ''), n: a[3] || '', q: Number(a[4]) || 0 }));
+      await db.doc('mr_rsday/' + o.key + '_' + o.store).set({ date: o.key, store: o.store, rows, asOf: Date.now(), n: rows.length });
+      window.__retailSaved = 'ss_' + o.key + '_' + o.store + ':' + rows.length; toast('店舗別の店販を保存しました（' + rows.length + '行）');
+      history.replaceState(null, '', location.pathname + location.search); return;
+    }
+    if (o.k === 'sd' || o.k === 'sm') {
+      const rows = o.items.map(a => ({ p: c2p(String(a[0])), m: a[1] || '', c: String(a[2] || ''), n: a[3] || '', q: Number(a[4]) || 0, s: Number(a[5]) || 0 }));
+      const ref = o.k === 'sd' ? db.doc('mr_rday/' + o.key) : db.doc('mr_rmon/' + o.key);
+      await ref.set(o.k === 'sd' ? { date: o.key, ym: o.key.slice(0, 7), rows, asOf: Date.now(), n: rows.length } : { ym: o.key, from: o.from || '', to: o.to || '', rows, asOf: Date.now(), n: rows.length });
+      window.__retailSaved = o.k + '_' + o.key + ':' + rows.length; toast('店販データを保存しました（' + rows.length + '行）');
+      history.replaceState(null, '', location.pathname + location.search); return;
+    }
+    const kind = o.k === 'd' ? 'day' : 'month';
+    const doc = { kind, items: o.items.map(a => Array.isArray(a) ? { m: a[0] || '', c: String(a[1] || ''), n: a[2] || '', q: Number(a[3]) || 0, s: Number(a[4]) || 0 } : a), asOf: Date.now(), src: 'サロンアンサー 店販売上集計（商品ごと・全店・税抜）', n: o.items.length };
+    if (kind === 'day') { doc.date = o.key; doc.ym = o.key.slice(0, 7); } else { doc.ym = o.key; doc.from = o.from || ''; doc.to = o.to || ''; }
+    await db.doc('mr_retail/' + (kind === 'day' ? 'd_' : 'm_') + o.key).set(doc);
+    window.__retailSaved = (kind === 'day' ? 'd_' : 'm_') + o.key + ':' + o.items.length;
+    toast('店販データを保存しました（' + o.items.length + '商品）');
+  } catch (e) { window.__retailSaved = 'ERR ' + e.message; toast('店販データを保存できませんでした：' + e.message); }
+  history.replaceState(null, '', location.pathname + location.search);
+}
+function loginView() {
+  return `<form class="card login" id="login-form"><h3>ログイン</h3><div class="sub">在庫アプリと同じスタッフ用アカウントでログインします。</div>
+    <label class="lbl">メールアドレス<input class="field" id="lg-email" type="email" autocomplete="username" required></label>
+    <label class="lbl">パスワード<input class="field" id="lg-pass" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="lg-err"></div><button class="btn primary" id="lg-go">ログイン</button></form>`;
+}
+const mnav = (act) => `<div class="mnav"><button type="button" class="btn small" data-act="${act}" data-id="-1" aria-label="前">‹</button><b>${act === 'ym' ? ymLabel(S.ym) : S.year + '年'}</b><button type="button" class="btn small" data-act="${act}" data-id="1" aria-label="次">›</button></div>`;
+function progBar(cur, tgt, ratio) {
+  if (!tgt) return '';
+  const pct = Math.min(130, cur / tgt * 100), mark = Math.min(100, ratio * 100);
+  const ok = cur >= tgt * ratio;
+  return `<div class="pbar"><i class="${ok ? 'ok' : 'ng'}" style="width:${Math.min(100, pct).toFixed(1)}%"></i>${ratio < 1 ? `<b style="left:${mark}%" title="ペース"></b>` : ''}</div>`;
+}
+const totalOf = x => x && (x.tech != null || x.free != null || x.retail != null) ? (x.tech || 0) + (x.free || 0) + (x.retail || 0) : null;
+/* ---- 材料費率（在庫アプリの発注金額と連動） ----
+   材料費率＝技術系の発注金額（ドリンク類を除く）÷技術売上、店販仕入率＝店販商品の発注金額÷店販売上、
+   総材料費率＝すべての発注金額÷総売上。発注した月で集計（TONARIは除く）。 */
+const RETAIL_CATS = ['Aujua SP', 'Aujua TR', 'アウトバス', 'サッシェSP', 'サッシェTR', 'インプレア', 'スタ販インプレア', 'スタイリング剤', 'Refa', 'その他SP・TR', 'その他化粧品'];
+function isRetailLine(l) {
+  const it = S.itemCat[l.itemId], cat = it ? it.category : '';
+  if (/^Aujua (SP|TR)$/.test(cat) && /1[.．]8\s*(L|kg)/i.test(l.name || '')) return false;
+  return RETAIL_CATS.includes(cat);
+}
+function costOf(gid, ym) {
+  const st = gid === 'ALL' ? ['hair', 'liss', 'till'] : String(gid).startsWith('S:') ? [gid.slice(2)] : null;
+  if (!st) return null;
+  const o = { mat: 0, ret: 0, drink: 0, n: 0 };
+  for (const od of S.orders) {
+    if (!st.includes(od.store) || !od.orderedAt) continue;
+    const d = new Date(od.orderedAt); if (`${d.getFullYear()}-${pad(d.getMonth() + 1)}` !== ym) continue;
+    o.n++;
+    for (const l of od.lines || []) { const a = (Number(l.qty) || 0) * (Number(l.price) || 0); const it = S.itemCat[l.itemId]; if (isRetailLine(l)) o.ret += a; else if (it && it.category === 'その他ドリンク類') o.drink += a; else o.mat += a; }
+  }
+  return o;
+}
+function costTag(gid, d, ym) {
+  if (!S.costReady) return '';
+  const c = costOf(gid, ym); if (!c) return '';
+  const tech = (d && (d.tech || 0) + (d.free || 0)) || 0, ret = (d && d.retail) || 0;
+  const r = (a, b) => b ? (a / b * 100).toFixed(1) + '<small>%</small>' : '—';
+  if (!c.n) return '<div class="crate"><span>材料費率 <b>—</b></span><span class="cnote">この月の発注はまだありません</span></div>';
+  const all = c.mat + c.ret + c.drink;
+  return `<div class="crate"><span>総材料費率 <b>${r(all, tech + ret)}</b><small>¥${fmt(all, 'yen')}</small></span><span>材料費率（技術） <b>${r(c.mat, tech)}</b><small>¥${fmt(c.mat, 'yen')}</small></span><span>店販仕入率 <b>${r(c.ret, ret)}</b><small>¥${fmt(c.ret, 'yen')}</small></span></div>`;
+}
+const totTag = (d, q, ratio) => { const a = totalOf(d), b = totalOf(q); return a == null ? '' : `<div class="ctot"><small>総売上</small><b>¥${fmt(a, 'yen')}</b>${b ? diffTag(a, b * ratio, 'tot') : ''}</div>`; };
+function monthView() {
+  const ym = S.ym, py = shiftYm(ym, -12), pc = pace(ym);
+  const people = active().filter(p => D(p.id, ym) || D(p.id, py) || Object.keys(T(p.id, ym)).length);
+  const staffP = people.filter(p => !p.ownerOnly);
+  const tot = k => staffP.reduce((a, p) => a + (val(D(p.id, ym), k) || 0), 0), totP = k => staffP.reduce((a, p) => a + (val(D(p.id, py), k) || 0), 0) * pc.ratio;
+  const tTot = staffP.reduce((a, p) => a + (Number(T(p.id, ym).tech) || 0), 0);
+  const all = tot('tech') + tot('free') + tot('retail'), allP = totP('tech') + totP('free') + totP('retail');
+  const cell = (k, l) => `<div class="hz-c"><span>${l}</span><b>¥${fmt(tot(k), 'yen')}</b>${totP(k) ? diffTag(tot(k), totP(k), k) : '<i></i>'}</div>`;
+  const yv = yoy(all, allP), ach = tTot ? tot('tech') / tTot * 100 : 0;
+  const head = `<section class="hero"><div class="sub">${ymLabel(ym)}の総売上（全員）</div>
+      <div class="hz-main"><div class="lv-big">¥${fmt(all, 'yen')}</div>${yv == null ? '' : `<div class="hz-yoy"><span>昨対${pc.ratio < 1 ? '（同日数）' : ''}</span><b>${yv >= 0 ? '+' : ''}${yv.toFixed(1)}%</b></div>`}</div>
+      <div class="hz-split">${cell('tech', '指名技術')}${cell('free', 'フリー技術')}${cell('retail', '店販')}</div>
+      ${tTot ? `<div class="hz-goal"><span>指名技術の目標 ¥${fmt(tTot, 'yen')}</span><b>${ach.toFixed(0)}%</b></div><div class="hbar"><i style="width:${Math.min(100, ach)}%"></i>${pc.ratio < 1 ? `<b style="left:${pc.ratio * 100}%"></b>` : ''}</div>` : ''}
+      ${costTag('ALL', D('ALL', ym), ym)}
+      <div class="hz-note">${pc.label ? pc.label + 'のデータ。昨対は前年同月を同じ日数分に換算しています。' : (S.meta[ym] && S.meta[ym].asOf ? '月末までのデータです。' : '')}${allP ? ` 前年同月 ¥${fmt(allP, 'yen')}` : ''}</div></section>`;
+  if (!people.length) return mnav('ym') + head + '<div class="empty">この月のデータはまだありません。</div>';
+  const cards = byStore(people).map(([l, arr]) => `<div class="group"><h2>${esc(l)}<span>${arr.length}名</span></h2><div class="plist">${arr.map(p => {
+    const d = D(p.id, ym) || {}, q = D(p.id, py) || {}, t = T(p.id, ym), tc = val(d, 'tech') || 0, tg = Number(t.tech) || 0;
+    const tt = totalOf(d), tq = totalOf(q);
+    const mini = (k, l, ty) => { const v = val(d, k); return v == null ? '' : `<span>${l} <b>${ty === 'yen' ? '¥' : ''}${fmt(v, ty)}${ty === 'pct' ? '%' : ''}</b></span>`; };
+    return `<button type="button" class="prow" data-act="openP" data-id="${p.id}"><div class="prow-top"><span class="prow-n">${esc(p.name)}</span><span class="prow-t">${tt == null ? '—' : '¥' + fmt(tt, 'yen')}${tq ? diffTag(tt, tq * pc.ratio, 'tot') : ''}</span></div>
+      <div class="prow-g"><span>指名技術 <b>¥${fmt(tc, 'yen')}</b></span>${tg ? `<span class="prow-a ${tc >= tg * pc.ratio ? 'ok' : 'ng'}">目標 ¥${fmt(tg, 'yen')}・${Math.round(tc / tg * 100)}%</span>` : ''}</div>${tg ? progBar(tc, tg, pc.ratio) : ''}
+      <div class="prow-s">${mini('free', 'フリー', 'yen')}${mini('retail', '店販', 'yen')}${mini('cust', '客数', 'n')}${mini('unit', '客単価', 'yen')}${mini('next', '次予', 'pct')}${mini('newc', '新規', 'n')}${mini('buyRate', '店販購入率', 'pct')}${mini('retRate', '店販比率', 'pct')}${mini('colorRate', 'カラー比率', 'pct')}${mini('orgRate', 'ヴィラ・プレトワ', 'pct')}</div></button>`;
+  }).join('')}</div></div>`).join('');
+  const storeCards = `<div class="group"><h2>店舗別</h2><div class="stores">${AGG.slice(1).filter(a => GROUP(a[0]).length).map(([gid, l]) => {
+    const d = D(gid, ym) || {}, q = D(gid, py) || {}, t = T(gid, ym);
+    const one = (k, label, ty) => { const c = val(d, k), pv0 = val(q, k), pv = pv0 != null && !RATE(k) && k !== 'unit' ? pv0 * pc.ratio : pv0;
+      return `<div class="kpi"><span class="kl">${label}</span><b>${c == null ? '—' : (ty === 'yen' ? '¥' : '') + fmt(c, ty)}${ty === 'pct' && c != null ? '<small>%</small>' : ''}</b><span class="ks">${diffTag(c, pv, k)}</span></div>`; };
+    return `<button type="button" class="card pcard scard" data-act="openP" data-id="${gid}"><div class="card-head"><h3>${esc(l.replace(' 全体', ''))}</h3><span class="sub">${GROUP(gid).length}名${t.tech ? ` ・ 達成 ${((val(d, 'tech') || 0) / t.tech * 100).toFixed(0)}%` : ''}</span></div>${totTag(d, q, pc.ratio)}${costTag(gid, d, ym)}
+      <div class="kpis">${one('tech', '指名技術', 'yen')}${one('free', 'フリー技術', 'yen')}${one('retail', '店販売上', 'yen')}${one('cust', '客数', 'n')}${one('unit', '客単価', 'yen')}${one('next', '次予率', 'pct')}${one('newc', '新規', 'n')}${one('overRate', '時間超過率', 'pct')}${one('buyRate', '店販購入率', 'pct')}${one('retRate', '店販売上比率', 'pct')}</div>${colorLine(d, q)}</button>`;
+  }).join('')}</div></div>`;
+  return mnav('ym') + head + storeCards + cards + (WHO.isAdmin() ? `<div class="sub">数字の取り込みは、Claudeに「月報を更新して」と頼んでください（サロンアンサーから取得します）。</div>` : '');
+}
+/* カラー比率＝カラー客数÷技術客数。ヴィラロドラ・プレトワ・V&Pはカラー客数に対する割合 */
+function colorLine(d, q) {
+  if (val(d, 'colorRate') == null) return '';
+  const it = (k, l) => { const v = val(d, k); return v == null ? '' : `<span>${l} <b>${v.toFixed(1)}%</b>${q ? diffTag(v, val(q, k), k) : ''}</span>`; };
+  return `<div class="cline"><div class="cline-h">${it('colorRate', 'カラー比率')}<small>カラー${fmt(d.colorCust, 'n')}人／技術${fmt(d.techCust, 'n')}人</small></div><div class="cline-s">${it('vlRate', 'ヴィラロドラ')}${it('ptRate', 'プレトワ')}${it('vpRate', 'ヴィラ&プレトワ')}${it('orgRate', '合計')}</div></div>`;
+}
+const RATE = k => ['repeat', 'next', 'overRate', 'buyRate', 'retRate', 'colorRate', 'vlRate', 'ptRate', 'vpRate', 'orgRate'].includes(k);
+const last12 = ym => Array.from({ length: 12 }, (_, i) => shiftYm(ym, i - 11));
+function diffTag(c, p, k) {
+  if (c == null || p == null) return '';
+  const inv = k === 'over' || k === 'overRate', cls = d => (d < 0) !== inv ? 'dn' : 'up';
+  if (RATE(k)) { const d = c - p; return `<span class="dt ${cls(d)}">${d < 0 ? '▼' : '▲'}${Math.abs(d).toFixed(1)}pt</span>`; }
+  const y = yoy(c, p); return y == null ? '' : `<span class="dt ${cls(y)}">${y < 0 ? '▼' : '▲'}${Math.abs(y).toFixed(0)}%</span>`;
+}
+function spark(pid, ym, k) {
+  const v = last12(ym).map(m => val(D(pid, m), k)), nums = v.filter(x => x != null);
+  if (nums.length < 2) return '';
+  const mx = Math.max(...nums), mn = Math.min(...nums), r = mx - mn || 1;
+  const pts = v.map((x, i) => x == null ? null : `${(i / 11 * 100).toFixed(1)},${(22 - (x - mn) / r * 20).toFixed(1)}`).filter(Boolean).join(' ');
+  return `<svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/></svg>`;
+}
+function chart(pid, ym, k, type) {
+  const ms = last12(ym), cur = ms.map(m => val(D(pid, m), k)), prev = ms.map(m => val(D(pid, shiftYm(m, -12)), k)), tg = ms.map(m => Number(T(pid, m)[k]) || 0);
+  const mx = Math.max(1, ...cur.filter(x => x != null), ...prev.filter(x => x != null), ...tg) * 1.08;
+  const H = 150, top = 14, h = y => top + (H - top) * (1 - y / mx), W = 30;
+  const unit = v => type === 'pct' ? v.toFixed(1) + '%' : type === 'yen' ? '¥' + fmt(v, 'yen') : fmt(v, 'n');
+  const bars = ms.map((m, i) => { const x = i * W; let o = '';
+    if (prev[i] != null) o += `<rect class="b-prev" x="${x + 4}" y="${h(prev[i])}" width="9" height="${H - h(prev[i])}" rx="2"><title>${ymLabel(shiftYm(m, -12))} ${unit(prev[i])}</title></rect>`;
+    if (cur[i] != null) o += `<rect class="b-cur${i === 11 ? ' sel' : ''}" x="${x + 13}" y="${h(cur[i])}" width="13" height="${H - h(cur[i])}" rx="2"><title>${ymLabel(m)} ${unit(cur[i])}</title></rect>`;
+    if (tg[i]) o += `<line class="b-tg" x1="${x + 2}" x2="${x + 28}" y1="${h(tg[i])}" y2="${h(tg[i])}"/>`;
+    const mo = Number(m.slice(5)); o += `<text x="${x + 15}" y="${H + 14}" class="${i === 11 ? 'sel' : ''}">${mo === 1 ? m.slice(2, 4) + '/' : ''}${mo}</text>`; return o; }).join('');
+  return `<div class="chart"><svg viewBox="0 0 360 ${H + 20}" role="img" aria-label="${esc(M.find(x => x[0] === k)[1])}の12か月の推移">
+    <line class="axis" x1="0" x2="360" y1="${H}" y2="${H}"/><text class="ymax" x="0" y="10">${unit(mx / 1.08)}</text>${bars}</svg></div>
+    <div class="legend"><span><i class="lg-cur"></i>今年</span><span><i class="lg-prev"></i>前年同月</span>${tg.some(Boolean) ? '<span><i class="lg-tg"></i>目標</span>' : ''}</div>`;
+}
+function compare(gid, ym, mk) {
+  const [k, label, type] = mk, pc = pace(ym);
+  const rows = GROUP(gid).map(p => { const c = val(D0(p.id, ym), k), q0 = val(D0(p.id, shiftYm(ym, -12)), k); return { p, c, q: q0 != null && !RATE(k) && k !== 'unit' ? q0 * pc.ratio : q0 }; }).filter(r => r.c != null).sort((a, b) => b.c - a.c);
+  if (!rows.length) return '';
+  const mx = Math.max(...rows.map(r => r.c)) || 1;
+  return `<section class="card"><div class="card-head"><h3>${label}のスタッフ比較</h3><span class="sub">${ymLabel(ym)}</span></div><div class="cmp">${rows.map((r, i) => `<button type="button" class="cmp-row" data-act="pick" data-id="${r.p.id}">
+    <span class="cmp-n"><i>${i + 1}</i>${esc(r.p.name)}</span><span class="cmp-bar"><i style="width:${(r.c / mx * 100).toFixed(1)}%"></i></span>
+    <span class="cmp-v">${type === 'yen' ? '¥' : ''}${fmt(r.c, type)}${type === 'pct' ? '%' : ''} ${diffTag(r.c, r.q, k)}</span></button>`).join('')}</div></section>`;
+}
+function personView() {
+  const ag = AGG.find(a => a[0] === S.pid);
+  const p = ag ? { id: ag[0], name: ag[1], store: '' } : S.people.find(x => x.id === S.pid) || active()[0];
+  if (!p) return '<div class="empty">データがありません。</div>';
+  const ym = S.ym, py = shiftYm(ym, -12), d = D(p.id, ym), q = D(p.id, py), t = T(p.id, ym), pc = pace(ym);
+  const sel = `<select class="field psel" data-chg="pickSel" aria-label="スタッフを選ぶ"><optgroup label="まとめて見る">${AGG.filter(a => GROUP(a[0]).length).map(([id, l]) => `<option value="${id}" ${id === p.id ? 'selected' : ''}>${l}</option>`).join('')}</optgroup>${byStore(active()).map(([l, arr]) => `<optgroup label="${esc(l)}">${arr.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+  const storeL = ag ? ag[1] + `（${GROUP(ag[0]).length}名）` : (STORES.find(s => s[0] === p.store) || [, '店舗未設定'])[1];
+  // 年間累計（1月〜選んだ月）
+  const y = ym.slice(0, 4), mo = Number(ym.slice(5));
+  const cum = (yr, k) => { let s = 0, n = 0; for (let m = 1; m <= mo; m++) { const v = val(D(p.id, `${yr}-${pad(m)}`), k); if (v != null) { s += v; n++; } } return n ? s : null; };
+  const csum = yr => { const a = ['tech', 'free', 'retail'].map(k => cum(yr, k)); return a.every(v => v == null) ? null : a.reduce((x, v) => x + (v || 0), 0); }, ct = csum(y), pt = csum(y - 1);
+  const tech = val(d, 'tech'), techP = q && q.tech != null ? q.tech * pc.ratio : null;
+  const tt = x => x ? (x.tech || 0) + (x.free || 0) + (x.retail || 0) : null, all = tt(d), allP = q ? tt(q) * pc.ratio : null;
+  const cell = (k, l) => `<div class="hz-c"><span>${l}</span><b>${val(d, k) == null ? '—' : '¥' + fmt(val(d, k), 'yen')}</b>${q && q[k] != null && val(d, k) != null ? diffTag(val(d, k), q[k] * pc.ratio, k) : '<i></i>'}</div>`;
+  const yv = all != null && allP ? yoy(all, allP) : null, ach = t.tech ? (tech || 0) / t.tech * 100 : 0;
+  const hero = `<section class="hero"><div class="sub">${esc(storeL)} ・ ${ymLabel(ym)}の総売上</div>
+      <div class="hz-main"><div class="lv-big">${all == null ? '—' : '¥' + fmt(all, 'yen')}</div>${yv == null ? '' : `<div class="hz-yoy"><span>昨対</span><b>${yv >= 0 ? '+' : ''}${yv.toFixed(1)}%</b></div>`}</div>
+      <div class="hz-split">${cell('tech', '指名技術')}${cell('free', 'フリー技術')}${cell('retail', '店販')}</div>
+      ${t.tech ? `<div class="hz-goal"><span>指名技術の目標 ¥${fmt(t.tech, 'yen')}</span><b>${ach.toFixed(0)}%</b></div><div class="hbar"><i style="width:${Math.min(100, ach)}%"></i>${pc.ratio < 1 ? `<b style="left:${pc.ratio * 100}%"></b>` : ''}</div>` : ''}
+      ${costTag(p.id, d, ym)}
+      <div class="hz-note">${ct != null ? `${y}年1〜${mo}月の累計 ¥${fmt(ct, 'yen')}${pt ? `（前年同期比 ${(yoy(ct, pt) >= 0 ? '+' : '') + yoy(ct, pt).toFixed(1)}%）` : ''}` : ''}${allP ? ` ・ 前年同月 ¥${fmt(allP, 'yen')}` : ''}${pc.label ? `<br>${pc.label}のデータ（前年は同じ日数分に換算）` : ''}</div></section>`;
+  const tiles = M.filter(([k]) => k !== 'tech' && k !== 'free' && k !== 'over').map(([k, label, type, , noyoy]) => {
+    const c = val(d, k), pv0 = noyoy ? val(D(p.id, shiftYm(ym, -1)), k) : val(q, k), pv = pv0 != null && !RATE(k) && k !== 'unit' && !noyoy ? pv0 * pc.ratio : pv0, tg = Number(t[k]) || 0;
+    return `<button type="button" class="tile${S.metric === k ? ' on' : ''}" data-act="metric" data-id="${k}"><span class="kl">${label}</span>
+      <b>${c == null ? '—' : (type === 'yen' ? '¥' : '') + fmt(c, type)}${type === 'pct' && c != null ? '<small>%</small>' : ''}</b>
+      <span class="ks">${diffTag(c, pv, k)}<span>${pv0 == null ? '' : noyoy ? '前月比' : '昨対'}</span>${tg ? `<span>目標 ${fmt(tg, type)}${type === 'pct' ? '%' : ''}</span>` : ''}</span>${spark(p.id, ym, k)}</button>`;
+  }).join('');
+  const mk = M.find(x => x[0] === S.metric) || M[0];
+  const metricChips = `<div class="chips scroll">${M.map(([k, l]) => `<button type="button" class="chip" data-act="metric" data-id="${k}" aria-pressed="${k === mk[0]}">${l}</button>`).join('')}</div>`;
+  const list = last12(ym).reverse().map(m => { const a = D(p.id, m), b = D(p.id, shiftYm(m, -12)); if (!a) return '';
+    const c = (k, type) => `<td class="c">${val(a, k) == null ? '' : fmt(val(a, k), type)}</td>`;
+    const yv = yoy(val(a, 'tech'), val(b, 'tech'));
+    const tot = d => d ? (d.tech || 0) + (d.free || 0) + (d.retail || 0) : null, ta = tot(a), tb = tot(b), ty = yoy(ta, tb);
+    return `<tr${m === ym ? ' class="here"' : ''}><th>${Number(m.slice(5))}月${m.slice(0, 4) !== y ? `<small>${m.slice(2, 4)}</small>` : ''}</th><td class="c tot">${fmt(ta, 'yen')}</td><td class="c ${ty == null ? '' : ty < 0 ? 'neg' : 'pos'}">${ty == null ? '—' : (ty >= 0 ? '+' : '') + ty.toFixed(0) + '%'}</td>${c('tech', 'yen')}<td class="c ${yv == null ? '' : yv < 0 ? 'neg' : 'pos'}">${yv == null ? '—' : (yv >= 0 ? '+' : '') + yv.toFixed(0) + '%'}</td>${c('free', 'yen')}${c('retail', 'yen')}${c('retRate', 'pct')}${c('cust', 'n')}${c('unit', 'yen')}${c('next', 'pct')}${c('newc', 'n')}${c('buyers', 'n')}${c('buyRate', 'pct')}</tr>`; }).join('');
+  return `<div class="ptop">${sel}${mnav('ym')}</div>${hero}
+    <div class="tiles">${tiles}</div>
+    <section class="card"><div class="card-head"><h3>${mk[1]}の推移</h3><span class="sub">直近12か月</span></div>${metricChips}${chart(p.id, ym, mk[0], mk[2])}</section>
+    ${ag && WHO.isOwner() ? compare(ag[0], ym, mk) : ''}
+    <section class="card"><details><summary class="card-head" style="cursor:pointer"><h3>月ごとの数字</h3><span class="sub">開く</span></summary>
+    <div class="tbl-wrap"><table class="rep mlist"><thead><tr><th></th><th>総売上</th><th>昨対</th><th>指名技術</th><th>昨対</th><th>フリー技術</th><th>店販売上</th><th>店販比率</th><th>客数</th><th>客単価</th><th>次予率</th><th>新規</th><th>購入者</th><th>購入率</th></tr></thead><tbody>${list}</tbody></table></div></details></section>`;
+}
+function targetView() {
+  if (!WHO.isAdmin()) return '<div class="empty">管理者・オーナーだけが使える画面です。</div>';
+  const ym = S.ym, py = shiftYm(ym, -12);
+  return mnav('ym') + `<section class="card"><h3>${ymLabel(ym)}の目標</h3><div class="sub">空欄の項目は目標なしとして扱います。参考に前年同月の実績を薄く表示しています。</div>
+    <div class="tbl-wrap"><table class="rep tg"><thead><tr><th>名前</th>${TG.map(([, l]) => `<th>${l}${l === '次予率' ? '(%)' : ''}</th>`).join('')}</tr></thead><tbody>
+    ${byStore(active()).map(([l, arr]) => `<tr class="grp"><td colspan="${TG.length + 1}">${esc(l)}</td></tr>` + arr.map(p => `<tr><th>${esc(p.name)}</th>${TG.map(([k]) => `<td><input class="field tgin" inputmode="numeric" data-pid="${p.id}" data-k="${k}" value="${esc(T(p.id, ym)[k] ?? '')}" placeholder="${fmt(val(D(p.id, py), k), k === 'next' ? 'pct' : 'n')}"></td>`).join('')}</tr>`).join('')).join('')}
+    </tbody></table></div>
+    <div class="actions"><button type="button" class="btn primary" data-act="saveTg">保存</button><button type="button" class="btn" data-act="copyTg">前月の目標をコピー</button></div></section>
+    ${WHO.isOwner() ? peopleAdmin() : ''}`;
+}
+function peopleAdmin() {
+  return `<section class="card"><details><summary class="sub" style="cursor:pointer">月報の対象者（${S.people.length}名）・店舗・名簿とのつなぎ</summary><div class="list" style="margin-top:8px">${S.people.map(p => `<div class="row"><div><div class="name">${esc(p.name)}${p.hidden ? '（非表示）' : ''}</div>
+      <div class="sub"><select class="field" style="width:auto;padding:4px 8px" data-chg="pstore" data-id="${p.id}"><option value="">店舗未設定</option>${STORES.map(([id, l]) => `<option value="${id}" ${p.store === id ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <select class="field" style="width:auto;padding:4px 8px" data-chg="plink" data-id="${p.id}"><option value="">名簿：未設定</option>${WHO.active().map(w => `<option value="${w.id}" ${p.personId === w.id ? 'selected' : ''}>${esc(w.name)}</option>`).join('')}</select></div></div>
+      <button type="button" class="btn small" data-act="hideP" data-id="${p.id}">${p.hidden ? '表示' : '非表示'}</button></div>`).join('')}</div></details></section>`;
+}
+
+/* ---- 操作 ---- */
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  try {
+    if (a === 'whoSwitch') { WHO.handle('whoOut', el); return; }
+    if (await WHO.handle(a, el)) return;
+    switch (a) {
+      case 'tab': S.tab = id; render(); window.scrollTo(0, 0); break;
+      case 'ym': S.ym = shiftYm(S.ym, Number(id)); render(); break;
+      case 'year': S.year += Number(id); render(); break;
+      case 'pick': S.pid = id; render(); break;
+      case 'dp': S.dp = id; render(); break;
+      case 'dsc': S.dsc = id; render(); window.scrollTo(0, 0); break;
+      case 'dnav': { const n = Number(id), d = S.dd || ymdOf(new Date()); S.dd = S.dp === 'd' ? addD(d, n) : S.dp === 'w' ? addD(wkStart(d), 7 * n) : S.dp === 'y' ? (Number(d.slice(0, 4)) + n) + d.slice(4, 7) + '-01' : shiftYm(d.slice(0, 7), n) + '-01'; render(); break; }
+      case 'metric': S.metric = id; render(); break;
+      case 'openP': S.pid = id; S.tab = 'person'; render(); window.scrollTo(0, 0); break;
+      case 'saveTg': {
+        const b = db.batch(); const by = {};
+        document.querySelectorAll('.tgin').forEach(i => { (by[i.dataset.pid] ||= {})[i.dataset.k] = i.value.replace(/[,，]/g, '').trim(); });
+        Object.entries(by).forEach(([pid, o]) => { const d = {}; Object.entries(o).forEach(([k, v]) => { if (v !== '' && !isNaN(Number(v))) d[k] = Number(v); }); b.set(db.doc(`mr_target/${pid}_${S.ym}`), Object.assign({ pid, ym: S.ym }, d)); });
+        await b.commit(); toast('目標を保存しました'); break;
+      }
+      case 'copyTg': { const prev = shiftYm(S.ym, -1); document.querySelectorAll('.tgin').forEach(i => { const v = T(i.dataset.pid, prev)[i.dataset.k]; if (v != null) i.value = v; }); toast('前月の目標を入れました。保存を押してください'); break; }
+      case 'hideP': { if (!WHO.isOwner()) break; const p = S.people.find(x => x.id === id); await db.doc('mr_people/' + id).update({ hidden: !p.hidden }); break; }
+    }
+  } catch (e) { toast('保存できませんでした：' + e.message); }
+});
+document.addEventListener('change', async ev => {
+  const el = ev.target, c = el.dataset.chg; if (!c) return;
+  if ((c === 'pstore' || c === 'plink') && !WHO.isOwner()) return;
+  try {
+    if (c === 'pickSel') { S.pid = el.value; el.blur(); render(); return; }
+    if (c === 'dscSel') { if (el.value) { S.dsc = el.value; render(); } return; }
+    if (c === 'pstore') await db.doc('mr_people/' + el.dataset.id).update({ store: el.value });
+    if (c === 'plink') await db.doc('mr_people/' + el.dataset.id).update({ personId: el.value });
+  } catch (e) { toast(e.message); }
+});
+document.addEventListener('submit', async ev => {
+  if (ev.target.id !== 'login-form') return; ev.preventDefault();
+  try { await firebase.auth().signInWithEmailAndPassword($('lg-email').value.trim(), $('lg-pass').value); } catch (e) { $('lg-err').textContent = 'メールアドレスかパスワードが違います'; }
+});
+
+/* ---- 接続 ---- */
+let db, started = false;
+function listen() {
+  const typing = () => { const a = document.activeElement; return a && a.matches('input,textarea,select'); };
+  const soft = () => { if (!typing()) render(); };
+  const fail = e => { S.err = e.message; render(); };
+  WHO.init(db, soft);
+  db.collection('mr_people').onSnapshot(s => { S.people = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.order || 0) - (b.order || 0)); S.ready.add('p'); soft(); }, fail);
+  db.collection('mr_smonth').onSnapshot(s => { const o = {}; s.docs.forEach(d => o[d.id] = d.data()); S.smon = o; soft(); }, () => {});
+  db.collection('mr_month').onSnapshot(s => { const o = {}; s.docs.forEach(d => o[d.id] = d.data()); S.data = o; S.ready.add('d'); soft(); }, fail);
+  db.collection('mr_target').onSnapshot(s => { const o = {}; s.docs.forEach(d => o[d.id] = d.data()); S.targets = o; S.ready.add('t'); soft(); }, fail);
+  db.collection('orders').orderBy('orderedAt', 'desc').limit(2000).onSnapshot(s => { S.orders = s.docs.map(d => d.data()); S.costReady = true; soft(); }, e => console.warn(e));
+  db.collection('items').onSnapshot(s => { const o = {}; s.docs.forEach(d => { const x = d.data(); o[d.id] = { category: x.category || '', name: x.name || '' }; }); S.itemCat = o; soft(); }, e => console.warn(e));
+  const sinceYm = shiftYm(nowYm(), -3);
+  DAYS.since = sinceYm;
+  db.collection('mr_day').where('ym', '>=', sinceYm).onSnapshot(s => { const o = {}; s.docs.forEach(d => o[d.id] = d.data()); DAYS.liveD = o; S.day = { ...DAYS.oldD, ...o }; if (S.tab === 'daily') soft(); }, () => {});
+  db.collection('mr_rday').where('ym', '>=', sinceYm).onSnapshot(s => { const o = {}; s.docs.forEach(d => o[d.id] = d.data()); DAYS.liveR = o; S.rdays = { ...DAYS.oldR, ...o }; if (S.tab === 'daily') soft(); }, () => {});
+  db.collection('mr_rmon').onSnapshot(s => { const o = {}; s.docs.forEach(d => o[d.id] = d.data()); S.rmons = o; if (S.tab === 'daily') soft(); }, () => {});
+  db.collection('mr_retail').onSnapshot(s => { const o = {}; s.docs.forEach(d => o[d.id] = d.data()); S.retail = o; if (S.tab === 'daily') soft(); }, () => {});
+  db.collection('mr_meta').onSnapshot(s => { const o = {}; s.docs.forEach(d => o[d.id] = d.data()); S.meta = o; S.ready.add('m'); soft(); }, fail);
+}
+(function init() {
+  if (typeof firebaseConfig === 'undefined' || !window.firebase) { $('main').innerHTML = '<div class="empty">設定ファイル（config.js）が読み込めません。</div>'; return; }
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  firebase.auth().onAuthStateChanged(u => { S.user = u || null; if (u && !started) { started = true; listen(); importRetail(); } render(); });
+})();
+
+document.addEventListener('input', ev => { if (ev.target.id === 'rt-q') { S.rq = ev.target.value; const pos = ev.target.selectionStart; render(); const e = $('rt-q'); if (e) { e.focus(); try { e.setSelectionRange(pos, pos); } catch (x) {} } } });
+
+</script>
+</body>
+</html>
