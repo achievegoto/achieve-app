@@ -455,7 +455,7 @@ function reqRow(r, admin) {
 function recList(list, withName, admin) {
   if (!list.length) return '<div class="empty" style="padding:14px">記録はありません</div>';
   return `<div class="list">${list.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(r => `<div class="row"><div><div class="name">${md(r.date)} <span class="tp t-${r.type}">${TYPES[r.type]}</span>${withName ? ' ' + esc((staffOf(r.staffId) || {}).name || '') : ''}</div>
-    ${r.note || r.time || r.min ? `<div class="sub">${r.time ? `<span>${r.time} ${r.type === 'late' ? '出勤' : '退勤'}</span>` : ''}${r.min ? `<span>${r.min}分</span>` : ''}${r.note ? `<span>${esc(r.note)}</span>` : ''}</div>` : ''}</div>
+    ${r.note || r.time || r.min || r.sa ? `<div class="sub">${r.time ? `<span>${r.time} ${r.type === 'late' ? '出勤' : '退勤'}</span>` : ''}${r.min ? `<span>${r.min}分</span>` : ''}${r.sa ? '<span class="pill s-approved">サロンアンサー反映済み</span>' : ''}${r.note ? `<span>${esc(r.note)}</span>` : ''}</div>` : ''}</div>
     ${admin ? `<div class="row-act"><button type="button" class="btn small" data-act="editRec" data-id="${r.id}">修正</button><button type="button" class="btn small danger" data-act="delRec" data-id="${r.id}" aria-label="削除">削除</button></div>` : ''}</div>${admin && S.editRec === r.id ? recEditor(r) : ''}`).join('')}</div>`;
 }
 function recEditor(r) {
@@ -510,6 +510,7 @@ function adminView() {
       <div class="seg3" role="radiogroup" aria-label="種類">${Object.entries(TYPES).map(([k, v], i) => `<label><input type="radio" name="rc-type" value="${k}" ${i === 1 ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div>
       <div class="grid2"><label class="lbl" id="rc-time-w"><span id="rc-time-l">出勤した時刻（必須）</span><input class="field" id="rc-time" type="time" step="300"></label>
       <label class="lbl">メモ（任意）<input class="field" id="rc-note" placeholder="例：電車遅延"></label></div>
+      <label class="lbl">半休のとき<select class="field" id="rc-part"><option value="am">午前半休</option><option value="pm">午後半休</option></select></label>
       <button type="button" class="btn primary" data-act="addRec">記録する</button></section>
     ${summaryCard()}${S.owner ? leaveTable() : ''}${staffAdmin()}`;
 }
@@ -531,6 +532,7 @@ function staffAdmin() {
       <label class="lbl">名前<input class="field" id="sf-name" value="${esc(e.name || '')}"></label>
       <div class="grid2"><label class="lbl">店舗<select class="field" id="sf-store"><option value="">未設定</option>${STORES.map(([id, l]) => `<option value="${id}" ${e.store === id ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="lbl">入社日<input class="field" id="sf-start" type="date" value="${esc(e.start || '')}"></label></div>
+      <label class="lbl">サロンアンサーでの名前（予約グラフの表示名。同じなら空欄）<input class="field" id="sf-saname" value="${esc(e.saName || '')}" placeholder="例：koharu"></label>
       <label class="lbl" style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px"><input type="checkbox" id="sf-nopaid" ${e.noPaid ? 'checked' : ''} style="width:20px;height:20px">パート・アルバイト（有給の表示なし）</label>
       <label class="lbl">付与日数（パートなど法定と違う人だけ）<input class="field" id="sf-grant" type="number" inputmode="numeric" min="0" value="${esc(e.grant || '')}" placeholder="空欄なら自動"></label>
       <div class="grid2"><label class="lbl">権限<select class="field" id="sf-role" ${S.owner ? '' : 'disabled'}>${Object.entries(WHO.ROLE).map(([k, v]) => `<option value="${k}" ${(e.role || 'staff') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
@@ -581,7 +583,7 @@ document.addEventListener('click', async ev => {
         const r = S.reqs.find(x => x.id === id); if (!r) break;
         const b = db.batch();
         b.update(db.doc('att_req/' + id), { status: 'approved', decidedAt: Date.now() });
-        if (isLeave(r.kind)) b.set(db.collection('att_rec').doc('req_' + id), { staffId: r.staffId, date: r.date, type: r.kind === 'full' ? 'paid' : 'half', note: (r.kind === 'full' ? '' : KIND[r.kind]) + (r.note ? (r.kind === 'full' ? '' : '・') + r.note : ''), reqId: id, at: Date.now() });
+        if (isLeave(r.kind)) b.set(db.collection('att_rec').doc('req_' + id), { staffId: r.staffId, date: r.date, type: r.kind === 'full' ? 'paid' : 'half', part: r.kind, note: (r.kind === 'full' ? '' : KIND[r.kind]) + (r.note ? (r.kind === 'full' ? '' : '・') + r.note : ''), reqId: id, at: Date.now() });
         else b.set(db.collection('att_rec').doc('req_' + id), { staffId: r.staffId, date: r.date, type: r.kind, time: r.time || null, note: r.note || '', reqId: id, at: Date.now() });
         await b.commit(); toast('承認しました'); break;
       }
@@ -591,7 +593,7 @@ document.addEventListener('click', async ev => {
         if (!staffId || !date || !type) { toast('スタッフ・日付・種類を選んでください'); break; }
         const time = $('rc-time').value;
         if ((type === 'late' || type === 'early') && !time) { toast(type === 'late' ? '出勤した時刻を選んでください' : '退勤した時刻を選んでください'); $('rc-time').focus(); break; }
-        await db.collection('att_rec').doc().set({ staffId, date, type, time: type === 'late' || type === 'early' ? time : null, note: $('rc-note').value.trim(), at: Date.now() });
+        await db.collection('att_rec').doc().set(Object.assign({ staffId, date, type, time: type === 'late' || type === 'early' ? time : null, note: $('rc-note').value.trim(), at: Date.now() }, type === 'half' ? { part: $('rc-part').value } : {}));
         $('rc-time').value = ''; $('rc-note').value = '';
         toast(`${(staffOf(staffId) || {}).name} ${md(date)} ${TYPES[type]}を記録しました`); break;
       }
@@ -618,7 +620,7 @@ document.addEventListener('click', async ev => {
       case 'saveStaff': {
         const name = $('sf-name').value.trim(); if (!name) { toast('名前を入れてください'); break; }
         const g = parseFloat($('sf-grant').value);
-        const data = { name, store: $('sf-store').value, start: $('sf-start').value, grant: isNaN(g) ? null : g, noPaid: $('sf-nopaid').checked };
+        const data = { name, store: $('sf-store').value, start: $('sf-start').value, grant: isNaN(g) ? null : g, noPaid: $('sf-nopaid').checked, saName: $('sf-saname').value.trim() };
         const pin = String($('sf-pin').value).trim();
         if (pin && !/^\d{4,8}$/.test(pin)) { toast('PINは4〜8桁の数字にしてください'); break; }
         if (S.owner) { const r = $('sf-role').value; if (S.editStaff.id === S.me && r !== 'owner') { toast('自分のオーナー権限は外せません'); break; } data.role = r; }
@@ -992,6 +994,25 @@ const SH = (() => {
   }
   return { view, listen, limitInfo, missingCount, isAdminDot: () => WHO.isAdmin() ? missingCount() : 0 };
 })();
+
+/* ---- サロンアンサー反映（自動入力の予定表を使う） ----
+   SA_PENDING()：まだ反映していない有給・半休・欠勤・早退・遅刻（この仕組みを入れた後に記録されたもの）
+   SA_DONE(id)：反映済みにする。SA_SKIP(id, 理由)：反映しないことにする */
+const SA_FROM = 1797313800000;
+const SA_CODE = { hair: 1, liss: 2, till: 3 }, SA_STORE = { hair: 'achieve hair design', liss: 'achieve Liss', till: 'achieve till Smart Salon' };
+window.SA_PENDING = () => S.recs.filter(r => ['paid', 'half', 'absent', 'late', 'early'].includes(r.type) && !r.sa && (r.at || 0) >= SA_FROM).map(r => {
+  const st = staffOf(r.staffId) || {}, part = r.part || (/午後/.test(r.note || '') ? 'pm' : /午前/.test(r.note || '') ? 'am' : '');
+  const t = r.type, x = { id: r.id, date: r.date, name: st.saName || st.name || '', fullName: st.name || '', store: st.store || '', storeCode: SA_CODE[st.store] || null, storeName: SA_STORE[st.store] || '' };
+  if (t === 'paid') Object.assign(x, { template: '有給', from: '9:00', to: '18:00', text: '' });
+  if (t === 'absent') Object.assign(x, { template: '欠勤', from: '9:00', to: '18:00', text: '' });
+  if (t === 'half') Object.assign(x, part === 'pm' ? { template: '有給', from: '13:30', to: '18:00', text: '午後半休' } : part === 'am' ? { template: '有給', from: '9:00', to: '13:30', text: '午前半休' } : { problem: '午前か午後か分かりません' });
+  if (t === 'early') Object.assign(x, r.time ? { template: '早退', from: r.time, to: '18:00', text: '' } : { problem: '退勤時刻がありません' });
+  if (t === 'late') Object.assign(x, r.time ? { template: '遅刻', from: '9:00', to: r.time, text: '遅刻' } : { problem: '出勤時刻がありません' });
+  if (!x.storeCode) x.problem = '店舗が未設定です';
+  return x;
+}).sort((a, b) => a.date < b.date ? -1 : 1);
+window.SA_DONE = async id => { await db.doc('att_rec/' + id).update({ sa: { at: Date.now() } }); return 'ok ' + id; };
+window.SA_SKIP = async (id, why) => { await db.doc('att_rec/' + id).update({ sa: { at: Date.now(), skipped: String(why || '') } }); return 'skipped ' + id; };
 
 /* ---- 接続 ---- */
 let db, started = false;
