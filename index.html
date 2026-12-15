@@ -2115,8 +2115,9 @@ document.addEventListener('click', async ev => {
       l.qty = nq; l.adjBy = me.name || ''; l.adjAt = Date.now();
       if (num(l.qty) === num(l.origQty)) { delete l.origQty; delete l.adjBy; delete l.adjAt; }
       const total = lines.reduce((a, x) => a + num(x.qty) * num(x.price), 0);
-      o.lines = lines; o.total = total; render();
-      S.db.doc('orders/' + id).update({ lines, total }).catch(fail);
+      const done = lines.every(x => leftOf(x) <= 0) && (o.receipts || []).length > 0, fin = done ? { status: 'received', receivedAt: Date.now() } : {};
+      Object.assign(o, { lines, total }, fin); render();
+      S.db.doc('orders/' + id).update({ lines, total, ...fin }).catch(fail);
       logChange('order', o.store, l.itemId || '', null, null, { name: (o.dealerName || '') + ' の依頼数を変更', text: `${l.name} ${l.origQty ?? nq - dd}→${nq}（後藤さん）` });
       break; }
     case 'gotoChk': { if (!WHO.isOwner()) break; const o = S.orders.find(x => x.id === id), k = b.dataset.k; if (!o) break; const me = WHO.me || {}, cur = { ...(o.gotoChk || {}) };
