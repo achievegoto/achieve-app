@@ -679,7 +679,7 @@ const SH = (() => {
 
   /* ---- 設定・名簿 ---- */
   const DEF = { limit: { S: 1, A: 1 }, closed: { hair: [1, 2], liss: [1, 2], till: [1, 2] } };
-  const conf = () => { const c = X.conf || {}, cl = Object.assign({}, DEF.closed, c.closed || {}); for (const k in cl) cl[k] = [...new Set([...(cl[k] || []), 1, 2])].sort(); return { staff: c.staff || {}, limit: Object.assign({}, DEF.limit, c.limit || {}), closed: cl }; };
+  const conf = () => { const c = X.conf || {}, cl = Object.assign({}, DEF.closed, c.closed || {}); return { staff: c.staff || {}, limit: Object.assign({}, DEF.limit, c.limit || {}), closed: cl }; };
   const sc = s => conf().staff[s.id] || {};
   const typeOf = s => (s && sc(s).type) || '';
   const baseDays = s => sc(s).days || [];
@@ -695,9 +695,8 @@ const SH = (() => {
     .sort((a, b) => (ORDER[typeOf(a)] - ORDER[typeOf(b)]) || ((a.order || 0) - (b.order || 0)));
   const me = () => WHO.me && S.staff.find(s => s.id === WHO.me.id);
   const mdoc = m => X.months[m] || null;
-  const FIXED = [1, 2]; // 月・火は祝日でも必ず定休日
+  /* 定休日：曜日（設定）で決まり、祝日でも変わらない。変えられるのはオーナーだけ */
   function isOpen(store, d, doc) {
-    if (FIXED.includes(parse(d).getDay())) return false;
     const ov = doc && doc.open && doc.open[store] ? doc.open[store][d] : undefined;
     if (ov !== undefined) return !!ov;
     return !(conf().closed[store] || []).includes(parse(d).getDay());
@@ -835,8 +834,8 @@ const SH = (() => {
         ${['S', 'A'].map(t => `<div class="sh-bar"><span style="min-width:110px">${TS[t]}</span><div class="sh-num"><button type="button" data-act="shLim" data-t="${t}" data-n="-1" aria-label="減らす">−</button><b>${c.limit[t]}</b><button type="button" data-act="shLim" data-t="${t}" data-n="1" aria-label="増やす">＋</button></div><span class="sub">人まで</span></div>`).join('')}
         <div class="sub">超える日はシフト表と、有給の承認待ちに警告が出ます。</div></div>
       <div class="card"><h3>定休日（曜日）</h3>
-        ${STORES.map(([st, sn]) => `<div class="group"><h2>${sn}</h2><div class="sh-wk">${[...DOW].map((w, i) => `<button type="button" data-act="shClosed" data-st="${st}" data-w="${i}" aria-pressed="${(c.closed[st] || []).includes(i)}">${w}</button>`).join('')}</div></div>`).join('')}
-        <div class="sub">月・火は祝日でも必ず定休日です。ほかの臨時休業は、シフト表の日付を押して月ごとに切り替えます（本番反映すると、サロンアンサーの店舗営業日にも反映されます）。</div></div>
+        ${STORES.map(([st, sn]) => `<div class="group"><h2>${sn}</h2><div class="sh-wk">${[...DOW].map((w, i) => `<button type="button" data-act="shClosed" data-st="${st}" data-w="${i}" ${WHO.isOwner() ? '' : 'disabled'} aria-pressed="${(c.closed[st] || []).includes(i)}">${w}</button>`).join('')}</div></div>`).join('')}
+        <div class="sub">定休日は祝日でも休みです。変えられるのはオーナーだけです。臨時休業・臨時営業は、オーナーがシフト表の日付を押して月ごとに切り替えます。本番反映すると、サロンアンサーの店舗営業日にも反映されます。</div></div>
       <div class="card"><h3>スタッフの役割</h3><div class="sub">店舗は「管理」タブのスタッフ一覧で変えます。「対象外」の人はシフト表に出ません。</div>
         ${groups.map(([gl, arr]) => `<div class="group"><h2>${esc(gl)}</h2><div>${arr.map(s => { const t = typeOf(s); return `<button type="button" class="sh-li" data-act="shEditStaff" data-id="${s.id}"><span class="name">${esc(s.name)}</span><span class="sub">${t ? TS[t] : '対象外'}${(t === 'H' || t === 'P') && baseDays(s).length ? '・' + baseDays(s).slice().sort().map(i => DOW[i]).join('') : ''}　›</span></button>`; }).join('')}</div></div>`).join('')}</div>`;
   }
@@ -940,7 +939,7 @@ const SH = (() => {
       }
       case 'shOpenDay': {
         const m = X.month, st = el.dataset.st, d = el.dataset.d, now = isOpen(st, d, mdoc(m));
-        if (FIXED.includes(parse(d).getDay())) { toast('月・火は必ず定休日です'); return; }
+        if (!WHO.isOwner()) { toast('営業日・定休日はオーナーだけが変えられます'); return; }
         ask(`${md(d)} ${SN[st]}`, now ? 'この日を臨時休業（定休日）にします。スタイリスト・アシスタントはこの日が休みになります。' : 'この日を臨時営業にします。スタイリスト・アシスタントはこの日が出勤になります（週の公休が足りるか、警告を見て調整してください）。', now ? '休業にする' : '営業日にする', async () => {
           const upd = [new firebase.firestore.FieldPath('open', st, d), !now];
           shiftStaff(st).filter(s => typeOf(s) === 'S' || typeOf(s) === 'A').forEach(s => upd.push(new firebase.firestore.FieldPath('cells', s.id, d), now ? 'O' : 'W'));
@@ -955,7 +954,7 @@ const SH = (() => {
         return;
       }
       case 'shLim': return saveConf(c => { c.limit[el.dataset.t] = Math.max(0, Math.min(9, c.limit[el.dataset.t] + Number(el.dataset.n))); });
-      case 'shClosed': if ([1, 2].includes(Number(el.dataset.w))) { toast('月・火は必ず定休日です'); return; } return saveConf(c => { const st = el.dataset.st, w = Number(el.dataset.w), a = c.closed[st] || []; c.closed[st] = a.includes(w) ? a.filter(x => x !== w) : a.concat(w).sort(); });
+      case 'shClosed': if (!WHO.isOwner()) { toast('定休日はオーナーだけが変えられます'); return; } return saveConf(c => { const st = el.dataset.st, w = Number(el.dataset.w), a = c.closed[st] || []; c.closed[st] = a.includes(w) ? a.filter(x => x !== w) : a.concat(w).sort(); });
       case 'shEditStaff': X.cfgStaff = el.dataset.id; drawStaffSheet(); return;
       case 'shUseTime': return saveConf(c => { const id = X.cfgStaff; c.staff[id] = Object.assign({}, c.staff[id], { useTime: el.dataset.v === '1' }); });
       case 'shSetType': return saveConf(c => { const id = X.cfgStaff; c.staff[id] = Object.assign({}, c.staff[id], { type: el.dataset.t }); });
@@ -1001,7 +1000,7 @@ const SH = (() => {
     for (const [m, doc] of Object.entries(X.months)) {
       const pub = doc.pub; if (!pub || !pub.open) continue;
       for (const [st, days] of Object.entries(pub.open)) for (const [d, v] of Object.entries(days || {})) {
-        if (d < t || FIXED.includes(parse(d).getDay())) continue;
+        if (d < t) continue;
         const want = v ? '営業日' : '休み', done = ((doc.saOpen || {})[st] || {})[d];
         const def = !(conf().closed[st] || []).includes(parse(d).getDay());
         if (done === want || (done === undefined && !!v === def)) continue;
