@@ -494,7 +494,7 @@ function reqRow(r, admin) {
 }
 function recList(list, withName, admin) {
   if (!list.length) return '<div class="empty" style="padding:14px">記録はありません</div>';
-  return `<div class="list">${list.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(r => `<div class="row"><div><div class="name">${md(r.date)} <span class="tp t-${r.type}">${TYPES[r.type]}</span>${withName ? ' ' + esc((staffOf(r.staffId) || {}).name || '') : ''}</div>
+  return `<div class="list">${list.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(r => `<div class="row"><div><div class="name">${md(r.date)} <span class="tp t-${r.fromAbsent ? 'absent' : r.type}">${r.fromAbsent ? '欠勤（有給扱い）' : TYPES[r.type]}</span>${withName ? ' ' + esc((staffOf(r.staffId) || {}).name || '') : ''}</div>
     ${r.note || r.time || r.min || r.sa ? `<div class="sub">${r.time ? `<span>${r.time} ${r.type === 'late' ? '出勤' : '退勤'}</span>` : ''}${r.min ? `<span>${r.min}分</span>` : ''}${r.sa ? '<span class="pill s-approved">サロンアンサー反映済み</span>' : ''}${r.note ? `<span>${esc(r.note)}</span>` : ''}</div>` : ''}</div>
     ${admin ? `<div class="row-act"><button type="button" class="btn small" data-act="editRec" data-id="${r.id}">修正</button><button type="button" class="btn small danger" data-act="delRec" data-id="${r.id}" aria-label="削除">削除</button></div>` : ''}</div>${admin && S.editRec === r.id ? recEditor(r) : ''}`).join('')}</div>`;
 }
@@ -530,7 +530,7 @@ function calView() {
   const list = monthRecs(S.month).filter(r => r.type !== 'late' && r.type !== 'early');
   const pend = S.reqs.filter(r => r.status === 'pending' && isLeave(r.kind) && r.date.startsWith(S.month));
   const days = {};
-  list.forEach(r => (days[r.date] ||= []).push({ name: (staffOf(r.staffId) || {}).name || '', label: TYPES[r.type], cls: 't-' + r.type }));
+  list.forEach(r => (days[r.date] ||= []).push({ name: (staffOf(r.staffId) || {}).name || '', label: r.fromAbsent ? '欠勤（有給扱い）' : TYPES[r.type], cls: 't-' + (r.fromAbsent ? 'absent' : r.type) }));
   pend.forEach(r => (days[r.date] ||= []).push({ name: (staffOf(r.staffId) || {}).name || '', label: KIND[r.kind] + '（承認待ち）', cls: 't-pend' }));
   const keys = Object.keys(days).sort();
   return `<section class="card"><h3>休みの予定</h3><div class="sub">有給・半休・欠勤と、承認待ちの申請を日付順に表示します。</div>${monthNav()}
@@ -615,7 +615,7 @@ document.addEventListener('click', async ev => {
         if (!date) { toast('日付を選んでください'); break; }
         if (S.reqs.some(r => r.staffId === S.me && r.date === date && r.kind === kind && r.status === 'pending')) { toast('同じ報告がもう出ています'); break; }
         el.disabled = true;
-        await db.collection('att_req').doc().set(Object.assign({ staffId: S.me, date, kind, time: kind === 'absent' || kind === 'full' ? null : time, note: (asPaid ? '欠勤を有給に' : '') + ($('rp-note').value.trim() ? (asPaid ? '・' : '') + $('rp-note').value.trim() : ''), status: 'pending', requestedAt: Date.now() }, asPaid ? { fromAbsent: true } : {}));
+        await db.collection('att_req').doc().set(Object.assign({ staffId: S.me, date, kind, time: kind === 'absent' || kind === 'full' ? null : time, note: $('rp-note').value.trim(), status: 'pending', requestedAt: Date.now() }, asPaid ? { fromAbsent: true } : {}));
         PU.closeReport(); toast('連絡しました（管理者の承認で記録になります）'); break;
       }
       case 'cancelReq': await db.doc('att_req/' + id).update({ status: 'cancelled', decidedAt: Date.now() }); toast('取り消しました'); break;
@@ -623,7 +623,7 @@ document.addEventListener('click', async ev => {
         const r = S.reqs.find(x => x.id === id); if (!r) break;
         const b = db.batch();
         b.update(db.doc('att_req/' + id), { status: 'approved', decidedAt: Date.now() });
-        if (isLeave(r.kind)) b.set(db.collection('att_rec').doc('req_' + id), { staffId: r.staffId, date: r.date, type: r.kind === 'full' ? 'paid' : 'half', part: r.kind, note: (r.kind === 'full' ? '' : KIND[r.kind]) + (r.note ? (r.kind === 'full' ? '' : '・') + r.note : ''), reqId: id, at: Date.now() });
+        if (isLeave(r.kind)) b.set(db.collection('att_rec').doc('req_' + id), { staffId: r.staffId, date: r.date, type: r.kind === 'full' ? 'paid' : 'half', part: r.kind, ...(r.fromAbsent ? { fromAbsent: true } : {}), note: (r.kind === 'full' ? '' : KIND[r.kind]) + (r.note ? (r.kind === 'full' ? '' : '・') + r.note : ''), reqId: id, at: Date.now() });
         else b.set(db.collection('att_rec').doc('req_' + id), { staffId: r.staffId, date: r.date, type: r.kind, time: r.time || PU.punchTime(r.staffId, r.date, r.kind) || null, note: r.note || '', reqId: id, at: Date.now() });
         const w = dropAuto(b, r.staffId, r.date, r.kind);
         await b.commit(); toast(w || '承認しました'); break;
@@ -632,7 +632,7 @@ document.addEventListener('click', async ev => {
         const r = S.reqs.find(x => x.id === id); if (!r) break;
         const b = db.batch();
         b.update(db.doc('att_req/' + id), { status: 'approved', decidedAt: Date.now(), asPaid: true });
-        b.set(db.collection('att_rec').doc('req_' + id), { staffId: r.staffId, date: r.date, type: 'paid', part: 'full', note: '欠勤を有給に' + (r.note ? '・' + r.note : ''), reqId: id, at: Date.now() });
+        b.set(db.collection('att_rec').doc('req_' + id), { staffId: r.staffId, date: r.date, type: 'paid', part: 'full', fromAbsent: true, note: (r.note || ''), reqId: id, at: Date.now() });
         await b.commit(); toast('有給で承認しました'); break;
       }
       case 'reject': await db.doc('att_req/' + id).update({ status: 'rejected', decidedAt: Date.now() }); toast('却下しました'); break;
@@ -753,7 +753,7 @@ const SH = (() => {
   }
   function leaveOn(sid, d) {
     const r = S.recs.find(x => x.staffId === sid && x.date === d && (x.type === 'paid' || x.type === 'half'));
-    if (r) return r.type === 'paid' ? 'P' : 'PH';
+    if (r) return r.type === 'paid' ? (r.fromAbsent ? 'PA' : 'P') : 'PH';
     const q = S.reqs.find(x => x.staffId === sid && x.date === d && x.status === 'pending' && ['full', 'am', 'pm'].includes(x.kind));
     return q ? (q.kind === 'full' ? 'Q' : 'QH') : '';
   }
@@ -796,7 +796,7 @@ const SH = (() => {
           const off = list.filter(s => typeOf(s) === t && leaveOn(s.id, d));
           if (off.length > lim[t]) out.push({ lv: 'bad', d, st, msg: `${md(d)} ${sn}：${TS[t]}の有給が${off.length}人（上限${lim[t]}人）${off.some(s => leaveOn(s.id, d).startsWith('Q')) ? '※申請中を含む' : ''}　${off.map(s => s.name).join('・')}` });
         }
-        if (list.length && !list.some(s => cells[s.id] && cells[s.id][d] === 'W' && leaveOn(s.id, d) !== 'P')) out.push({ lv: 'bad', d, st, msg: `${md(d)} ${sn}：営業日なのに出勤者がいません` });
+        if (list.length && !list.some(s => cells[s.id] && cells[s.id][d] === 'W' && !['P', 'PA'].includes(leaveOn(s.id, d)))) out.push({ lv: 'bad', d, st, msg: `${md(d)} ${sn}：営業日なのに出勤者がいません` });
       }
       for (const s of list.filter(s => typeOf(s) === 'S' || typeOf(s) === 'A')) {
         for (const d of days) {
@@ -823,7 +823,7 @@ const SH = (() => {
   /* ---- 表示 ---- */
   function cellView(sid, d, v, tm) {
     const lv = leaveOn(sid, d);
-    if (lv === 'P') return ['P', '有']; if (lv === 'PH') return ['P', '半'];
+    if (lv === 'P') return ['P', '有']; if (lv === 'PA') return ['P', '欠']; if (lv === 'PH') return ['P', '半'];
     if (lv === 'Q') return ['Q', '有?']; if (lv === 'QH') return ['Q', '半?'];
     if (v === 'W') return tm ? ['W T', `${hm(tm.s)}<br>${hm(tm.e)}`, tShort(tm)] : ['W', '出']; if (v === 'O') return ['O', '休'];
     return ['N', '・'];
@@ -858,7 +858,7 @@ const SH = (() => {
       const rows = list.map(s => `<tr><th class="nm">${esc(s.name)}<small>${TS[typeOf(s)]}</small></th>${days.map(d => {
         const [k, l] = cellView(s.id, d, cells[s.id] && cells[s.id][d], ((doc.times || {})[s.id] || {})[d]);
         return `<td class="${isOpen(st, d, doc) ? '' : 'cl'}"><button type="button" class="sh-c ${k}" data-act="shCell" data-s="${s.id}" data-d="${d}">${l}</button></td>`; }).join('')}</tr>`).join('');
-      const sum = days.map(d => { const n = list.filter(s => cells[s.id] && cells[s.id][d] === 'W' && leaveOn(s.id, d) !== 'P').length; return `<td class="${isOpen(st, d, doc) ? '' : 'cl'} ${bad.has(st + d) ? 'bad' : ''}">${n || ''}</td>`; }).join('');
+      const sum = days.map(d => { const n = list.filter(s => cells[s.id] && cells[s.id][d] === 'W' && !['P', 'PA'].includes(leaveOn(s.id, d))).length; return `<td class="${isOpen(st, d, doc) ? '' : 'cl'} ${bad.has(st + d) ? 'bad' : ''}">${n || ''}</td>`; }).join('');
       return `<section class="sh-store" style="--c:${c}"><h2>${sn}</h2><div class="sh-tw"><table class="sh-g"><thead><tr><th class="nm"> </th>${head}</tr></thead><tbody>${rows}<tr class="sum"><th class="nm">出勤人数</th>${sum}</tr></tbody></table></div></section>`;
     }).join('') : '';
     return `<div class="sh-bar">${nav('month', m)}<span class="sp"></span>${state}</div>
@@ -984,7 +984,7 @@ const SH = (() => {
       }
       case 'shCell': {
         const m = X.month, sid = el.dataset.s, d = el.dataset.d, lv = leaveOn(sid, d);
-        if (lv === 'P' || lv === 'Q') { toast('有給の日です。変えるときは「管理」タブで'); return; }
+        if (lv === 'P' || lv === 'PA' || lv === 'Q') { toast('有給の日です。変えるときは「管理」タブで'); return; }
         const cur = ((mdoc(m) || {}).cells || {})[sid] || {}, v = cur[d] === 'W' ? 'O' : 'W', who = S.staff.find(x => x.id === sid);
         if (useTime(who)) { cellSheet(m, who, d); return; }
         X.months[m].cells[sid] = Object.assign({}, cur, { [d]: v }); render();
@@ -1219,7 +1219,7 @@ const SA_CODE = { hair: 1, liss: 2, till: 3 }, SA_STORE = { hair: 'achieve hair 
 window.SA_PENDING = () => S.recs.filter(r => ['paid', 'half', 'absent', 'late', 'early'].includes(r.type) && !r.sa && (r.at || 0) >= SA_FROM).map(r => {
   const st = staffOf(r.staffId) || {}, part = r.part || (/午後/.test(r.note || '') ? 'pm' : /午前/.test(r.note || '') ? 'am' : '');
   const t = r.type, x = { id: r.id, date: r.date, name: st.saName || st.name || '', fullName: st.name || '', store: st.store || '', storeCode: SA_CODE[st.store] || null, storeName: SA_STORE[st.store] || '' };
-  if (t === 'paid') Object.assign(x, { template: '有給', from: '9:00', to: '18:00', text: '' });
+  if (t === 'paid') Object.assign(x, r.fromAbsent ? { template: '欠勤', from: '9:00', to: '18:00', text: '' } : { template: '有給', from: '9:00', to: '18:00', text: '' });
   if (t === 'absent') Object.assign(x, { template: '欠勤', from: '9:00', to: '18:00', text: '' });
   if (t === 'half') Object.assign(x, part === 'pm' ? { template: '有給', from: '13:30', to: '18:00', text: '午後半休' } : part === 'am' ? { template: '有給', from: '9:00', to: '13:30', text: '午前半休' } : { problem: '午前か午後か分かりません' });
   if (t === 'early') Object.assign(x, r.time ? { template: '早退', from: r.time, to: '18:00', text: '' } : { problem: '退勤時刻がありません' });
