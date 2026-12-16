@@ -1721,6 +1721,7 @@ function pendCard(o) {
   const rows = lines.map((l, i) => {
     const left = open ? leftOf(l) : 0, k = o.id + ':' + i, v = S.pq && S.pq[k] !== undefined ? S.pq[k] : left;
     const got = open ? num(l.got) : num(l.qty), un = open && left > 0 && lineUnord(o, i);
+    if (open && !left) return '';
     return `<div class="pend-line${left ? '' : ' done'}"><div><div class="name">${esc(l.name)}</div><div class="sub"><span>発注 ${num(l.qty)}${esc(uTxt(l.unit))}</span>${adjTag(l)}${ownerEditable(o) ? shipBadge(o, l) : ''}${l.arrived && left ? `<span class="arr-else">📦 ${esc(storeOf(lineShip(o, l)).short)}に${arrPart(l)}届いています（${dtStr(l.arrived.at)}${l.arrived.by ? '・' + esc(l.arrived.by) : ''}）取りに行ったら「入荷」</span>` : ''}${left ? (() => { const nb = nextDeadlineOf(num(o.orderedAt) || num(o.createdAt)), ex = inboundFor(o.store).filter(x => x.l.itemId && x.l.itemId === l.itemId && x.o.dealerId === o.dealerId && nextDeadlineOf(num(x.o.orderedAt) || num(x.o.createdAt)) === nb); return ex.length ? `<span class="adj">＋${ex.map(x => storeOf(x.o.store).short + '分 ' + leftOf(x.l)).join('・')}も一緒に届きます</span>` : ''; })() : ''}${got ? `<span>入荷済み ${got}</span>` : ''}${left ? `<span>残り ${left}</span>` : ''}</div>${left ? ownerLineTools(o, i) : ''}</div>
       ${un ? `<span></span><span class="pill notyet">未発注</span>` : left && !ro ? `<input class="field" id="pq-${o.id}-${i}" type="number" min="0" max="${left}" inputmode="numeric" value="${num(v)}" data-chg="pq" data-id="${k}" aria-label="${esc(l.name)}の入荷数">
       <button type="button" class="btn small" id="pr-${o.id}-${i}" data-act="recvLine" data-id="${o.id}" data-i="${i}">入荷</button>` : `<span></span><span class="sub">${left ? '' : l.cut ? '取消' : '✓'}</span>`}
@@ -1741,7 +1742,7 @@ function pendCard(o) {
     <div class="card-head"><div class="name">${esc(o.dealerName)}</div><span class="amount">${yen(num(o.total))}</span></div>
     <div class="sub"><span>${lines.length}品${open ? `・残り${nLeft}` : ''}</span><span class="caret">${isOpen ? '▴ 閉じる' : '▾ 開く'}</span></div>
     <div class="sub">${(() => { if (!open) return `<span class="pill ok">入荷済み</span>`; if (part) return `<span class="pill ordering">一部入荷</span>`; if (isGotoOrder(o) && !o.gotoDone) { const nc = Object.keys(o.gotoChk || {}).length; return nc ? `<span class="pill notyet">一部発注（${nc}/${(o.lines || []).length}）</span>` : `<span class="pill notyet">未発注（後藤さん待ち）</span>`; } return `<span class="pill ordering">発注済み</span>`; })()}<span>${esc(storeOf(o.store).short)}</span><span>${dtStr(o.orderedAt)} ${isGotoOrder(o) ? '依頼' : '発注'}${o.orderedBy ? '（' + esc(o.orderedBy) + '）' : ''}</span>${open ? `<span class="${days >= 7 ? 'late' : ''}">${days}日経過</span>` : `<span>${dtStr(lastRcpt(o).at)} 入荷</span>`}${lateTag(o)}</div></summary>
-    <div>${rows}</div>
+    <div>${rows}</div>${(() => { const n = open ? lines.filter(l => !leftOf(l)).length : 0; return n ? `<div class="sub done-hid">✓ 入荷済みの ${n}品 は表示していません</div>` : ''; })()}
     ${o.extra ? `<div class="sub">手打ち：${esc(o.extra.replace(/\n/g, '、'))}（在庫には入りません）</div>` : ''}
     ${isGotoOrder(o) && open && WHO.isOwner() ? gotoNoteBox(o, false) : noteView(o)}
     ${ctl ? `<div class="actions">${ctl}</div>` : ''}</details>`;
