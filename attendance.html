@@ -112,7 +112,7 @@ table.mx tr.click:hover td { background: var(--bg); }
 .prac .big { min-width: 2.2em; text-align: center; }
 nav { position: fixed; inset: auto 0 0; z-index: 9; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
-.tabs button { position: relative; border: 0; background: transparent; padding: 15px 0; font-size: 14px; color: var(--muted); }
+.tabs button { position: relative; border: 0; background: transparent; padding: 15px 0; font-size: 13px; white-space: nowrap; color: var(--muted); }
 .tabs button[aria-current="page"] { color: var(--accent); font-weight: 700; box-shadow: inset 0 2px 0 var(--accent); }
 .badge { position: absolute; top: 6px; margin-left: 4px; background: var(--bad); color: #fff; font-size: 10px; border-radius: 99px; padding: 0 6px; font-weight: 700; }
 #toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 40; background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: 13px; max-width: calc(100% - 32px); }
@@ -232,6 +232,36 @@ table.mx tr.grp td { color: var(--muted); font-size: 11px; padding-top: 12px; te
 button.row:disabled { cursor: default; opacity: 1; }
 table.mx td.hot { font-weight: 700; } table.mx td.ok { color: var(--good); font-weight: 700; } table.mx td.warnc { background: var(--warn-soft); color: var(--warn); font-weight: 700; }
 
+/* ---- 打刻（pu-） ---- */
+.pu-hero { background: linear-gradient(180deg, var(--accent-soft), var(--surface) 60%); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 16px; padding: 20px 16px 16px; display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+.pu-date { text-align: center; font-size: 14px; color: var(--muted); font-weight: 500; }
+.pu-clock { text-align: center; font: 600 64px/1 var(--font-num); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.pu-clock small { font-size: 26px; color: var(--muted); margin-left: 6px; font-weight: 500; }
+.pu-state { align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 99px; font-size: 13px; font-weight: 700; background: var(--bg); color: var(--muted); }
+.pu-state i { width: 8px; height: 8px; border-radius: 99px; background: currentColor; }
+.pu-state.on { background: var(--good-soft); color: var(--good); }
+.pu-state.done { background: var(--accent-soft); color: var(--accent); }
+.pu-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pu-btn { min-height: 96px; border-radius: 14px; border: 2px solid var(--accent); background: var(--surface); color: var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 22px; font-weight: 700; }
+.pu-btn small { font: 600 11px/1 var(--font-num); letter-spacing: .12em; opacity: .8; }
+.pu-btn.go { background: var(--accent); color: var(--accent-ink); }
+.pu-btn.out.go { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.pu-btn:disabled { opacity: .4; cursor: default; }
+.pu-msg { padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 500; background: var(--good-soft); color: var(--good); }
+.pu-msg.warn { background: var(--warn-soft); color: var(--warn); }
+.pu-msg.bad { background: var(--bad-soft); color: var(--bad); }
+.pu-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pu-tile { background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; }
+.pu-tile span { font-size: 12px; color: var(--muted); font-weight: 500; }
+.pu-tile b { display: block; font: 600 26px/1.2 var(--font-num); font-variant-numeric: tabular-nums; }
+.pu-log { display: flex; flex-direction: column; }
+.pu-log div { display: flex; align-items: center; gap: 10px; padding: 11px 2px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.pu-log div:last-child { border-bottom: 0; }
+.pu-log i { width: 9px; height: 9px; border-radius: 99px; background: var(--accent); }
+.pu-log .out i { background: var(--ink); }
+.pu-log b { margin-left: auto; font: 600 17px/1 var(--font-num); }
+.pu-log em { font-style: normal; font-size: 12px; color: var(--muted); }
+
 /* ---- シフト（sh-） ---- */
 .sh { --off: #ecebf1; --paid: #d9f3f6; --paid-ink: #0d6a78; --pend: #fff6d6; --sa: #2a2a2a; --sl: #c0627a; --st: #4a6a8a; display: flex; flex-direction: column; gap: 12px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sh { --off: #2a2835; --paid: #173a40; --paid-ink: #8fdbe6; --pend: #3a3318; --sa: #d9d6d0; --sl: #e08ba0; --st: #86a9cc; } }
@@ -343,9 +373,9 @@ const daysUntil = s => Math.round((parse(s) - parse(today())) / 864e5);
 let toastT;
 function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
 
-const S = { user: undefined, ready: new Set(), staff: [], recs: [], reqs: [], pin: null, me: lsGet('att.me') || '', tab: 'me', admin: false,
+const S = { user: undefined, ready: new Set(), staff: [], recs: [], reqs: [], pin: null, me: lsGet('att.me') || '', tab: 'punch', admin: false,
   month: today().slice(0, 7), pickingMe: false, editStaff: null, err: '' };
-if (location.hash === '#shift') S.tab = 'shift';
+if (location.hash === '#shift') S.tab = 'shift'; else if (location.hash === '#me') S.tab = 'me';
 
 /* ---- 計算 ---- */
 const staffOf = id => S.staff.find(s => s.id === id);
@@ -394,10 +424,10 @@ function render() {
   $('nav').hidden = false;
   const n = pendingReqs().length;
   const shn = SH.isAdminDot();
-  $('tabs').style.gridTemplateColumns = `repeat(${S.admin ? 4 : 3}, 1fr)`;
-  $('tabs').innerHTML = [['me', '自分'], ['shift', 'シフト'], ['cal', '休みの予定']].concat(S.admin ? [['admin', '管理']] : []).map(([id, l]) => `<button type="button" id="tab-${id}" data-act="tab" data-id="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>${l}${id === 'admin' && n ? `<span class="badge">${n}</span>` : ''}${id === 'shift' && shn ? `<span class="badge">${shn}</span>` : ''}</button>`).join('');
+  $('tabs').style.gridTemplateColumns = `repeat(${S.admin ? 5 : 4}, 1fr)`;
+  $('tabs').innerHTML = [['punch', '打刻'], ['me', '自分'], ['shift', 'シフト'], ['cal', S.admin ? '休み' : '休みの予定']].concat(S.admin ? [['admin', '管理']] : []).map(([id, l]) => `<button type="button" id="tab-${id}" data-act="tab" data-id="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>${l}${id === 'admin' && n ? `<span class="badge">${n}</span>` : ''}${id === 'shift' && shn ? `<span class="badge">${shn}</span>` : ''}</button>`).join('');
   $('who').innerHTML = WHO.bar() + ' <span class="sw">切替</span>';
-  m.innerHTML = S.tab === 'me' ? meView() : S.tab === 'shift' ? SH.view() : S.tab === 'cal' ? calView() : adminView();
+  m.innerHTML = S.tab === 'punch' ? PU.view() : S.tab === 'me' ? meView() : S.tab === 'shift' ? SH.view() : S.tab === 'cal' ? calView() : adminView();
   WHO.badge(S.admin ? pendingReqs().length : S.reqs.filter(r => r.staffId === S.me && r.status !== 'pending' && r.status !== 'cancelled' && (r.decidedAt || 0) > Number(lsGet('att.seen') || 0)).length);
   if (S.tab === 'me' && !S.admin) lsSet('att.seen', String(Date.now()));
 }
@@ -480,9 +510,9 @@ function meView() {
   const st = staffOf(S.me);
   if (!st) return '<div class="empty">読み込んでいます</div>';
   if (st.noLeave) return `<section class="card"><h3>${esc(st.name)}さん</h3><div class="sub">オーナーの有給は管理していません。「管理」タブから全体を見られます。</div></section>`;
-  if (st.noPaid) { const mr0 = monthRecs(S.month, st.id); return `<section class="hero"><div class="hero-top"><div class="hero-name">${esc(st.name)}</div><div class="sub">${esc(storeName(st.store))}</div></div></section>${PU.card(st)}${reportForm()}${myReqCard(st)}<section class="card"><div class="card-head"><h3>自分の記録</h3></div>${monthNav()}${tiles(counts(mr0))}${recList(mr0, false, false)}</section>`; }
+  if (st.noPaid) { const mr0 = monthRecs(S.month, st.id); return `<section class="hero"><div class="hero-top"><div class="hero-name">${esc(st.name)}</div><div class="sub">${esc(storeName(st.store))}</div></div></section>${reportForm()}${myReqCard(st)}<section class="card"><div class="card-head"><h3>自分の記録</h3></div>${monthNav()}${tiles(counts(mr0))}${recList(mr0, false, false)}</section>`; }
   const mr = monthRecs(S.month, st.id), c = counts(mr);
-  return PU.card(st) + leaveCard(st) + reqForm() + reportForm() + myReqCard(st)
+  return leaveCard(st) + reqForm() + reportForm() + myReqCard(st)
     + `<section class="card"><div class="card-head"><h3>自分の記録</h3></div>${monthNav()}${tiles(c)}${recList(mr, false, false)}</section>`;
 }
 function myReqCard(st) {
@@ -1064,6 +1094,36 @@ const PU = (() => {
         <button type="button" class="btn ${p.in && !p.out ? 'primary' : ''}" style="min-height:56px;font-size:17px" data-act="puOut" ${p.out || !p.in ? 'disabled' : ''}>${p.out ? `退勤 ${p.out.t}` : '退勤'}</button></div>
       <div class="sub">お店の近く（${SH.conf().radius}m以内）でだけ押せます。押し忘れや間違いは管理者に伝えてください。</div></section>`;
   }
+  const mins = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
+  const dur = m => m < 0 ? '0:00' : Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
+  function view() {
+    const st = staffOf(S.me);
+    if (!st) return '<div class="empty">読み込んでいます</div>';
+    const d = today(), p = mine(st.id, d) || {}, pl = SH.plan(st.id, d), now = new Date();
+    const state = p.out ? ['done', '退勤済み'] : p.in ? ['on', '勤務中'] : ['', '未出勤'];
+    const work = p.in ? (p.out ? mins(p.out.t) : now.getHours() * 60 + now.getMinutes()) - mins(p.in.t) : null;
+    const msg = P.msg && P.msg.d === d && P.msg.sid === st.id ? P.msg : null;
+    return `<section class="pu-hero">
+        <div class="pu-date">${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日（${'日月火水木金土'[now.getDay()]}）　${esc(st.name)}さん</div>
+        <div class="pu-clock" id="pu-clock">${hhmm(now)}<small id="pu-sec">${String(now.getSeconds()).padStart(2, '0')}</small></div>
+        <div class="pu-state ${state[0]}"><i></i>${state[1]}</div>
+        <div class="pu-btns">
+          <button type="button" class="pu-btn ${p.in ? '' : 'go'}" data-act="puIn" ${p.in ? 'disabled' : ''}><small>IN</small>出勤</button>
+          <button type="button" class="pu-btn out ${p.in && !p.out ? 'go' : ''}" data-act="puOut" ${p.out || !p.in ? 'disabled' : ''}><small>OUT</small>退勤</button></div>
+        ${msg ? `<div class="pu-msg ${msg.cls || ''}">${esc(msg.text)}</div>` : ''}
+        <div class="sub" style="text-align:center">お店の近く（${SH.conf().radius}m以内）でだけ押せます</div></section>
+      <section class="card"><h3>今日の打刻</h3>
+        <div class="pu-tiles"><div class="pu-tile"><span>実働</span><b id="pu-work" data-in="${p.in && !p.out ? p.in.t : ''}">${work === null ? '―' : dur(work)}</b></div><div class="pu-tile"><span>予定</span><b style="font-size:20px;white-space:nowrap;line-height:1.5">${pl.s}〜${pl.e}</b></div></div>
+        <div class="pu-log">
+          <div><i></i>出勤${p.in && p.in.store ? `<em>${esc(SH.SN[p.in.store] || '')}</em>` : ''}${p.in && p.in.fix ? '<em>修正済み</em>' : ''}<b>${p.in ? p.in.t : '―'}</b></div>
+          <div class="out"><i></i>退勤${p.out && p.out.fix ? '<em>修正済み</em>' : ''}<b>${p.out ? p.out.t : '―'}</b></div></div>
+        <div class="sub">押し忘れや間違いは管理者に伝えてください。</div></section>`;
+  }
+  setInterval(() => {
+    const c = document.getElementById('pu-clock'); if (!c) return;
+    const n = new Date(); c.firstChild.nodeValue = hhmm(n); const s = document.getElementById('pu-sec'); if (s) s.textContent = String(n.getSeconds()).padStart(2, '0');
+    const w = document.getElementById('pu-work'); if (w && w.dataset.in) w.textContent = dur(n.getHours() * 60 + n.getMinutes() - mins(w.dataset.in));
+  }, 1000);
   async function where() {
     const pos = await locate(), c = SH.conf(), me = { lat: pos.coords.latitude, lng: pos.coords.longitude }, acc = pos.coords.accuracy;
     let best = null;
@@ -1074,6 +1134,7 @@ const PU = (() => {
   }
   /* 予定と比べて遅刻・早退の記録を作り直す（自動で作った分だけ。手で入れた記録があれば作らない） */
   async function judge(sid, d, kind, t) {
+    if ((staffOf(sid) || {}).noLeave) return '';
     const pl = SH.plan(sid, d), type = kind === 'in' ? 'late' : 'early';
     const bad = t ? (kind === 'in' ? pad5(t) > pad5(pl.s) : pad5(t) < pad5(pl.e)) : false;
     const same = S.recs.filter(r => r.staffId === sid && r.date === d && r.type === type);
@@ -1089,7 +1150,9 @@ const PU = (() => {
     const w = await where();
     await db.doc('att_punch/' + d + '_' + sid).set({ staffId: sid, date: d, [kind]: { t, at: now.getTime(), store: w.store, m: w.m, acc: w.acc } }, { merge: true });
     await judge(sid, d, kind, t);
-    toast(`${kind === 'in' ? '出勤' : '退勤'}しました ${t}`);
+    const pl = SH.plan(sid, d), late = kind === 'in' ? mins(t) - mins(pl.s) : mins(pl.e) - mins(t);
+    P.msg = { d, sid, cls: late > 0 ? 'warn' : '', text: `${kind === 'in' ? '出勤' : '退勤'}を記録しました（${t}）` + (late > 0 ? `　予定より${late}分${kind === 'in' ? '遅れたので遅刻' : '早いので早退'}として記録しました` : '') };
+    $('toast').hidden = true; render();
   }
   /* 管理者：日ごとの打刻一覧と時刻の修正 */
   function adminCard() {
@@ -1105,8 +1168,7 @@ const PU = (() => {
   }
   async function act(a, el) {
     switch (a) {
-      case 'puIn': el.disabled = true; try { await punch('in'); } catch (e) { toast(e.message); el.disabled = false; } return;
-      case 'puOut': el.disabled = true; try { await punch('out'); } catch (e) { toast(e.message); el.disabled = false; } return;
+      case 'puIn': case 'puOut': el.disabled = true; try { await punch(a === 'puIn' ? 'in' : 'out'); } catch (e) { $('toast').hidden = true; P.msg = { d: today(), sid: S.me, cls: 'bad', text: e.message }; render(); } return;
       case 'puEdit': P.edit = el.dataset.id; render(); return;
       case 'puCancel': P.edit = null; render(); return;
       case 'puSave': {
@@ -1123,7 +1185,7 @@ const PU = (() => {
   document.addEventListener('click', async ev => { const el = ev.target.closest('[data-act^="pu"]'); if (!el) return; try { await act(el.dataset.act, el); } catch (e) { toast('エラー：' + e.message); } });
   document.addEventListener('change', ev => { if (ev.target.dataset.chg === 'puDay') { P.day = ev.target.value; P.edit = null; render(); } });
   function listen(db, soft) { db.collection('att_punch').where('date', '>=', addMonths(today(), -2)).onSnapshot(q => { P.list = q.docs.map(d => Object.assign({ id: d.id }, d.data())); P.ready = true; soft(); }, e => toast('打刻を読み込めません：' + e.message)); }
-  return { card, adminCard, listen, locate };
+  return { view, adminCard, listen, locate };
 })();
 
 /* ---- サロンアンサー反映（自動入力の予定表を使う） ----
