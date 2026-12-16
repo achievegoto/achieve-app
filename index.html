@@ -1742,7 +1742,7 @@ function pendCard(o) {
     <div class="card-head"><div class="name">${esc(o.dealerName)}</div><span class="amount">${yen(num(o.total))}</span></div>
     <div class="sub"><span>${lines.length}品${open ? `・残り${nLeft}` : ''}</span><span class="caret">${isOpen ? '▴ 閉じる' : '▾ 開く'}</span></div>
     <div class="sub">${(() => { if (!open) return `<span class="pill ok">入荷済み</span>`; if (part) return `<span class="pill ordering">一部入荷</span>`; if (isGotoOrder(o) && !o.gotoDone) { const nc = Object.keys(o.gotoChk || {}).length; return nc ? `<span class="pill notyet">一部発注（${nc}/${(o.lines || []).length}）</span>` : `<span class="pill notyet">未発注（後藤さん待ち）</span>`; } return `<span class="pill ordering">発注済み</span>`; })()}<span>${esc(storeOf(o.store).short)}</span><span>${dtStr(o.orderedAt)} ${isGotoOrder(o) ? '依頼' : '発注'}${o.orderedBy ? '（' + esc(o.orderedBy) + '）' : ''}</span>${open ? `<span class="${days >= 7 ? 'late' : ''}">${days}日経過</span>` : `<span>${dtStr(lastRcpt(o).at)} 入荷</span>`}${lateTag(o)}</div></summary>
-    <div>${rows}</div>${(() => { const n = open ? lines.filter(l => !leftOf(l)).length : 0; return n ? `<div class="sub done-hid">✓ 入荷済みの ${n}品 は表示していません</div>` : ''; })()}
+    <div>${rows}</div>
     ${o.extra ? `<div class="sub">手打ち：${esc(o.extra.replace(/\n/g, '、'))}（在庫には入りません）</div>` : ''}
     ${isGotoOrder(o) && open && WHO.isOwner() ? gotoNoteBox(o, false) : noteView(o)}
     ${ctl ? `<div class="actions">${ctl}</div>` : ''}</details>`;
