@@ -716,9 +716,9 @@ const SH = (() => {
   const X = { ready: new Set(), conf: null, months: {}, reqs: [], sub: '', month: addM(thisMonth(), 1), myMonth: thisMonth(), subMonth: addM(thisMonth(), 2), draft: null, cfgStaff: '', askFn: null };
 
   /* ---- 設定・名簿 ---- */
-  const DEF = { limit: { S: 1, A: 1 }, closed: { hair: [1, 2], liss: [1, 2], till: [1, 2] }, radius: 30,
+  const DEF = { limit: { S: 1, A: 1 }, closed: { hair: [1, 2], liss: [1, 2], till: [1, 2] }, radius: 20,
     loc: { hair: { lat: 34.832001, lng: 137.35025, src: '住所' }, liss: { lat: 34.834206, lng: 137.342957, src: '住所' }, till: { lat: 34.834515, lng: 137.398041, src: '住所' } } };
-  const conf = () => { const c = X.conf || {}, cl = Object.assign({}, DEF.closed, c.closed || {}); return { staff: c.staff || {}, limit: Object.assign({}, DEF.limit, c.limit || {}), closed: cl, radius: c.radius || DEF.radius, loc: Object.assign({}, DEF.loc, c.loc || {}) }; };
+  const conf = () => { const c = X.conf || {}, cl = Object.assign({}, DEF.closed, c.closed || {}); return { staff: c.staff || {}, limit: Object.assign({}, DEF.limit, c.limit || {}), closed: cl, radius: c.radius2 || DEF.radius, loc: Object.assign({}, DEF.loc, c.loc || {}) }; };
   const sc = s => conf().staff[s.id] || {};
   const typeOf = s => (s && sc(s).type) || '';
   const baseDays = s => sc(s).days || [];
@@ -876,7 +876,7 @@ const SH = (() => {
         ${STORES.map(([st, sn]) => `<div class="group"><h2>${sn}</h2><div class="sh-wk">${[...DOW].map((w, i) => `<button type="button" data-act="shClosed" data-st="${st}" data-w="${i}" ${WHO.isOwner() ? '' : 'disabled'} aria-pressed="${(c.closed[st] || []).includes(i)}">${w}</button>`).join('')}</div></div>`).join('')}
         <div class="sub">定休日は祝日でも休みです。変えられるのはオーナーだけです。臨時休業・臨時営業は、オーナーがシフト表の日付を押して月ごとに切り替えます。本番反映すると、サロンアンサーの店舗営業日にも反映されます。</div></div>
       ${WHO.isOwner() ? `<div class="card"><h3>お店の位置（出勤・退勤の打刻）</h3>
-        <div class="sh-bar"><span style="min-width:110px">打刻できる範囲</span><div class="sh-num"><button type="button" data-act="shRad" data-n="-10" aria-label="狭く">−</button><b>${c.radius}</b><button type="button" data-act="shRad" data-n="10" aria-label="広く">＋</button></div><span class="sub">m 以内</span></div>
+        <div class="sh-bar"><span style="min-width:110px">打刻できる範囲</span><div class="sh-num"><button type="button" data-act="shRad" data-n="-5" aria-label="狭く">−</button><b>${c.radius}</b><button type="button" data-act="shRad" data-n="5" aria-label="広く">＋</button></div><span class="sub">m 以内</span></div>
         ${STORES.map(([st, sn]) => `<div class="sh-li"><div><div class="name">${sn}</div><div class="sub">${c.loc[st] ? (c.loc[st].src === '住所' ? '住所から設定（おおよそ）' : 'お店で設定 ' + esc(c.loc[st].src || '')) : '未設定'}</div></div><button type="button" class="btn small" data-act="shLoc" data-st="${st}">今いる場所にする</button></div>`).join('')}
         <div class="sub">住所から出した位置は少しずれることがあります。それぞれのお店の中で「今いる場所にする」を押すと正確になります。</div></div>` : ''}
       <div class="card"><h3>スタッフの役割</h3><div class="sub">店舗は「管理」タブのスタッフ一覧で変えます。「対象外」の人はシフト表に出ません。</div>
@@ -999,7 +999,7 @@ const SH = (() => {
       case 'shLim': return saveConf(c => { c.limit[el.dataset.t] = Math.max(0, Math.min(9, c.limit[el.dataset.t] + Number(el.dataset.n))); });
       case 'shClosed': if (!WHO.isOwner()) { toast('定休日はオーナーだけが変えられます'); return; } return saveConf(c => { const st = el.dataset.st, w = Number(el.dataset.w), a = c.closed[st] || []; c.closed[st] = a.includes(w) ? a.filter(x => x !== w) : a.concat(w).sort(); });
       case 'shEditStaff': X.cfgStaff = el.dataset.id; drawStaffSheet(); return;
-      case 'shRad': return saveConf(c => { c.radius = Math.max(10, Math.min(300, (c.radius || 30) + Number(el.dataset.n))); });
+      case 'shRad': return saveConf(c => { c.radius2 = Math.max(10, Math.min(300, (c.radius2 || c.radius || 20) + Number(el.dataset.n))); delete c.radius; });
       case 'shLoc': {
         if (!WHO.isOwner()) return;
         toast('位置を調べています…');
@@ -1111,7 +1111,7 @@ const PU = (() => {
           <button type="button" class="pu-btn ${p.in ? '' : 'go'}" data-act="puIn" ${p.in ? 'disabled' : ''}><small>IN</small>出勤</button>
           <button type="button" class="pu-btn out ${p.in && !p.out ? 'go' : ''}" data-act="puOut" ${p.out || !p.in ? 'disabled' : ''}><small>OUT</small>退勤</button></div>
         ${msg ? `<div class="pu-msg ${msg.cls || ''}">${esc(msg.text)}</div>` : ''}
-        <div class="sub" style="text-align:center">お店の近く（${SH.conf().radius}m以内）でだけ押せます</div></section>
+</section>
       <section class="card"><h3>今日の打刻</h3>
         <div class="pu-tiles"><div class="pu-tile"><span>実働</span><b id="pu-work" data-in="${p.in && !p.out ? p.in.t : ''}">${work === null ? '―' : dur(work)}</b></div><div class="pu-tile"><span>予定</span><b style="font-size:20px;white-space:nowrap;line-height:1.5">${pl.s}〜${pl.e}</b></div></div>
         <div class="pu-log">
