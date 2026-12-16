@@ -488,8 +488,8 @@ function reportForm() {
 function reqRow(r, admin) {
   const st = staffOf(r.staffId), lead = Math.round((parse(r.date) - new Date(r.requestedAt).setHours(0, 0, 0, 0)) / 864e5);
   return `<div class="row"><div><div class="name">${admin ? esc(st ? st.name : '') + '：' : ''}${md(r.date)} ${KIND[r.kind]}${r.time ? ` ${r.time}${r.kind === 'late' ? '出勤' : '退勤'}` : ''}</div>
-    <div class="sub">${stPill(r)}<span>${new Date(r.requestedAt).getMonth() + 1}/${new Date(r.requestedAt).getDate()} 申請</span>${isLeave(r.kind) && lead < 30 ? `<span class="pill late">1か月前ルール外（${lead}日前）</span>` : ''}${admin && r.status === 'pending' && isLeave(r.kind) ? (li => li ? `<span class="pill late">上限超え：同じ店の${li.t}がもう${li.names.length}人休み（${esc(li.names.join('・'))}）</span>` : '')(SH.limitInfo(r.staffId, r.date)) : ''}${r.note ? `<span>${esc(r.note)}</span>` : ''}</div></div>
-    <div class="row-act">${admin && r.status === 'pending' ? `<button type="button" class="btn small good" data-act="approve" data-id="${r.id}">承認</button><button type="button" class="btn small" data-act="reject" data-id="${r.id}">却下</button>`
+    <div class="sub">${stPill(r)}<span>${new Date(r.requestedAt).getMonth() + 1}/${new Date(r.requestedAt).getDate()} 申請</span>${isLeave(r.kind) && lead < 30 && !r.fromAbsent ? `<span class="pill late">1か月前ルール外（${lead}日前）</span>` : ''}${admin && r.status === 'pending' && isLeave(r.kind) ? (li => li ? `<span class="pill late">上限超え：同じ店の${li.t}がもう${li.names.length}人休み（${esc(li.names.join('・'))}）</span>` : '')(SH.limitInfo(r.staffId, r.date)) : ''}${r.note ? `<span>${esc(r.note)}</span>` : ''}</div></div>
+    <div class="row-act">${admin && r.status === 'pending' ? `<button type="button" class="btn small good" data-act="approve" data-id="${r.id}">${r.kind === 'absent' ? '欠勤で承認' : '承認'}</button>${r.kind === 'absent' && !(st || {}).noPaid ? `<button type="button" class="btn small good" data-act="approvePaid" data-id="${r.id}">有給で承認</button>` : ''}<button type="button" class="btn small" data-act="reject" data-id="${r.id}">却下</button>`
       : !admin && r.status === 'pending' ? `<button type="button" class="btn small" data-act="cancelReq" data-id="${r.id}">取り消す</button>` : ''}</div></div>`;
 }
 function recList(list, withName, admin) {
@@ -610,11 +610,12 @@ document.addEventListener('click', async ev => {
         toast(daysUntil(date) < 30 ? '申請しました（1か月前を過ぎているので、管理者に一言伝えてください）' : '申請しました'); break;
       }
       case 'report': {
-        const date = $('rp-date').value, kind = $('rp-kind').value, time = $('rp-time') ? $('rp-time').value : '';
+        const date = $('rp-date').value, time = $('rp-time') ? $('rp-time').value : '', asPaid = $('rp-paid') && $('rp-paid').value === '1';
+        const kind = asPaid ? 'full' : $('rp-kind').value;
         if (!date) { toast('日付を選んでください'); break; }
         if (S.reqs.some(r => r.staffId === S.me && r.date === date && r.kind === kind && r.status === 'pending')) { toast('同じ報告がもう出ています'); break; }
         el.disabled = true;
-        await db.collection('att_req').doc().set({ staffId: S.me, date, kind, time: kind === 'absent' ? null : time, note: $('rp-note').value.trim(), status: 'pending', requestedAt: Date.now() });
+        await db.collection('att_req').doc().set(Object.assign({ staffId: S.me, date, kind, time: kind === 'absent' || kind === 'full' ? null : time, note: (asPaid ? '欠勤を有給に' : '') + ($('rp-note').value.trim() ? (asPaid ? '・' : '') + $('rp-note').value.trim() : ''), status: 'pending', requestedAt: Date.now() }, asPaid ? { fromAbsent: true } : {}));
         PU.closeReport(); toast('連絡しました（管理者の承認で記録になります）'); break;
       }
       case 'cancelReq': await db.doc('att_req/' + id).update({ status: 'cancelled', decidedAt: Date.now() }); toast('取り消しました'); break;
@@ -626,6 +627,13 @@ document.addEventListener('click', async ev => {
         else b.set(db.collection('att_rec').doc('req_' + id), { staffId: r.staffId, date: r.date, type: r.kind, time: r.time || PU.punchTime(r.staffId, r.date, r.kind) || null, note: r.note || '', reqId: id, at: Date.now() });
         const w = dropAuto(b, r.staffId, r.date, r.kind);
         await b.commit(); toast(w || '承認しました'); break;
+      }
+      case 'approvePaid': {
+        const r = S.reqs.find(x => x.id === id); if (!r) break;
+        const b = db.batch();
+        b.update(db.doc('att_req/' + id), { status: 'approved', decidedAt: Date.now(), asPaid: true });
+        b.set(db.collection('att_rec').doc('req_' + id), { staffId: r.staffId, date: r.date, type: 'paid', part: 'full', note: '欠勤を有給に' + (r.note ? '・' + r.note : ''), reqId: id, at: Date.now() });
+        await b.commit(); toast('有給で承認しました'); break;
       }
       case 'reject': await db.doc('att_req/' + id).update({ status: 'rejected', decidedAt: Date.now() }); toast('却下しました'); break;
       case 'addRec': {
@@ -1112,7 +1120,7 @@ const PU = (() => {
         <div class="pu-kinds">${Object.entries(KL).map(([k, l]) => `<button type="button" data-act="puRep" data-k="${k}" aria-pressed="${rk === k}">${l}</button>`).join('')}</div>
         ${rk ? `<input type="hidden" id="rp-kind" value="${rk}">
           <div class="grid2"><label class="lbl">日付<input class="field" id="rp-date" type="date" value="${today()}"></label>
-          ${rk === 'absent' ? '<span></span>' : `<label class="lbl">${rk === 'late' ? '出勤する時刻' : '退勤する時刻'}（わかれば）<input class="field" id="rp-time" type="time" step="300"></label>`}</div>
+          ${rk === 'absent' ? (staffOf(S.me) || {}).noPaid ? '<span></span>' : `<label class="lbl">扱い<select class="field" id="rp-paid"><option value="">欠勤のまま</option><option value="1">有給にする</option></select></label>` : `<label class="lbl">${rk === 'late' ? '出勤する時刻' : '退勤する時刻'}（わかれば）<input class="field" id="rp-time" type="time" step="300"></label>`}</div>
           <label class="lbl">理由<input class="field" id="rp-note" placeholder="例：体調不良、電車遅延"></label>
           ${rk !== 'absent' ? '<div class="sub">時刻は打刻からも自動で入ります。</div>' : ''}
           <button type="button" class="btn primary" data-act="report">${KL[rk]}を連絡する</button>` : '<div class="sub">LINEで連絡したあと、ここでも押してください。管理者が承認すると記録になります。</div>'}</section>`;
