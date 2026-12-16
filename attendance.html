@@ -349,6 +349,12 @@ if (location.hash === '#shift') S.tab = 'shift';
 
 /* ---- 計算 ---- */
 const staffOf = id => S.staff.find(s => s.id === id);
+/* 打刻から自動で作った遅刻・早退は、本人の報告や管理者の記録が入ったら消す（二重にしない） */
+function dropAuto(b, staffId, date, type) {
+  const a = S.recs.filter(r => r.auto && r.staffId === staffId && r.date === date && r.type === type);
+  a.forEach(r => b.delete(db.doc('att_rec/' + r.id)));
+  return a.some(r => r.sa) ? '打刻からの自動記録はサロンアンサーに反映済みでした。サロンアンサー側の重なりを消してください' : '';
+}
 const active = () => S.staff.filter(s => !s.hidden);
 const workers = () => active().filter(s => !s.noLeave);
 const byStore = list => STORES.map(([id, l]) => [l, list.filter(s => s.store === id)]).concat([['店舗未設定', list.filter(s => !STORES.some(x => x[0] === s.store))]]).filter(g => g[1].length);
@@ -474,9 +480,9 @@ function meView() {
   const st = staffOf(S.me);
   if (!st) return '<div class="empty">読み込んでいます</div>';
   if (st.noLeave) return `<section class="card"><h3>${esc(st.name)}さん</h3><div class="sub">オーナーの有給は管理していません。「管理」タブから全体を見られます。</div></section>`;
-  if (st.noPaid) { const mr0 = monthRecs(S.month, st.id); return `<section class="hero"><div class="hero-top"><div class="hero-name">${esc(st.name)}</div><div class="sub">${esc(storeName(st.store))}</div></div></section>${reportForm()}${myReqCard(st)}<section class="card"><div class="card-head"><h3>自分の記録</h3></div>${monthNav()}${tiles(counts(mr0))}${recList(mr0, false, false)}</section>`; }
+  if (st.noPaid) { const mr0 = monthRecs(S.month, st.id); return `<section class="hero"><div class="hero-top"><div class="hero-name">${esc(st.name)}</div><div class="sub">${esc(storeName(st.store))}</div></div></section>${PU.card(st)}${reportForm()}${myReqCard(st)}<section class="card"><div class="card-head"><h3>自分の記録</h3></div>${monthNav()}${tiles(counts(mr0))}${recList(mr0, false, false)}</section>`; }
   const mr = monthRecs(S.month, st.id), c = counts(mr);
-  return leaveCard(st) + reqForm() + reportForm() + myReqCard(st)
+  return PU.card(st) + leaveCard(st) + reqForm() + reportForm() + myReqCard(st)
     + `<section class="card"><div class="card-head"><h3>自分の記録</h3></div>${monthNav()}${tiles(c)}${recList(mr, false, false)}</section>`;
 }
 function myReqCard(st) {
@@ -512,7 +518,7 @@ function adminView() {
       <label class="lbl">メモ（任意）<input class="field" id="rc-note" placeholder="例：電車遅延"></label></div>
       <label class="lbl">半休のとき<select class="field" id="rc-part"><option value="am">午前半休</option><option value="pm">午後半休</option></select></label>
       <button type="button" class="btn primary" data-act="addRec">記録する</button></section>
-    ${summaryCard()}${S.owner ? leaveTable() : ''}${staffAdmin()}`;
+    ${PU.adminCard()}${summaryCard()}${S.owner ? leaveTable() : ''}${staffAdmin()}`;
 }
 function summaryCard() {
   return `<section class="card"><h3>月のまとめ</h3>${monthNav()}<div class="tbl-wrap"><table class="mx"><thead><tr><th>名前</th>${Object.values(TYPES).map(v => `<th>${v}</th>`).join('')}</tr></thead>
@@ -585,7 +591,8 @@ document.addEventListener('click', async ev => {
         b.update(db.doc('att_req/' + id), { status: 'approved', decidedAt: Date.now() });
         if (isLeave(r.kind)) b.set(db.collection('att_rec').doc('req_' + id), { staffId: r.staffId, date: r.date, type: r.kind === 'full' ? 'paid' : 'half', part: r.kind, note: (r.kind === 'full' ? '' : KIND[r.kind]) + (r.note ? (r.kind === 'full' ? '' : '・') + r.note : ''), reqId: id, at: Date.now() });
         else b.set(db.collection('att_rec').doc('req_' + id), { staffId: r.staffId, date: r.date, type: r.kind, time: r.time || null, note: r.note || '', reqId: id, at: Date.now() });
-        await b.commit(); toast('承認しました'); break;
+        const w = dropAuto(b, r.staffId, r.date, r.kind);
+        await b.commit(); toast(w || '承認しました'); break;
       }
       case 'reject': await db.doc('att_req/' + id).update({ status: 'rejected', decidedAt: Date.now() }); toast('却下しました'); break;
       case 'addRec': {
@@ -593,7 +600,8 @@ document.addEventListener('click', async ev => {
         if (!staffId || !date || !type) { toast('スタッフ・日付・種類を選んでください'); break; }
         const time = $('rc-time').value;
         if ((type === 'late' || type === 'early') && !time) { toast(type === 'late' ? '出勤した時刻を選んでください' : '退勤した時刻を選んでください'); $('rc-time').focus(); break; }
-        await db.collection('att_rec').doc().set(Object.assign({ staffId, date, type, time: type === 'late' || type === 'early' ? time : null, note: $('rc-note').value.trim(), at: Date.now() }, type === 'half' ? { part: $('rc-part').value } : {}));
+        const bb = db.batch(); bb.set(db.collection('att_rec').doc(), Object.assign({ staffId, date, type, time: type === 'late' || type === 'early' ? time : null, note: $('rc-note').value.trim(), at: Date.now() }, type === 'half' ? { part: $('rc-part').value } : {}));
+        const ww = dropAuto(bb, staffId, date, type); await bb.commit(); if (ww) toast(ww);
         $('rc-time').value = ''; $('rc-note').value = '';
         toast(`${(staffOf(staffId) || {}).name} ${md(date)} ${TYPES[type]}を記録しました`); break;
       }
@@ -678,8 +686,9 @@ const SH = (() => {
   const X = { ready: new Set(), conf: null, months: {}, reqs: [], sub: '', month: addM(thisMonth(), 1), myMonth: thisMonth(), subMonth: addM(thisMonth(), 2), draft: null, cfgStaff: '', askFn: null };
 
   /* ---- 設定・名簿 ---- */
-  const DEF = { limit: { S: 1, A: 1 }, closed: { hair: [1, 2], liss: [1, 2], till: [1, 2] } };
-  const conf = () => { const c = X.conf || {}, cl = Object.assign({}, DEF.closed, c.closed || {}); return { staff: c.staff || {}, limit: Object.assign({}, DEF.limit, c.limit || {}), closed: cl }; };
+  const DEF = { limit: { S: 1, A: 1 }, closed: { hair: [1, 2], liss: [1, 2], till: [1, 2] }, radius: 30,
+    loc: { hair: { lat: 34.832001, lng: 137.35025, src: '住所' }, liss: { lat: 34.834206, lng: 137.342957, src: '住所' }, till: { lat: 34.834515, lng: 137.398041, src: '住所' } } };
+  const conf = () => { const c = X.conf || {}, cl = Object.assign({}, DEF.closed, c.closed || {}); return { staff: c.staff || {}, limit: Object.assign({}, DEF.limit, c.limit || {}), closed: cl, radius: c.radius || DEF.radius, loc: Object.assign({}, DEF.loc, c.loc || {}) }; };
   const sc = s => conf().staff[s.id] || {};
   const typeOf = s => (s && sc(s).type) || '';
   const baseDays = s => sc(s).days || [];
@@ -836,6 +845,10 @@ const SH = (() => {
       <div class="card"><h3>定休日（曜日）</h3>
         ${STORES.map(([st, sn]) => `<div class="group"><h2>${sn}</h2><div class="sh-wk">${[...DOW].map((w, i) => `<button type="button" data-act="shClosed" data-st="${st}" data-w="${i}" ${WHO.isOwner() ? '' : 'disabled'} aria-pressed="${(c.closed[st] || []).includes(i)}">${w}</button>`).join('')}</div></div>`).join('')}
         <div class="sub">定休日は祝日でも休みです。変えられるのはオーナーだけです。臨時休業・臨時営業は、オーナーがシフト表の日付を押して月ごとに切り替えます。本番反映すると、サロンアンサーの店舗営業日にも反映されます。</div></div>
+      ${WHO.isOwner() ? `<div class="card"><h3>お店の位置（出勤・退勤の打刻）</h3>
+        <div class="sh-bar"><span style="min-width:110px">打刻できる範囲</span><div class="sh-num"><button type="button" data-act="shRad" data-n="-10" aria-label="狭く">−</button><b>${c.radius}</b><button type="button" data-act="shRad" data-n="10" aria-label="広く">＋</button></div><span class="sub">m 以内</span></div>
+        ${STORES.map(([st, sn]) => `<div class="sh-li"><div><div class="name">${sn}</div><div class="sub">${c.loc[st] ? (c.loc[st].src === '住所' ? '住所から設定（おおよそ）' : 'お店で設定 ' + esc(c.loc[st].src || '')) : '未設定'}</div></div><button type="button" class="btn small" data-act="shLoc" data-st="${st}">今いる場所にする</button></div>`).join('')}
+        <div class="sub">住所から出した位置は少しずれることがあります。それぞれのお店の中で「今いる場所にする」を押すと正確になります。</div></div>` : ''}
       <div class="card"><h3>スタッフの役割</h3><div class="sub">店舗は「管理」タブのスタッフ一覧で変えます。「対象外」の人はシフト表に出ません。</div>
         ${groups.map(([gl, arr]) => `<div class="group"><h2>${esc(gl)}</h2><div>${arr.map(s => { const t = typeOf(s); return `<button type="button" class="sh-li" data-act="shEditStaff" data-id="${s.id}"><span class="name">${esc(s.name)}</span><span class="sub">${t ? TS[t] : '対象外'}${(t === 'H' || t === 'P') && baseDays(s).length ? '・' + baseDays(s).slice().sort().map(i => DOW[i]).join('') : ''}　›</span></button>`; }).join('')}</div></div>`).join('')}</div>`;
   }
@@ -956,6 +969,15 @@ const SH = (() => {
       case 'shLim': return saveConf(c => { c.limit[el.dataset.t] = Math.max(0, Math.min(9, c.limit[el.dataset.t] + Number(el.dataset.n))); });
       case 'shClosed': if (!WHO.isOwner()) { toast('定休日はオーナーだけが変えられます'); return; } return saveConf(c => { const st = el.dataset.st, w = Number(el.dataset.w), a = c.closed[st] || []; c.closed[st] = a.includes(w) ? a.filter(x => x !== w) : a.concat(w).sort(); });
       case 'shEditStaff': X.cfgStaff = el.dataset.id; drawStaffSheet(); return;
+      case 'shRad': return saveConf(c => { c.radius = Math.max(10, Math.min(300, (c.radius || 30) + Number(el.dataset.n))); });
+      case 'shLoc': {
+        if (!WHO.isOwner()) return;
+        toast('位置を調べています…');
+        const pos = await PU.locate();
+        const st = el.dataset.st, d = new Date();
+        await saveConf(c => { c.loc[st] = { lat: pos.coords.latitude, lng: pos.coords.longitude, src: `${d.getMonth() + 1}/${d.getDate()}（誤差${Math.round(pos.coords.accuracy)}m）` }; });
+        toast(`${SN[st]}の位置を保存しました`); return;
+      }
       case 'shUseTime': return saveConf(c => { const id = X.cfgStaff; c.staff[id] = Object.assign({}, c.staff[id], { useTime: el.dataset.v === '1' }); });
       case 'shSetType': return saveConf(c => { const id = X.cfgStaff; c.staff[id] = Object.assign({}, c.staff[id], { type: el.dataset.t }); });
       case 'shSetDay': return saveConf(c => { const id = X.cfgStaff, w = Number(el.dataset.w), x = Object.assign({}, c.staff[id]), a = x.days || []; x.days = a.includes(w) ? a.filter(i => i !== w) : a.concat(w).sort(); c.staff[id] = x; });
@@ -1010,7 +1032,98 @@ const SH = (() => {
     return out.sort((a, b) => a.date < b.date ? -1 : 1);
   };
   window.SA_STORE_DONE = async (m, st, d, set) => { await db.doc('shift_month/' + m).update(new firebase.firestore.FieldPath('saOpen', st, d), set); return 'ok'; };
-  return { view, listen, limitInfo, missingCount, isAdminDot: () => WHO.isAdmin() ? missingCount() : 0 };
+  /* 打刻用：その日の予定時刻 */
+  const HOL = ['2026-12-31', '2027-01-01', '2027-01-11', '2027-02-11', '2027-02-23', '2027-03-22', '2027-04-29', '2027-05-03', '2027-05-04', '2027-05-05', '2027-07-19', '2027-08-11', '2027-09-20', '2027-09-23', '2027-10-11', '2027-11-03', '2027-11-23'].filter(d => d !== '2026-12-31');
+  function plan(sid, d) {
+    const s = S.staff.find(x => x.id === sid), doc = mdoc(d.slice(0, 7)) || {}, w = parse(d).getDay();
+    const tm = ((((doc.pub || {}).times || {})[sid] || {})[d]) || ((((doc.times || {})[sid] || {})[d]));
+    if (tm) return { s: tm.s, e: tm.e };
+    return { s: '9:00', e: (w === 0 || w === 6 || HOL.includes(d)) ? '17:30' : '18:00' };
+  }
+  return { view, listen, limitInfo, plan, conf, SN, missingCount, isAdminDot: () => WHO.isAdmin() ? missingCount() : 0 };
+})();
+
+/* ---- 出勤・退勤の打刻（att_punch/日付_スタッフID） ----
+   お店から決まった距離の中でだけ押せる。予定より遅い出勤は遅刻、早い退勤は早退として自動で記録（auto:true） */
+const PU = (() => {
+  const pad5 = t => String(t || '').padStart(5, '0');
+  const hhmm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const dist = (a, b) => { const R = 6371000, r = x => x * Math.PI / 180, dLa = r(b.lat - a.lat), dLo = r(b.lng - a.lng);
+    const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+  const locate = () => new Promise((ok, ng) => {
+    if (!navigator.geolocation) return ng(new Error('この端末では位置情報が使えません'));
+    navigator.geolocation.getCurrentPosition(ok, e => ng(new Error(e.code === 1 ? '位置情報の利用が許可されていません。設定で許可してください' : '位置が取れませんでした。もう一度押してください')), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  });
+  const P = { list: [], ready: false };
+  const mine = (sid, d) => P.list.find(x => x.id === d + '_' + sid);
+  function card(st) {
+    const d = today(), p = mine(st.id, d) || {}, pl = SH.plan(st.id, d);
+    return `<section class="card"><div class="card-head"><h3>今日の打刻</h3><span class="sub">${md(d)}　予定 ${pl.s}〜${pl.e}</span></div>
+      <div class="grid2">
+        <button type="button" class="btn ${p.in ? '' : 'primary'}" style="min-height:56px;font-size:17px" data-act="puIn" ${p.in ? 'disabled' : ''}>${p.in ? `出勤 ${p.in.t}` : '出勤'}</button>
+        <button type="button" class="btn ${p.in && !p.out ? 'primary' : ''}" style="min-height:56px;font-size:17px" data-act="puOut" ${p.out || !p.in ? 'disabled' : ''}>${p.out ? `退勤 ${p.out.t}` : '退勤'}</button></div>
+      <div class="sub">お店の近く（${SH.conf().radius}m以内）でだけ押せます。押し忘れや間違いは管理者に伝えてください。</div></section>`;
+  }
+  async function where() {
+    const pos = await locate(), c = SH.conf(), me = { lat: pos.coords.latitude, lng: pos.coords.longitude }, acc = pos.coords.accuracy;
+    let best = null;
+    for (const [st, l] of Object.entries(c.loc)) { if (!l) continue; const m = dist(me, l); if (!best || m < best.m) best = { st, m }; }
+    if (!best) throw new Error('お店の位置がまだ設定されていません');
+    if (best.m > c.radius + Math.min(acc, 30)) throw new Error(`お店から約${Math.round(best.m)}m離れています（${c.radius}m以内で押せます）`);
+    return { store: best.st, m: Math.round(best.m), acc: Math.round(acc) };
+  }
+  /* 予定と比べて遅刻・早退の記録を作り直す（自動で作った分だけ。手で入れた記録があれば作らない） */
+  async function judge(sid, d, kind, t) {
+    const pl = SH.plan(sid, d), type = kind === 'in' ? 'late' : 'early';
+    const bad = t ? (kind === 'in' ? pad5(t) > pad5(pl.s) : pad5(t) < pad5(pl.e)) : false;
+    const same = S.recs.filter(r => r.staffId === sid && r.date === d && r.type === type);
+    const auto = same.find(r => r.auto), manual = same.find(r => !r.auto);
+    let warn = '';
+    if (auto && (!bad || auto.time !== t)) { if (auto.sa) warn = 'サロンアンサーには前の記録が入っています。サロンアンサー側も直してください'; await db.doc('att_rec/' + auto.id).delete(); }
+    if (bad && !manual && !(auto && auto.time === t)) await db.collection('att_rec').doc().set({ staffId: sid, date: d, type, time: t, note: '打刻から自動', auto: true, at: Date.now() });
+    return warn;
+  }
+  async function punch(kind) {
+    const d = today(), sid = S.me, now = new Date(), t = hhmm(now);
+    toast('位置を調べています…');
+    const w = await where();
+    await db.doc('att_punch/' + d + '_' + sid).set({ staffId: sid, date: d, [kind]: { t, at: now.getTime(), store: w.store, m: w.m, acc: w.acc } }, { merge: true });
+    await judge(sid, d, kind, t);
+    toast(`${kind === 'in' ? '出勤' : '退勤'}しました ${t}`);
+  }
+  /* 管理者：日ごとの打刻一覧と時刻の修正 */
+  function adminCard() {
+    const d = P.day || today(), list = P.list.filter(x => x.date === d);
+    const rows = S.staff.filter(s => !s.hidden && !s.noLeave).map(s => [s, list.find(x => x.staffId === s.id)]).filter(([s, p]) => p || SH.conf().staff[s.id]);
+    return `<section class="card"><div class="card-head"><h3>打刻</h3><input class="field" type="date" style="width:auto" value="${d}" data-chg="puDay"></div>
+      ${rows.length ? `<div class="list">${rows.map(([s, p]) => { p = p || {}; const pl = SH.plan(s.id, d), ed = P.edit === s.id;
+        return `<div class="row"><div><div class="name">${esc(s.name)}</div><div class="sub"><span>予定 ${pl.s}〜${pl.e}</span>${p.in ? `<span>出勤 ${p.in.t}${p.in.fix ? '（修正）' : ''}</span>` : '<span>出勤 ―</span>'}${p.out ? `<span>退勤 ${p.out.t}${p.out.fix ? '（修正）' : ''}</span>` : '<span>退勤 ―</span>'}${p.in && p.in.store ? `<span>${esc(SH.SN[p.in.store] || '')}</span>` : ''}</div>
+          ${ed ? `<div class="grid2" style="margin-top:6px"><label class="lbl">出勤<input class="field" type="time" id="pu-in" value="${p.in ? pad5(p.in.t) : ''}"></label><label class="lbl">退勤<input class="field" type="time" id="pu-out" value="${p.out ? pad5(p.out.t) : ''}"></label></div>
+            <div class="row-act" style="margin-top:6px"><button type="button" class="btn small primary" data-act="puSave" data-id="${s.id}">保存</button><button type="button" class="btn small" data-act="puCancel">やめる</button></div>` : ''}</div>
+          ${ed ? '' : `<div class="row-act"><button type="button" class="btn small" data-act="puEdit" data-id="${s.id}">修正</button></div>`}</div>`; }).join('')}</div>` : '<div class="empty" style="padding:14px">この日の打刻はありません</div>'}
+      <div class="sub">時刻を直すと、遅刻・早退の自動記録も作り直します。</div></section>`;
+  }
+  async function act(a, el) {
+    switch (a) {
+      case 'puIn': el.disabled = true; try { await punch('in'); } catch (e) { toast(e.message); el.disabled = false; } return;
+      case 'puOut': el.disabled = true; try { await punch('out'); } catch (e) { toast(e.message); el.disabled = false; } return;
+      case 'puEdit': P.edit = el.dataset.id; render(); return;
+      case 'puCancel': P.edit = null; render(); return;
+      case 'puSave': {
+        const sid = el.dataset.id, d = P.day || today(), ti = $('pu-in').value, to = $('pu-out').value, cur = mine(sid, d) || {};
+        const v = { staffId: sid, date: d };
+        v.in = ti ? Object.assign({}, cur.in || {}, { t: ti, fix: { by: S.me, at: Date.now() } }) : firebase.firestore.FieldValue.delete();
+        v.out = to ? Object.assign({}, cur.out || {}, { t: to, fix: { by: S.me, at: Date.now() } }) : firebase.firestore.FieldValue.delete();
+        await db.doc('att_punch/' + d + '_' + sid).set(v, { merge: true });
+        const w1 = await judge(sid, d, 'in', ti), w2 = await judge(sid, d, 'out', to);
+        P.edit = null; toast(w1 || w2 || '直しました'); render(); return;
+      }
+    }
+  }
+  document.addEventListener('click', async ev => { const el = ev.target.closest('[data-act^="pu"]'); if (!el) return; try { await act(el.dataset.act, el); } catch (e) { toast('エラー：' + e.message); } });
+  document.addEventListener('change', ev => { if (ev.target.dataset.chg === 'puDay') { P.day = ev.target.value; P.edit = null; render(); } });
+  function listen(db, soft) { db.collection('att_punch').where('date', '>=', addMonths(today(), -2)).onSnapshot(q => { P.list = q.docs.map(d => Object.assign({ id: d.id }, d.data())); P.ready = true; soft(); }, e => toast('打刻を読み込めません：' + e.message)); }
+  return { card, adminCard, listen, locate };
 })();
 
 /* ---- サロンアンサー反映（自動入力の予定表を使う） ----
@@ -1040,6 +1153,7 @@ function listen() {
   const fail = e => { S.err = e.message; render(); };
   WHO.init(db, soft);
   SH.listen(db, soft);
+  PU.listen(db, soft);
   db.collection('att_staff').onSnapshot(s => { S.staff = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.order || 0) - (b.order || 0)); S.ready.add('s'); soft(); }, fail);
   db.collection('att_rec').onSnapshot(s => { S.recs = s.docs.map(d => Object.assign({ id: d.id }, d.data())); S.ready.add('r'); soft(); }, fail);
   db.collection('att_req').onSnapshot(s => { S.reqs = s.docs.map(d => Object.assign({ id: d.id }, d.data())); S.ready.add('q'); soft(); }, fail);
