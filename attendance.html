@@ -262,6 +262,10 @@ table.mx td.hot { font-weight: 700; } table.mx td.ok { color: var(--good); font-
 .pu-log b { margin-left: auto; font: 600 17px/1 var(--font-num); }
 .pu-log em { font-style: normal; font-size: 12px; color: var(--muted); }
 
+.pu-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pu-kinds button { min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 15px; font-weight: 500; }
+.pu-kinds button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
 /* ---- シフト（sh-） ---- */
 .sh { --off: #ecebf1; --paid: #d9f3f6; --paid-ink: #0d6a78; --pend: #fff6d6; --sa: #2a2a2a; --sl: #c0627a; --st: #4a6a8a; display: flex; flex-direction: column; gap: 12px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sh { --off: #2a2835; --paid: #173a40; --paid-ink: #8fdbe6; --pend: #3a3318; --sa: #d9d6d0; --sl: #e08ba0; --st: #86a9cc; } }
@@ -510,9 +514,9 @@ function meView() {
   const st = staffOf(S.me);
   if (!st) return '<div class="empty">読み込んでいます</div>';
   if (st.noLeave) return `<section class="card"><h3>${esc(st.name)}さん</h3><div class="sub">オーナーの有給は管理していません。「管理」タブから全体を見られます。</div></section>`;
-  if (st.noPaid) { const mr0 = monthRecs(S.month, st.id); return `<section class="hero"><div class="hero-top"><div class="hero-name">${esc(st.name)}</div><div class="sub">${esc(storeName(st.store))}</div></div></section>${reportForm()}${myReqCard(st)}<section class="card"><div class="card-head"><h3>自分の記録</h3></div>${monthNav()}${tiles(counts(mr0))}${recList(mr0, false, false)}</section>`; }
+  if (st.noPaid) { const mr0 = monthRecs(S.month, st.id); return `<section class="hero"><div class="hero-top"><div class="hero-name">${esc(st.name)}</div><div class="sub">${esc(storeName(st.store))}</div></div></section>${myReqCard(st)}<section class="card"><div class="card-head"><h3>自分の記録</h3></div>${monthNav()}${tiles(counts(mr0))}${recList(mr0, false, false)}</section>`; }
   const mr = monthRecs(S.month, st.id), c = counts(mr);
-  return leaveCard(st) + reqForm() + reportForm() + myReqCard(st)
+  return leaveCard(st) + reqForm() + myReqCard(st)
     + `<section class="card"><div class="card-head"><h3>自分の記録</h3></div>${monthNav()}${tiles(c)}${recList(mr, false, false)}</section>`;
 }
 function myReqCard(st) {
@@ -606,13 +610,12 @@ document.addEventListener('click', async ev => {
         toast(daysUntil(date) < 30 ? '申請しました（1か月前を過ぎているので、管理者に一言伝えてください）' : '申請しました'); break;
       }
       case 'report': {
-        const date = $('rp-date').value, kind = $('rp-kind').value, time = $('rp-time').value;
+        const date = $('rp-date').value, kind = $('rp-kind').value, time = $('rp-time') ? $('rp-time').value : '';
         if (!date) { toast('日付を選んでください'); break; }
-        if (kind !== 'absent' && !time) { toast(kind === 'late' ? '出勤した時刻を選んでください' : '退勤した時刻を選んでください'); $('rp-time').focus(); break; }
         if (S.reqs.some(r => r.staffId === S.me && r.date === date && r.kind === kind && r.status === 'pending')) { toast('同じ報告がもう出ています'); break; }
         el.disabled = true;
         await db.collection('att_req').doc().set({ staffId: S.me, date, kind, time: kind === 'absent' ? null : time, note: $('rp-note').value.trim(), status: 'pending', requestedAt: Date.now() });
-        toast('報告しました（管理者の承認で記録になります）'); break;
+        PU.closeReport(); toast('連絡しました（管理者の承認で記録になります）'); break;
       }
       case 'cancelReq': await db.doc('att_req/' + id).update({ status: 'cancelled', decidedAt: Date.now() }); toast('取り消しました'); break;
       case 'approve': {
@@ -620,7 +623,7 @@ document.addEventListener('click', async ev => {
         const b = db.batch();
         b.update(db.doc('att_req/' + id), { status: 'approved', decidedAt: Date.now() });
         if (isLeave(r.kind)) b.set(db.collection('att_rec').doc('req_' + id), { staffId: r.staffId, date: r.date, type: r.kind === 'full' ? 'paid' : 'half', part: r.kind, note: (r.kind === 'full' ? '' : KIND[r.kind]) + (r.note ? (r.kind === 'full' ? '' : '・') + r.note : ''), reqId: id, at: Date.now() });
-        else b.set(db.collection('att_rec').doc('req_' + id), { staffId: r.staffId, date: r.date, type: r.kind, time: r.time || null, note: r.note || '', reqId: id, at: Date.now() });
+        else b.set(db.collection('att_rec').doc('req_' + id), { staffId: r.staffId, date: r.date, type: r.kind, time: r.time || PU.punchTime(r.staffId, r.date, r.kind) || null, note: r.note || '', reqId: id, at: Date.now() });
         const w = dropAuto(b, r.staffId, r.date, r.kind);
         await b.commit(); toast(w || '承認しました'); break;
       }
@@ -1103,6 +1106,16 @@ const PU = (() => {
     const state = p.out ? ['done', '退勤済み'] : p.in ? ['on', '勤務中'] : ['', '未出勤'];
     const work = p.in ? (p.out ? mins(p.out.t) : now.getHours() * 60 + now.getMinutes()) - mins(p.in.t) : null;
     const msg = P.msg && P.msg.d === d && P.msg.sid === st.id ? P.msg : null;
+    const rk = P.rep;
+    const KL = { absent: '欠勤', late: '遅刻', early: '早退' };
+    const report = `<section class="card"><h3>欠勤・遅刻・早退の連絡</h3>
+        <div class="pu-kinds">${Object.entries(KL).map(([k, l]) => `<button type="button" data-act="puRep" data-k="${k}" aria-pressed="${rk === k}">${l}</button>`).join('')}</div>
+        ${rk ? `<input type="hidden" id="rp-kind" value="${rk}">
+          <div class="grid2"><label class="lbl">日付<input class="field" id="rp-date" type="date" value="${today()}"></label>
+          ${rk === 'absent' ? '<span></span>' : `<label class="lbl">${rk === 'late' ? '出勤する時刻' : '退勤する時刻'}（わかれば）<input class="field" id="rp-time" type="time" step="300"></label>`}</div>
+          <label class="lbl">理由<input class="field" id="rp-note" placeholder="例：体調不良、電車遅延"></label>
+          ${rk !== 'absent' ? '<div class="sub">時刻は打刻からも自動で入ります。</div>' : ''}
+          <button type="button" class="btn primary" data-act="report">${KL[rk]}を連絡する</button>` : '<div class="sub">LINEで連絡したあと、ここでも押してください。管理者が承認すると記録になります。</div>'}</section>`;
     return `<section class="pu-hero">
         <div class="pu-date">${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日（${'日月火水木金土'[now.getDay()]}）　${esc(st.name)}さん</div>
         <div class="pu-clock" id="pu-clock">${hhmm(now)}<small id="pu-sec">${String(now.getSeconds()).padStart(2, '0')}</small></div>
@@ -1117,7 +1130,7 @@ const PU = (() => {
         <div class="pu-log">
           <div><i></i>出勤${p.in && p.in.store ? `<em>${esc(SH.SN[p.in.store] || '')}</em>` : ''}${p.in && p.in.fix ? '<em>修正済み</em>' : ''}<b>${p.in ? p.in.t : '―'}</b></div>
           <div class="out"><i></i>退勤${p.out && p.out.fix ? '<em>修正済み</em>' : ''}<b>${p.out ? p.out.t : '―'}</b></div></div>
-        <div class="sub">押し忘れや間違いは管理者に伝えてください。</div></section>`;
+        <div class="sub">押し忘れや間違いは管理者に伝えてください。</div></section>${report}`;
   }
   setInterval(() => {
     const c = document.getElementById('pu-clock'); if (!c) return;
@@ -1169,6 +1182,7 @@ const PU = (() => {
   async function act(a, el) {
     switch (a) {
       case 'puIn': case 'puOut': el.disabled = true; try { await punch(a === 'puIn' ? 'in' : 'out'); } catch (e) { $('toast').hidden = true; P.msg = { d: today(), sid: S.me, cls: 'bad', text: e.message }; render(); } return;
+      case 'puRep': P.rep = P.rep === el.dataset.k ? null : el.dataset.k; render(); return;
       case 'puEdit': P.edit = el.dataset.id; render(); return;
       case 'puCancel': P.edit = null; render(); return;
       case 'puSave': {
@@ -1185,7 +1199,8 @@ const PU = (() => {
   document.addEventListener('click', async ev => { const el = ev.target.closest('[data-act^="pu"]'); if (!el) return; try { await act(el.dataset.act, el); } catch (e) { toast('エラー：' + e.message); } });
   document.addEventListener('change', ev => { if (ev.target.dataset.chg === 'puDay') { P.day = ev.target.value; P.edit = null; render(); } });
   function listen(db, soft) { db.collection('att_punch').where('date', '>=', addMonths(today(), -2)).onSnapshot(q => { P.list = q.docs.map(d => Object.assign({ id: d.id }, d.data())); P.ready = true; soft(); }, e => toast('打刻を読み込めません：' + e.message)); }
-  return { view, adminCard, listen, locate };
+  const punchTime = (sid, d, kind) => { const p = mine(sid, d); return p ? ((kind === 'late' ? p.in : kind === 'early' ? p.out : null) || {}).t || '' : ''; };
+  return { view, adminCard, listen, locate, punchTime, closeReport: () => { P.rep = null; render(); } };
 })();
 
 /* ---- サロンアンサー反映（自動入力の予定表を使う） ----
