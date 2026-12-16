@@ -1038,7 +1038,7 @@ const SH = (() => {
     const s = S.staff.find(x => x.id === sid), doc = mdoc(d.slice(0, 7)) || {}, w = parse(d).getDay();
     const tm = ((((doc.pub || {}).times || {})[sid] || {})[d]) || ((((doc.times || {})[sid] || {})[d]));
     if (tm) return { s: tm.s, e: tm.e };
-    return { s: '9:00', e: (w === 0 || w === 6 || HOL.includes(d)) ? '17:30' : '18:00' };
+    return { s: '8:30', e: (w === 0 || w === 6 || HOL.includes(d)) ? '17:30' : '18:00' };
   }
   return { view, listen, limitInfo, plan, conf, SN, missingCount, isAdminDot: () => WHO.isAdmin() ? missingCount() : 0 };
 })();
