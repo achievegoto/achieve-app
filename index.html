@@ -696,7 +696,7 @@ function gotoLateNote() { const now = Date.now(), nd = nextDeadlineOf(now), d = 
 function lateTag(o) { const t = num(o.orderedAt); if (!t || !isGotoOrder(o) || o.gotoDone || o.status !== 'ordered') return '';
   const nd = nextDeadlineOf(t); if (nd <= Date.now() || nd - t <= 864e5) return '';
   const pd = nd - 7 * 864e5, d = Math.max(1, Math.round((t - pd) / 864e5));
-  return `<span class="late-tag">⚠️ 依頼忘れ？ ${mdw(pd)}18:30の締めから${d}日後に依頼 → 次回 ${mdw(nd)}締めで発注</span>`; }
+  return `<span class="late-tag">⚠️ 依頼忘れ ${mdw(pd)}18:30の締めから${d}日後に依頼 → 次回 ${mdw(nd)}締めで発注</span>`; }
 function lastDeadline() { const d = new Date(); d.setHours(18, 30, 0, 0); d.setDate(d.getDate() - d.getDay()); if (d.getTime() > Date.now()) d.setDate(d.getDate() - 7); return d.getTime(); }
 const dueWeek = () => { const d = new Date(lastDeadline()); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 function dueWindow() { return true; }
