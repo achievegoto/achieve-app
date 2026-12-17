@@ -716,10 +716,13 @@ function costOf(gid, ym) {
   if (!st) return null;
   const o = { mat: 0, ret: 0, drink: 0, n: 0 };
   for (const od of S.orders) {
-    if (!st.includes(od.store) || !od.orderedAt) continue;
+    /* 店舗間移動：受け取った店に加算し、出した店（fromStore）からは差し引く */
+    const inS = st.includes(od.store), outS = !!od.fromStore && st.includes(od.fromStore);
+    if ((!inS && !outS) || (inS && outS) || !od.orderedAt) continue;
     const d = new Date(od.orderedAt); if (`${d.getFullYear()}-${pad(d.getMonth() + 1)}` !== ym) continue;
-    o.n++;
-    for (const l of od.lines || []) { const a = (Number(l.qty) || 0) * (Number(l.price) || 0); const it = S.itemCat[l.itemId]; if (isRetailLine(l)) o.ret += a; else if (it && it.category === 'その他ドリンク類') o.drink += a; else o.mat += a; }
+    if (inS) o.n++;
+    const sg = inS ? 1 : -1;
+    for (const l of od.lines || []) { const a = sg * (Number(l.qty) || 0) * (Number(l.price) || 0); const it = S.itemCat[l.itemId]; if (isRetailLine(l)) o.ret += a; else if (it && it.category === 'その他ドリンク類') o.drink += a; else o.mat += a; }
   }
   return o;
 }
