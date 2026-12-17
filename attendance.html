@@ -469,7 +469,7 @@ function reqForm() {
     <div class="sub">原則として<b>1か月前まで</b>に申請してください（${md(min)}以降の日付）。</div>
     <div class="grid2">
       <label class="lbl">日付<input class="field" id="rq-date" type="date" min="${today()}" value="${min}" data-chg="rqdate"></label>
-      <label class="lbl">種類<select class="field" id="rq-kind">${Object.entries(KIND).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+      <label class="lbl">種類<select class="field" id="rq-kind">${Object.entries(KIND).filter(([k]) => isLeave(k)).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
     </div>
     <div id="rq-warn"></div>
     <label class="lbl">理由・メモ（任意）<input class="field" id="rq-note" placeholder="例：家族の用事"></label>
