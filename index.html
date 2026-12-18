@@ -696,7 +696,7 @@ function gotoLateNote() { const now = Date.now(), nd = nextDeadlineOf(now), d = 
 function lateTag(o) { const t = num(o.orderedAt); if (!t || !isGotoOrder(o) || o.gotoDone || o.status !== 'ordered') return '';
   const nd = nextDeadlineOf(t); if (nd <= Date.now() || nd - t <= 864e5) return '';
   const pd = nd - 7 * 864e5, d = Math.max(1, Math.round((t - pd) / 864e5));
-  return `<span class="late-tag">⚠️ 依頼忘れ → 次回 ${mdw(nd)}締めで発注</span>`; }
+  return o.forgot ? `<span class="late-tag">⚠️ 依頼忘れ → 次回 ${mdw(nd)}締めで発注</span>` : `<span class="next-batch">締め後の依頼 → 次回 ${mdw(nd)}締めで発注</span>`; }
 function lastDeadline() { const d = new Date(); d.setHours(18, 30, 0, 0); d.setDate(d.getDate() - d.getDay()); if (d.getTime() > Date.now()) d.setDate(d.getDate() - 7); return d.getTime(); }
 const dueWeek = () => { const d = new Date(lastDeadline()); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 function dueWindow() { return true; }
@@ -1937,8 +1937,11 @@ async function markPlaced0(did, quiet) {
   const d = dealerOf(did);
   if (did === XFER) for (const r of active) if (r.qty > tonariFree(r.it.id)) { toast(r.it.name + ' はTONARIの在庫が足りません'); return; }
   const lines = active.map(r => ({ itemId: r.it.id, name: r.it.name, unit: r.it.unit || '', qty: r.qty, price: num(r.it.price) }));
+  /* 依頼忘れ：締めの時点で足りていなかった商品があったのに、締めを過ぎてから依頼した */
+  let forgot = false;
+  try { const now = Date.now(); forgot = isGotoDid(did) && nextDeadlineOf(now) - now > 864e5 && dueRows(S.store, did).length > 0 && !S.orders.some(o => o.store === S.store && o.dealerId === did && num(o.orderedAt) >= lastDeadline() - 3 * 864e5); } catch (e) {}
   try {
-    await S.db.collection('orders').doc().set({ store: S.store, dealerId: did, dealerName: d.name, lines, total: lines.reduce((a, l) => a + l.qty * l.price, 0), status: 'ordered', orderedAt: Date.now(), orderedBy: (WHO.me || {}).name || '', extra: xt });
+    await S.db.collection('orders').doc().set({ ...(forgot ? { forgot: true } : {}), store: S.store, dealerId: did, dealerName: d.name, lines, total: lines.reduce((a, l) => a + l.qty * l.price, 0), status: 'ordered', orderedAt: Date.now(), orderedBy: (WHO.me || {}).name || '', extra: xt });
     /* 手入力のうちTONARIに回した分：ディーラー側を発注したらTONARI側に数を残す／TONARI側を発注したらディーラー側の手入力から引く */
     if (did !== XFER) active.filter(r => r.moved).forEach(r => bumpDraft(XFER, r.it.id, xferOf(r.it, S.store) + r.moved));
     else active.filter(r => r.fromManual).forEach(r => { const dd = r.it.dealerId, cur = num((S.draft[draftKey(dd)] || {})[r.it.id]); bumpDraft(dd, r.it.id, Math.max(0, cur - r.fromManual)); });
