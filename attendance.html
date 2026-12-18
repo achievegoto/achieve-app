@@ -303,6 +303,8 @@ table.sh-g .cl { background: var(--off); }
 .sh-c.P { background: var(--paid); color: var(--paid-ink); }
 .sh-c.Q { background: var(--pend); color: var(--warn); }
 .sh-c.N { color: var(--line); }
+.sh-c.A { background: var(--bad-soft); color: var(--bad); }
+.sh-c.L { color: var(--warn); background: var(--warn-soft); }
 .sh-tl { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; }
 .sh-trow { display: flex; align-items: center; gap: 6px; }
 select.sh-ts { width: auto; flex: 0 1 100px; padding: 6px 8px; font-size: 15px; }
@@ -823,13 +825,16 @@ const SH = (() => {
   /* ---- 表示 ---- */
   function cellView(sid, d, v, tm) {
     const lv = leaveOn(sid, d);
+    const rs = S.recs.filter(x => x.staffId === sid && x.date === d);
+    if (!lv && rs.some(x => x.type === 'absent')) return ['A', '欠'];
+    if (!lv && v === 'W') { const lt = rs.find(x => x.type === 'late'), er = rs.find(x => x.type === 'early'); if (lt || er) return ['W L', lt && er ? '遅早' : lt ? '遅' : '早', (lt ? '遅刻' + (lt.time ? ' ' + lt.time : '') : '') + (er ? ' 早退' + (er.time ? ' ' + er.time : '') : '')]; }
     if (lv === 'P') return ['P', '有']; if (lv === 'PA') return ['P', '欠']; if (lv === 'PH') return ['P', '半'];
     if (lv === 'Q') return ['Q', '有?']; if (lv === 'QH') return ['Q', '半?'];
     if (v === 'W') return tm ? ['W T', `${hm(tm.s)}<br>${hm(tm.e)}`, tShort(tm)] : ['W', '出']; if (v === 'O') return ['O', '休'];
     return ['N', '・'];
   }
   const nav = (k, m) => `<div class="sh-mnav"><button type="button" data-act="shMon" data-k="${k}" data-n="-1" aria-label="前の月">‹</button><b>${mLabel(m)}</b><button type="button" data-act="shMon" data-k="${k}" data-n="1" aria-label="次の月">›</button></div>`;
-  const legend = `<div class="sh-legend"><span><i style="background:var(--surface)"></i>出勤</span><span><i style="background:var(--off)"></i>休み・定休日</span><span><i style="background:var(--paid)"></i>有給（承認済み）</span><span><i style="background:var(--pend)"></i>有給の申請中</span></div>`;
+  const legend = `<div class="sh-legend"><span><i style="background:var(--surface)"></i>出勤</span><span><i style="background:var(--off)"></i>休み・定休日</span><span><i style="background:var(--paid)"></i>有給（承認済み）</span><span><i style="background:var(--pend)"></i>有給の申請中</span><span><i style="background:var(--bad-soft)"></i>欠勤</span><span><i style="background:var(--warn-soft)"></i>遅刻・早退</span></div>`;
   const missingCount = () => shiftStaff().filter(s => (typeOf(s) === 'H' || typeOf(s) === 'P') && !reqOf(addM(thisMonth(), 2), s.id)).length;
 
   function view() {
@@ -866,7 +871,7 @@ const SH = (() => {
         <button type="button" class="btn primary" data-act="shPublish" ${cells && dirty ? '' : 'disabled'}>本番反映</button></div>
       ${cells ? (ws.length ? `<details ${nb ? 'open' : ''} class="card"><summary><h3>${nb ? `ルールを守れていない所が ${nb} 件` : '確認事項'}${ws.length > nb ? `<span class="sub">　ほか${ws.length - nb}件</span>` : ''}</h3></summary><ul class="sh-warns">${ws.map(w => `<li class="${w.lv === 'info' ? 'info' : ''}">${esc(w.msg)}</li>`).join('')}</ul></details>` : '<div class="sh-ok">ルールはすべて守れています。</div>') : `<div class="card"><div class="sub">${mLabel(m)}のシフトはまだありません。「自動作成」を押すと、定休日・時短/アルバイトの提出・有給から表を作ります。</div></div>`}
       ${tables}
-      ${cells ? legend + '<div class="sub">マスを押すと 出⇔休 が切り替わります（自動で保存）。日付を押すと、その店のその日を営業日⇔定休日に切り替えます。スタッフに見えるのは「本番反映」を押した時点の表です。</div>' : ''}`;
+      ${cells ? legend + '<div class="sub">' + (WHO.isOwner() ? 'マスを押すと、出勤・休み・有給・半休・欠勤・遅刻・早退を選べます（承認なしで記録になります）。' : 'マスを押すと 出⇔休 が切り替わります（自動で保存）。') + '日付を押すと、その店のその日を営業日⇔定休日に切り替えます。スタッフに見えるのは「本番反映」を押した時点の表です。</div>' : ''}`;
   }
 
   function subView() {
@@ -956,6 +961,50 @@ const SH = (() => {
       <div class="sh-trow" id="sh-ctime" ${on ? '' : 'hidden'}>${tSel('id="sh-cs"', tm.s)}<span>〜</span>${tSel('id="sh-ce"', tm.e)}</div>
       <div class="sh-row2"><button type="button" class="btn" data-act="shClose">やめる</button><button type="button" class="btn primary" data-act="shCellSave">保存</button></div></div></div>`;
   }
+  /* オーナー：マスから 出勤・休み・有給・半休・欠勤・遅刻・早退 を直接つける（承認なしで記録） */
+  const OPTS = [['W', '出勤'], ['O', '休み'], ['paid', '有給'], ['am', '午前半休'], ['pm', '午後半休'], ['absent', '欠勤'], ['absentPaid', '欠勤（有給扱い）'], ['late', '遅刻'], ['early', '早退']];
+  function curOpt(sid, d) {
+    const rs = S.recs.filter(x => x.staffId === sid && x.date === d);
+    const p = rs.find(x => x.type === 'paid'), h = rs.find(x => x.type === 'half'), a = rs.find(x => x.type === 'absent');
+    if (p) return p.fromAbsent ? 'absentPaid' : 'paid';
+    if (h) return h.part === 'pm' ? 'pm' : 'am';
+    if (a) return 'absent';
+    if (rs.some(x => x.type === 'late')) return 'late';
+    if (rs.some(x => x.type === 'early')) return 'early';
+    return (((mdoc(X.month) || {}).cells || {})[sid] || {})[d] === 'O' ? 'O' : 'W';
+  }
+  function ownerSheet(m, sid, d) {
+    const s = S.staff.find(x => x.id === sid), cur = curOpt(sid, d), rs = S.recs.filter(x => x.staffId === sid && x.date === d);
+    const lt = (rs.find(x => x.type === 'late') || {}).time || '', er = (rs.find(x => x.type === 'early') || {}).time || '';
+    X.own = { m, sid, d, sel: cur };
+    $('sh-sheet').innerHTML = `<div class="sheet-bg" data-act="shCloseBg"><div class="sheet" role="dialog" aria-modal="true"><h3>${esc(s.name)}　${md(d)}</h3>
+      <div class="sh-seg" id="sh-own">${OPTS.map(([k, l]) => `<button type="button" data-act="shOwnPick" data-v="${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>
+      <div class="sh-trow" id="sh-own-t" ${cur === 'late' || cur === 'early' ? '' : 'hidden'}><span style="min-width:86px" id="sh-own-tl">${cur === 'early' ? '退勤した時刻' : '出勤した時刻'}</span><input class="field" type="time" id="sh-own-time" style="width:auto;flex:1" value="${(x => x ? x.padStart(5, '0') : '')(cur === 'early' ? er : lt)}"></div>
+      <label class="lbl">メモ（任意）<input class="field" id="sh-own-note" placeholder="例：体調不良"></label>
+      <div class="sub">有給・半休・欠勤・遅刻・早退は、承認なしでそのまま記録になります（サロンアンサーにも反映）。</div>
+      <div class="sh-row2"><button type="button" class="btn" data-act="shClose">やめる</button><button type="button" class="btn primary" data-act="shOwnSave">保存</button></div></div></div>`;
+  }
+  async function ownerSave() {
+    const { m, sid, d, sel } = X.own, t = $('sh-own-time').value, note = $('sh-own-note').value.trim();
+    if ((sel === 'late' || sel === 'early') && !t) { toast('時刻を入れてください'); return; }
+    const rs = S.recs.filter(x => x.staffId === sid && x.date === d), b = db.batch(), warn = [];
+    const drop = types => rs.filter(x => types.includes(x.type)).forEach(x => { if (x.sa && !x.sa.skipped) warn.push(x); b.delete(db.doc('att_rec/' + x.id)); });
+    const add = v => b.set(db.collection('att_rec').doc(), Object.assign({ staffId: sid, date: d, note, by: 'owner', at: Date.now() }, v));
+    const dayTypes = ['paid', 'half', 'absent'];
+    if (sel === 'W' || sel === 'O') drop(dayTypes.concat(['late', 'early']));
+    if (['paid', 'am', 'pm', 'absent', 'absentPaid'].includes(sel)) drop(dayTypes.concat(['late', 'early']));
+    if (sel === 'late' || sel === 'early') drop(dayTypes.concat([sel]));
+    if (sel === 'paid') add({ type: 'paid', part: 'full' });
+    if (sel === 'am' || sel === 'pm') add({ type: 'half', part: sel });
+    if (sel === 'absent') add({ type: 'absent' });
+    if (sel === 'absentPaid') add({ type: 'paid', part: 'full', fromAbsent: true });
+    if (sel === 'late' || sel === 'early') add({ type: sel, time: t.replace(/^0/, '') });
+    const cell = sel === 'O' ? 'O' : 'W';
+    b.update(db.doc('shift_month/' + m), new firebase.firestore.FieldPath('cells', sid, d), cell);
+    await b.commit();
+    $('sh-sheet').innerHTML = '';
+    toast(warn.length ? '保存しました。前の記録はサロンアンサーに入っているので、サロンアンサー側も直してください' : '保存しました');
+  }
   function ask(title, body, ok, fn) {
     $('sh-sheet').innerHTML = `<div class="sheet-bg" data-act="shCloseBg"><div class="sheet" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><div class="sub" style="font-size:14px">${esc(body)}</div>
       <div class="sh-row2"><button type="button" class="btn" data-act="shClose">やめる</button><button type="button" class="btn primary" data-act="shAskOk">${esc(ok)}</button></div></div></div>`;
@@ -984,6 +1033,7 @@ const SH = (() => {
       }
       case 'shCell': {
         const m = X.month, sid = el.dataset.s, d = el.dataset.d, lv = leaveOn(sid, d);
+        if (WHO.isOwner()) { ownerSheet(m, sid, d); return; }
         if (lv === 'P' || lv === 'PA' || lv === 'Q') { toast('有給の日です。変えるときは「管理」タブで'); return; }
         const cur = ((mdoc(m) || {}).cells || {})[sid] || {}, v = cur[d] === 'W' ? 'O' : 'W', who = S.staff.find(x => x.id === sid);
         if (useTime(who)) { cellSheet(m, who, d); return; }
@@ -1022,6 +1072,8 @@ const SH = (() => {
       case 'shUseTime': return saveConf(c => { const id = X.cfgStaff; c.staff[id] = Object.assign({}, c.staff[id], { useTime: el.dataset.v === '1' }); });
       case 'shSetType': return saveConf(c => { const id = X.cfgStaff; c.staff[id] = Object.assign({}, c.staff[id], { type: el.dataset.t }); });
       case 'shSetDay': return saveConf(c => { const id = X.cfgStaff, w = Number(el.dataset.w), x = Object.assign({}, c.staff[id]), a = x.days || []; x.days = a.includes(w) ? a.filter(i => i !== w) : a.concat(w).sort(); c.staff[id] = x; });
+      case 'shOwnPick': { X.own.sel = el.dataset.v; el.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === el)); const tt = el.dataset.v === 'late' || el.dataset.v === 'early'; $('sh-own-t').hidden = !tt; $('sh-own-tl').textContent = el.dataset.v === 'early' ? '退勤した時刻' : '出勤した時刻'; return; }
+      case 'shOwnSave': return ownerSave();
       case 'shCellOn': { el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)); $('sh-ctime').hidden = el.dataset.v !== 'W'; return; }
       case 'shCellSave': {
         const { m, sid, d } = X.cellEd, on = !$('sh-ctime').hidden, ts = $('sh-cs').value, te = $('sh-ce').value;
