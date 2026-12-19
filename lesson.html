@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e5a">
+<link rel="apple-touch-icon" href="lesson-icon.png">
+<link rel="icon" href="lesson-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="レッスン">
+<title>achieve レッスン申請</title>
+<link rel="manifest" href="lesson.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&family=Cormorant+Garamond:wght@500;600&display=swap">
+<style>
+:root {
+  --bg: #f5f4f1; --surface: #ffffff; --line: #e4e1da; --ink: #1c1f26; --muted: #6b6a66;
+  --accent: #1f4e5a; --accent-ink: #ffffff; --accent-soft: #e6f0f1;
+  --good: #1f6b4a; --good-soft: #e3f2ea; --warn: #8a5a00; --warn-soft: #fbf0d9; --bad: #b3261e; --bad-soft: #fbe7e5;
+  --font-body: "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-brand: "Cormorant Garamond", "Times New Roman", serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121419; --surface: #1b1e25; --line: #2e323c; --ink: #eceae5; --muted: #a3a19b;
+  --accent: #9fd0d8; --accent-ink: #0f2328; --accent-soft: #1d3034;
+  --good: #7fd3ab; --good-soft: #1b3429; --warn: #eec26e; --warn-soft: #3a2e16; --bad: #f0a095; --bad-soft: #3a1f1c;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121419; --surface: #1b1e25; --line: #2e323c; --ink: #eceae5; --muted: #a3a19b;
+  --accent: #9fd0d8; --accent-ink: #0f2328; --accent-soft: #1d3034;
+  --good: #7fd3ab; --good-soft: #1b3429; --warn: #eec26e; --warn-soft: #3a2e16; --bad: #f0a095; --bad-soft: #3a1f1c;
+  color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+html { padding: env(safe-area-inset-top, 0px) 0 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 760px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--surface); border-bottom: 1px solid var(--line); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 10px; }
+.brand { font-family: var(--font-brand); font-size: 24px; letter-spacing: .18em; color: var(--accent); display: flex; align-items: baseline; gap: 10px; }
+.brand small { font-family: var(--font-body); font-size: 12px; letter-spacing: .04em; color: var(--muted); }
+.who { border: 1px solid var(--line); background: var(--bg); border-radius: 99px; padding: 5px 12px; font-size: 13px; white-space: nowrap; }
+.who small { font-size: 10px; color: var(--muted); margin-left: 4px; } .who .sw { font-size: 11px; color: var(--accent); margin-left: 6px; }
+main { padding-block: 16px 104px; display: flex; flex-direction: column; gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.card h3 { margin: 0; font-size: 16px; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sub { font-size: 12px; color: var(--muted); }
+.group h2 { font-size: 12px; color: var(--muted); margin: 6px 0; font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: var(--surface); padding: 8px 13px; border-radius: 99px; font-size: 14px; }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 10px 16px; border-radius: 9px; font-weight: 500; min-height: 44px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.small { padding: 6px 12px; font-size: 13px; min-height: 36px; }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.btn.danger { color: var(--bad); }
+.btn:disabled { opacity: .45; cursor: default; }
+.empty { padding: 32px 16px; text-align: center; color: var(--muted); }
+.field { width: 100%; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; font-size: 16px; min-height: 44px; }
+textarea.field { min-height: 88px; resize: vertical; line-height: 1.6; }
+label.lbl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.err { color: var(--bad); font-size: 13px; }
+.login { max-width: 420px; margin: 24px auto; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid2 .full { grid-column: 1 / -1; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.tools .field { flex: 1 1 200px; } .tools select.field { flex: 0 1 130px; }
+.sec { font-size: 12px; letter-spacing: .08em; color: var(--muted); font-weight: 500; margin: 6px 0 -4px; }
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.row { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 12px 16px; width: 100%; text-align: left; border: 0; background: transparent; }
+.row + .row { border-top: 1px solid var(--line); }
+.day { line-height: 1.15; } .day b { display: block; font-family: var(--font-brand); font-size: 26px; font-weight: 600; color: var(--accent); } .day span { font-size: 12px; color: var(--muted); }
+.nm b { display: block; font-size: 16px; } .nm span { font-size: 13px; color: var(--muted); }
+.pill { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: var(--bg); color: var(--muted); white-space: nowrap; }
+.pill.合格 { background: var(--good-soft); color: var(--good); } .pill.保留 { background: var(--warn-soft); color: var(--warn); } .pill.不採用 { background: var(--bad-soft); color: var(--bad); }
+.qa { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.qh { display: flex; gap: 6px; align-items: center; }
+.qh i { font-style: normal; font-family: var(--font-brand); font-size: 22px; color: var(--accent); min-width: 1.2em; text-align: center; }
+.qh .field { font-weight: 700; border-color: transparent; padding-left: 4px; }
+.qh .field:focus { border-color: var(--line); }
+.saved { font-size: 12px; color: var(--muted); min-height: 18px; }
+.tp { display: flex; gap: 6px; align-items: center; }
+.tp i { font-style: normal; color: var(--accent); min-width: 1.4em; text-align: center; font-weight: 700; }
+.grip { border: 0; background: transparent; color: var(--muted); font-size: 20px; width: 36px; min-height: 44px; cursor: grab; touch-action: none; flex: none; padding: 0; }
+.mv { display: flex; flex: none; } .mv .btn { padding: 4px 8px; min-height: 40px; }
+.sortable-ghost { opacity: .35; } .sortable-chosen { background: var(--accent-soft); border-radius: 10px; }
+.sortable-drag { box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+nav { position: fixed; inset: auto 0 0; z-index: 9; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.tabs { display: grid; grid-template-columns: repeat(2, 1fr); }
+.tabs button { border: 0; background: transparent; padding: 15px 0; font-size: 14px; color: var(--muted); }
+.tabs button[aria-current="page"] { color: var(--accent); font-weight: 700; box-shadow: inset 0 2px 0 var(--accent); }
+#toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 40; background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: 13px; max-width: calc(100% - 32px); }
+.modal { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.4); display: grid; place-items: center; padding: 16px; }
+.modal .card { max-width: 360px; width: 100%; }
+.tabs { grid-template-columns: repeat(var(--n, 2), 1fr); }
+.card.wk { flex-direction: row; padding: 10px 12px; }
+.wk { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wk b { font-size: 17px; } .wk .btn { min-width: 48px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 6px 13px; font-size: 13px; min-height: 36px; }
+.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.dy { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.dy:first-of-type { border-top: 0; padding-top: 0; }
+.dh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dh b { font-size: 16px; } .dh b small { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 4px; }
+.ox { display: flex; gap: 6px; }
+.ox button { width: 54px; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 18px; font-weight: 700; color: var(--muted); }
+.ox button[data-v="0"][aria-pressed="true"] { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.ox button[data-v="1"][aria-pressed="true"] { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip.sm { padding: 5px 11px; font-size: 13px; }
+.ls { display: flex; flex-direction: column; gap: 0; }
+.ln { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-top: 1px dashed var(--line); }
+.ln:first-child { border-top: 0; }
+.ln .who2 { font-weight: 700; } .ln .who2 small { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 6px; }
+.ln .t { font-size: 14px; } .ln .by { font-size: 12px; color: var(--muted); }
+.ln.off .who2, .ln.off .t { text-decoration: line-through; color: var(--muted); }
+.ln .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.pill.need { background: var(--warn-soft); color: var(--warn); } .pill.ok { background: var(--good-soft); color: var(--good); } .pill.off { background: var(--bad-soft); color: var(--bad); }
+.btn.good { color: var(--good); border-color: var(--good); }
+.btn.on { background: var(--good-soft); color: var(--good); border-color: var(--good); }
+.note { font-size: 13px; background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; }
+.note.warn { background: var(--warn-soft); color: var(--warn); }
+.st { font-size: 12px; color: var(--muted); }
+table.sum { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.sum th, table.sum td { padding: 9px 6px; border-top: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+table.sum th { font-size: 12px; color: var(--muted); font-weight: 500; border-top: 0; }
+table.sum th:first-child, table.sum td:first-child { text-align: left; }
+table.sum td b { font-family: var(--font-brand); font-size: 22px; color: var(--accent); }
+table.sum tr[data-act] { cursor: pointer; } table.sum tr.open td { background: var(--accent-soft); }
+.det { font-size: 13px; color: var(--muted); text-align: left !important; line-height: 1.7; }
+.chk { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.chk input { width: 18px; height: 18px; }
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <div class="brand">achieve<small>レッスン申請</small></div>
+  <button type="button" class="who" id="who" data-act="whoSwitch" hidden></button>
+</div></header>
+<main class="wrap" id="main"><div class="empty">読み込んでいます</div></main>
+<nav id="nav" hidden><div class="wrap tabs" id="tabs"></div></nav>
+<div id="toast" hidden></div>
+<div id="modal" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="who.js?v=4"></script>
+<script>
+/* レッスン申請：毎週土曜に翌週（水〜日）のレッスンを申請する
+   lesson/{週の水曜}_{スタッフID} … { week, staffId, store, days: { 'YYYY-MM-DD': { on, t, by:[講師ID], off } }, sentAt, updated }
+   名簿は att_staff、役割（S/A…）と定休曜日は shift_conf/main を使う
+   集計（レッスン日数・レクチャー日数）はオーナーだけ */
+const STORES = [['hair', 'achieve'], ['liss', 'Liss'], ['till', 'till']];
+const SN = { hair: 'achieve', liss: 'Liss', till: 'till' };
+const DOW = '日月火水木金土';
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const addD = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const today = () => iso(new Date());
+const weekOf = s => { const d = parse(s); return addD(s, -((d.getDay() - 3 + 7) % 7)); }; // その週の水曜
+const md = s => { const d = parse(s); return `${d.getMonth() + 1}/${d.getDate()}`; };
+const dw = s => DOW[parse(s).getDay()];
+const S = { user: undefined, err: '', tab: '', week: addD(weekOf(today()), 7), store: '', recs: [], conf: null, ready: false, draft: null, dirty: false, pick: {}, month: today().slice(0, 7), sumStore: 'all', plan: false, openRow: '' };
+let db, started = false;
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }
+const staff = () => WHO.active();
+const staffOf = id => WHO.list.find(s => s.id === id);
+const nameOf = id => (staffOf(id) || {}).name || '（不明）';
+const typeOf = s => (s && S.conf && S.conf.staff && (S.conf.staff[s.id] || {}).type) || '';
+const closedOf = st => { const c = S.conf && S.conf.closed && S.conf.closed[st]; return Array.isArray(c) ? c : [1, 2]; };
+const weekDays = (w, st) => { const cl = st && SN[st] ? closedOf(st) : [1, 2]; return [0, 1, 2, 3, 4, 5, 6].map(i => addD(w, i)).filter(d => !cl.includes(parse(d).getDay())); };
+const recOf = (w, id) => S.recs.find(r => r.week === w && r.staffId === id);
+const isLearner = s => typeOf(s) === 'A' || typeOf(s) === 'H';
+const canTeach = s => s && (typeOf(s) === 'S' || s.role === 'owner' || s.role === 'admin');
+const myStore = () => (WHO.me && SN[WHO.me.store]) ? WHO.me.store : 'hair';
+const wkLabel = w => { const ds = weekDays(w); return `${md(ds[0])}（${dw(ds[0])}）〜 ${md(ds[ds.length - 1])}（${dw(ds[ds.length - 1])}）`; };
+const wkRel = w => { const n = addD(weekOf(today()), 7); return w === n ? '来週' : w === weekOf(today()) ? '今週' : ''; };
+
+/* ---- 表示 ---- */
+function render() {
+  const m = $('main');
+  $('who').hidden = !S.user || !WHO.me;
+  if (S.user === undefined) { m.innerHTML = '<div class="empty">読み込んでいます</div>'; return; }
+  if (!S.user) { $('nav').hidden = true; m.innerHTML = loginView(); return; }
+  if (S.err) { m.innerHTML = `<div class="card"><div class="err">${esc(S.err)}</div></div>`; return; }
+  const g = WHO.gate();
+  if (g) { $('nav').hidden = true; m.innerHTML = g; return; }
+  $('who').innerHTML = WHO.bar() + ' <span class="sw">切替</span>';
+  if (!S.ready || !S.confReady) { m.innerHTML = '<div class="empty">読み込んでいます</div>'; return; }
+  if (!S.store) S.store = myStore();
+  const tabs = [['req', '申請'], ['view', 'レッスン表']].concat(WHO.isOwner() ? [['sum', '集計']] : []);
+  if (!S.tab || !tabs.some(t => t[0] === S.tab)) S.tab = isLearner(WHO.me) ? 'req' : 'view';
+  $('nav').hidden = false;
+  $('tabs').style.setProperty('--n', tabs.length);
+  $('tabs').innerHTML = tabs.map(([id, l]) => `<button type="button" data-act="tab" data-id="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>${l}</button>`).join('');
+  m.innerHTML = S.tab === 'sum' ? sumView() : S.tab === 'view' ? tableView() : reqView();
+}
+function loginView() {
+  return `<form class="card login" id="login-form"><h3>ログイン</h3><div class="sub">在庫アプリと同じアカウントでログインします。</div>
+    <label class="lbl">メールアドレス<input class="field" id="lg-email" type="email" autocomplete="username" required></label>
+    <label class="lbl">パスワード<input class="field" id="lg-pass" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="lg-err"></div><button class="btn primary">ログイン</button></form>`;
+}
+function weekNav() {
+  const r = wkRel(S.week);
+  return `<div class="card wk"><button type="button" class="btn" data-act="wk" data-d="-7" aria-label="前の週">‹</button>
+    <div style="text-align:center"><b>${wkLabel(S.week)}</b>${r ? `<div class="st">${r}</div>` : ''}</div>
+    <button type="button" class="btn" data-act="wk" data-d="7" aria-label="次の週">›</button></div>`;
+}
+
+/* 申請 */
+function ensureDraft() {
+  const me = WHO.me, key = S.week + '_' + me.id;
+  if (S.draft && S.draft.key === key) return S.draft;
+  const r = recOf(S.week, me.id);
+  S.draft = { key, store: r ? r.store : myStore(), days: JSON.parse(JSON.stringify((r && r.days) || {})) };
+  S.dirty = false; S.pick = {};
+  return S.draft;
+}
+function reqView() {
+  const me = WHO.me, d = ensureDraft(), r = recOf(S.week, me.id);
+  const days = weekDays(S.week, d.store);
+  const teachers = staff().filter(canTeach);
+  const nw = addD(weekOf(today()), 7);
+  const late = S.week === nw && !r && parse(today()).getDay() === 0;
+  const mine = lecturesFor(me.id, S.week);
+  return weekNav()
+    + (late ? '<div class="note warn">来週分の申請がまだです（締切は土曜）</div>' : '')
+    + (mine.length ? `<section class="card"><h3>あなたが講師のレッスン</h3><div class="ls">${mine.map(x => `<div class="ln${x.v.off ? ' off' : ''}"><div><div class="who2">${md(x.d)}（${dw(x.d)}）${esc(nameOf(x.r.staffId))}<small>${esc(SN[x.r.store] || '')}</small></div><div class="t">${esc(x.v.t || 'レッスン')}</div></div></div>`).join('')}</div></section>` : '')
+    + `<section class="card"><div class="card-head"><h3>${esc(me.name)}さんの申請</h3>${r ? `<span class="pill ok">申請済み ${fmtAt(r.sentAt)}${r.edited ? '・編集済み' : ''}</span>` : '<span class="pill need">未申請</span>'}</div>
+    <label class="lbl">勤務店舗<div class="seg">${STORES.map(([k, l]) => `<button type="button" data-act="dStore" data-id="${k}" aria-pressed="${d.store === k}">${l}</button>`).join('')}</div></label>
+    ${days.map(day => {
+      const v = d.days[day] || {}, on = !!v.on, by = v.by || [];
+      const showAll = S.pick[day];
+      const cands = showAll ? staff().filter(s => s.id !== me.id) : teachers.filter(s => s.id !== me.id);
+      const extra = by.filter(id => !cands.some(s => s.id === id));
+      return `<div class="dy"><div class="dh"><b>${md(day)}<small>${dw(day)}曜</small></b>
+        <div class="ox"><button type="button" data-act="ox" data-day="${day}" data-v="0" aria-pressed="${!on}" aria-label="${md(day)} なし">✕</button><button type="button" data-act="ox" data-day="${day}" data-v="1" aria-pressed="${on}" aria-label="${md(day)} あり">○</button></div></div>
+        ${on ? `<input class="field" data-day="${day}" data-k="t" value="${esc(v.t || '')}" placeholder="内容（カットレッスン、テスト など）" aria-label="${md(day)}の内容">
+        <div class="sub">講師をお願いしたい人（いなければ選ばなくてOK）</div>
+        <div class="chips">${cands.concat(extra.map(staffOf).filter(Boolean)).map(s => `<button type="button" class="chip sm" data-act="by" data-day="${day}" data-id="${s.id}" aria-pressed="${by.includes(s.id)}">${esc(s.name)}</button>`).join('')}
+        <button type="button" class="chip sm" data-act="allT" data-day="${day}" style="border-style:dashed">${showAll ? '講師候補だけ' : 'ほかの人'}</button></div>` : ''}</div>`;
+    }).join('')}
+    <button type="button" class="btn primary" data-act="send" ${r && !S.dirty ? 'disabled' : ''}>${r ? (S.dirty ? '変更を申請する' : '申請済み') : '申請する'}</button>
+    ${r ? '<button type="button" class="btn small danger" data-act="cancel" style="align-self:flex-start">この週の申請を取り消す</button>' : ''}</section>`;
+}
+function fmtAt(t) { if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}`; }
+function lecturesFor(id, w) {
+  const out = [];
+  S.recs.filter(r => r.week === w).forEach(r => Object.entries(r.days || {}).forEach(([d, v]) => { if (v && v.on && (v.by || []).includes(id)) out.push({ d, v, r }); }));
+  return out.sort((a, b) => a.d < b.d ? -1 : 1);
+}
+
+/* レッスン表（店舗別・全店） */
+function tableView() {
+  const all = S.store === 'all';
+  const recs = S.recs.filter(r => r.week === S.week && (all || r.store === S.store));
+  const days = weekDays(S.week, all ? '' : S.store);
+  const admin = WHO.isAdmin(), me = WHO.me;
+  const learners = staff().filter(s => isLearner(s) && (all || s.store === S.store));
+  const notYet = learners.filter(s => !S.recs.some(r => r.week === S.week && r.staffId === s.id));
+  const nothing = recs.filter(r => !Object.values(r.days || {}).some(v => v && v.on));
+  let total = 0;
+  const body = days.map(day => {
+    const ls = recs.map(r => ({ r, v: (r.days || {})[day] })).filter(x => x.v && x.v.on).sort((a, b) => (a.r.store + nameOf(a.r.staffId)).localeCompare(b.r.store + nameOf(b.r.staffId), 'ja'));
+    total += ls.filter(x => !x.v.off).length;
+    return `<div class="dy"><div class="dh"><b>${md(day)}<small>${dw(day)}曜</small></b><span class="st">${ls.filter(x => !x.v.off).length}人</span></div>
+      ${ls.length ? `<div class="ls">${ls.map(({ r, v }) => {
+        const by = v.by || [], mineT = by.includes(me.id), self = r.staffId === me.id;
+        return `<div class="ln${v.off ? ' off' : ''}"><div><div class="who2">${esc(nameOf(r.staffId))}${all ? `<small>${esc(SN[r.store] || '')}</small>` : ''}</div>
+          <div class="t">${esc(v.t || 'レッスン')}${v.off ? ' <span class="pill off">中止</span>' : ''}</div>
+          <div class="by">${by.length ? '講師：' + by.map(id => esc(nameOf(id))).join('・') : '<span class="pill need">講師未定</span>'}</div></div>
+          <div class="acts">${!self && !v.off && canTeach(me) ? `<button type="button" class="btn small ${mineT ? 'on' : ''}" data-act="take" data-id="${r.id}" data-day="${day}">${mineT ? '担当中' : '担当する'}</button>` : ''}
+          ${admin || self ? `<button type="button" class="btn small ghost" data-act="off" data-id="${r.id}" data-day="${day}">${v.off ? '中止を戻す' : '中止'}</button>` : ''}</div></div>`;
+      }).join('')}</div>` : '<div class="st">なし</div>'}</div>`;
+  }).join('');
+  return weekNav()
+    + `<div class="seg">${STORES.concat([['all', '全店']]).map(([k, l]) => `<button type="button" data-act="store" data-id="${k}" aria-pressed="${S.store === k}">${l}</button>`).join('')}</div>`
+    + `<section class="card"><div class="card-head"><h3>${all ? '全店' : esc(SN[S.store])}のレッスン</h3><span class="st">のべ${total}件</span></div>${body}</section>`
+    + (notYet.length ? `<section class="card"><h3>未申請（${notYet.length}人）</h3><div class="chips">${notYet.map(s => `<span class="chip sm">${esc(s.name)}${all ? `<small class="st"> ${esc(SN[s.store] || '')}</small>` : ''}</span>`).join('')}</div><div class="sub">締切は毎週土曜です。</div></section>` : '')
+    + (nothing.length ? `<section class="card"><h3>この週はレッスンなし</h3><div class="chips">${nothing.map(r => `<span class="chip sm">${esc(nameOf(r.staffId))}</span>`).join('')}</div></section>` : '');
+}
+
+/* 集計（オーナーだけ） */
+function sumData() {
+  const m = S.month, lim = S.plan ? '9999-12-31' : today(), st = S.sumStore;
+  const L = {}, T = {};
+  S.recs.forEach(r => {
+    if (st !== 'all' && r.store !== st) return;
+    Object.entries(r.days || {}).forEach(([d, v]) => {
+      if (!v || !v.on || v.off || !d.startsWith(m) || d > lim) return;
+      (L[r.staffId] ||= new Set()).add(d);
+      (v.by || []).forEach(id => (T[id] ||= new Set()).add(d));
+    });
+  });
+  return { L, T };
+}
+function sumView() {
+  const { L, T } = sumData();
+  const [y, mo] = S.month.split('-');
+  const ids = [...new Set(Object.keys(L).concat(Object.keys(T)))];
+  const rows = ids.map(id => ({ id, s: staffOf(id), l: L[id] ? L[id].size : 0, t: T[id] ? T[id].size : 0 }))
+    .sort((a, b) => (b.l + b.t) - (a.l + a.t) || (a.s ? a.s.order || 0 : 999) - (b.s ? b.s.order || 0 : 999));
+  const det = id => {
+    const ls = [];
+    S.recs.forEach(r => { if (S.sumStore !== 'all' && r.store !== S.sumStore) return; Object.entries(r.days || {}).forEach(([d, v]) => {
+      if (!v || !v.on || v.off || !d.startsWith(S.month) || (!S.plan && d > today())) return;
+      if (r.staffId === id) ls.push(`${md(d)}（${dw(d)}）受講：${esc(v.t || 'レッスン')}${(v.by || []).length ? '／講師 ' + v.by.map(x => esc(nameOf(x))).join('・') : ''}`);
+      if ((v.by || []).includes(id)) ls.push(`${md(d)}（${dw(d)}）講師：${esc(nameOf(r.staffId))}「${esc(v.t || 'レッスン')}」`);
+    }); });
+    return ls.sort().join('<br>');
+  };
+  return `<div class="card wk"><button type="button" class="btn" data-act="mon" data-d="-1" aria-label="前の月">‹</button><b>${y}年${Number(mo)}月</b><button type="button" class="btn" data-act="mon" data-d="1" aria-label="次の月">›</button></div>
+    <div class="seg">${[['all', '全店']].concat(STORES).map(([k, l]) => `<button type="button" data-act="sumStore" data-id="${k}" aria-pressed="${S.sumStore === k}">${l}</button>`).join('')}</div>
+    <section class="card"><div class="card-head"><h3>レッスン日数・レクチャー日数</h3></div>
+    <label class="chk"><input type="checkbox" id="plan" ${S.plan ? 'checked' : ''}>これからの予定も数える</label>
+    ${rows.length ? `<table class="sum"><thead><tr><th>名前</th><th>レッスン日数</th><th>レクチャー日数</th></tr></thead><tbody>
+      ${rows.map(x => `<tr data-act="row" data-id="${x.id}" class="${S.openRow === x.id ? 'open' : ''}"><td>${esc(x.s ? x.s.name : '（不明）')}</td><td>${x.l ? `<b>${x.l}</b> 日` : '—'}</td><td>${x.t ? `<b>${x.t}</b> 日` : '—'}</td></tr>${S.openRow === x.id ? `<tr><td colspan="3" class="det">${det(x.id) || 'なし'}</td></tr>` : ''}`).join('')}
+    </tbody></table>` : '<div class="empty">この月のレッスンはまだありません</div>'}
+    <div class="sub">レッスン日数＝受けた日数、レクチャー日数＝講師をした日数（同じ日に何人教えても1日）。中止は数えません。${S.plan ? '' : '今日までの分だけ数えています。'}名前を押すと内訳が出ます。この画面はオーナーだけに表示されます。</div></section>`;
+}
+
+/* ---- 操作 ---- */
+async function sendReq() {
+  const me = WHO.me, d = S.draft, r = recOf(S.week, me.id);
+  const days = {};
+  weekDays(S.week, d.store).forEach(day => { const v = d.days[day]; if (v && v.on) days[day] = { on: true, t: String(v.t || '').trim(), by: v.by || [], off: !!v.off }; });
+  const body = { week: S.week, staffId: me.id, store: d.store, days, sentAt: r ? r.sentAt : Date.now(), updated: Date.now(), updatedBy: me.name };
+  if (r) body.edited = true;
+  try { await db.doc(`lesson/${S.week}_${me.id}`).set(body); S.dirty = false; toast(r ? '変更しました' : '申請しました'); S.draft = null; render(); }
+  catch (e) { toast('保存できませんでした：' + e.message); }
+}
+async function patchDay(id, day, fn) {
+  const r = S.recs.find(x => x.id === id); if (!r || !r.days || !r.days[day]) return;
+  const v = Object.assign({}, r.days[day]); fn(v);
+  try { await db.doc('lesson/' + id).update(new firebase.firestore.FieldPath('days', day), v); } catch (e) { toast('保存できませんでした：' + e.message); }
+}
+function confirmBox(msg, ok, fn) {
+  const el = $('modal'); el.hidden = false; el.className = 'modal';
+  el.innerHTML = `<div class="card"><div>${esc(msg)}</div><div class="tools" style="justify-content:flex-end;display:flex;gap:8px"><button type="button" class="btn" data-act="mNo">やめる</button><button type="button" class="btn primary" data-act="mYes">${esc(ok)}</button></div></div>`;
+  confirmBox.fn = fn;
+}
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id, day = el.dataset.day;
+  if (a === 'whoSwitch') { S.draft = null; WHO.handle('whoOut', el); window.scrollTo(0, 0); return; }
+  if (await WHO.handle(a, el)) return;
+  const leave = fn => { if (S.tab === 'req' && S.dirty) confirmBox('申請していない変更があります。破棄しますか？', '破棄する', () => { S.draft = null; S.dirty = false; fn(); }); else fn(); };
+  if (a === 'tab') leave(() => { S.tab = id; render(); window.scrollTo(0, 0); });
+  if (a === 'wk') leave(() => { S.week = addD(S.week, +el.dataset.d); S.draft = null; render(); });
+  if (a === 'store') { S.store = id; render(); }
+  if (a === 'dStore') { S.draft.store = id; S.dirty = true; render(); }
+  if (a === 'ox') { const v = S.draft.days[day] || (S.draft.days[day] = {}); v.on = el.dataset.v === '1'; S.dirty = true; render(); if (v.on) { const i = document.querySelector(`input[data-day="${day}"]`); i && i.focus(); } }
+  if (a === 'by') { const v = S.draft.days[day]; v.by = v.by || []; v.by = v.by.includes(id) ? v.by.filter(x => x !== id) : v.by.concat(id); S.dirty = true; render(); }
+  if (a === 'allT') { S.pick[day] = !S.pick[day]; render(); }
+  if (a === 'send') sendReq();
+  if (a === 'cancel') confirmBox('この週の申請を取り消します。', '取り消す', async () => { try { await db.doc(`lesson/${S.week}_${WHO.me.id}`).delete(); S.draft = null; toast('取り消しました'); render(); } catch (e) { toast('取り消せませんでした'); } });
+  if (a === 'take') patchDay(id, day, v => { const me = WHO.me.id; v.by = (v.by || []).includes(me) ? v.by.filter(x => x !== me) : (v.by || []).concat(me); });
+  if (a === 'off') { const r = S.recs.find(x => x.id === id), cur = r && r.days[day] && r.days[day].off; confirmBox(cur ? 'このレッスンを元に戻します。' : 'このレッスンを中止にします（集計に数えません）。', cur ? '戻す' : '中止にする', () => patchDay(id, day, v => { v.off = !cur; })); }
+  if (a === 'mon') { const d = parse(S.month + '-01'); d.setMonth(d.getMonth() + +el.dataset.d); S.month = iso(d).slice(0, 7); S.openRow = ''; render(); }
+  if (a === 'sumStore') { S.sumStore = id; render(); }
+  if (a === 'row') { S.openRow = S.openRow === id ? '' : id; render(); }
+  if (a === 'mNo') $('modal').hidden = true;
+  if (a === 'mYes') { $('modal').hidden = true; confirmBox.fn && confirmBox.fn(); }
+});
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.dataset.day && t.dataset.k === 't' && S.draft) { (S.draft.days[t.dataset.day] ||= { on: true }).t = t.value; if (!S.dirty) { S.dirty = true; const b = document.querySelector('[data-act="send"]'); if (b) { b.disabled = false; b.textContent = '変更を申請する'; } } }
+});
+document.addEventListener('change', ev => { if (ev.target.id === 'plan') { S.plan = ev.target.checked; render(); } });
+document.addEventListener('submit', async ev => {
+  if (ev.target.id !== 'login-form') return; ev.preventDefault();
+  try { await firebase.auth().signInWithEmailAndPassword($('lg-email').value.trim(), $('lg-pass').value); } catch (e) { $('lg-err').textContent = 'メールアドレスかパスワードが違います'; }
+});
+
+/* ---- 接続 ---- */
+function listen() {
+  const typing = () => { const a = document.activeElement; return a && a.matches('input,textarea,select'); };
+  const soft = () => { if (!typing()) render(); };
+  const fail = e => { S.err = '読み込めませんでした：' + e.message; render(); };
+  WHO.init(db, soft);
+  const from = addD(weekOf(today()), -7 * 60);
+  db.collection('lesson').where('week', '>=', from).onSnapshot(s => { S.recs = s.docs.map(d => Object.assign({ id: d.id }, d.data())); S.ready = true; soft(); }, fail);
+  db.doc('shift_conf/main').onSnapshot(s => { S.conf = s.exists ? s.data() : null; S.confReady = true; soft(); }, () => { S.confReady = true; soft(); });
+}
+(function init() {
+  if (typeof firebaseConfig === 'undefined' || !window.firebase) { $('main').innerHTML = '<div class="empty">設定ファイル（config.js）が読み込めません。</div>'; return; }
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  firebase.auth().onAuthStateChanged(u => { S.user = u || null; if (u && !started) { started = true; listen(); } render(); });
+})();
+</script>
+</body>
+</html>
