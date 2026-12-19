@@ -1040,7 +1040,9 @@ const SH = (() => {
         if (lv === 'P' || lv === 'PA' || lv === 'Q') { toast('有給の日です。変えるときは「管理」タブで'); return; }
         const cur = ((mdoc(m) || {}).cells || {})[sid] || {}, v = cur[d] === 'W' ? 'O' : 'W', who = S.staff.find(x => x.id === sid);
         if (useTime(who)) { cellSheet(m, who, d); return; }
-        X.months[m].cells[sid] = Object.assign({}, cur, { [d]: v }); render();
+        X.months[m].cells[sid] = Object.assign({}, cur, { [d]: v });
+        el.className = 'sh-c ' + (v === 'W' ? 'W' : 'O'); el.textContent = v === 'W' ? '出' : '休';
+        X.hold = Date.now();
         await db.doc('shift_month/' + m).update(new firebase.firestore.FieldPath('cells', sid, d), v);
         return;
       }
@@ -1120,7 +1122,9 @@ const SH = (() => {
   function listen(db, soft) {
     const fail = e => { X.err = e.message; soft(); };
     db.doc('shift_conf/main').onSnapshot(d => { X.conf = d.exists ? d.data() : null; X.ready.add('c'); soft(); if (X.cfgStaff) drawStaffSheet(); }, fail);
-    db.collection('shift_month').onSnapshot(q => { X.months = {}; q.docs.forEach(d => X.months[d.id] = d.data()); X.ready.add('m'); soft(); }, fail);
+    db.collection('shift_month').onSnapshot(q => { X.months = {}; q.docs.forEach(d => X.months[d.id] = d.data()); X.ready.add('m');
+      if (S.tab === 'shift' && X.hold && Date.now() - X.hold < 4000) { clearTimeout(X.holdT); X.holdT = setTimeout(() => { X.hold = 0; soft(); }, 4000 - (Date.now() - X.hold)); return; }
+      soft(); }, fail);
     db.collection('shift_req').onSnapshot(q => { X.reqs = q.docs.map(d => Object.assign({ id: d.id }, d.data())); X.ready.add('q'); soft(); }, fail);
   }
   /* サロンアンサーの店舗営業日へ：公開済みの月で、月火以外の日を臨時休業／営業に戻したもの */
