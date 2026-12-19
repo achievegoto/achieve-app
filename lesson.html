@@ -176,6 +176,7 @@ td.c.me .ct { color: inherit; } td.c.off .ct { color: var(--muted); }
 .legend .me::before { background: var(--accent); } .legend .off::before { background: var(--bg); border: 1px solid var(--line); }
 .modal.sheet { place-items: end center; padding: 0; }
 .modal.sheet .card { max-width: 560px; border-radius: 18px 18px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+body.typing nav, body.typing .sendbar { display: none !important; }
 </style>
 </head>
 <body>
@@ -427,7 +428,7 @@ document.addEventListener('click', async ev => {
   if (a === 'wk') leave(() => { S.week = addD(S.week, +el.dataset.d); S.draft = null; render(); });
   if (a === 'store') { S.store = id; render(); }
   if (a === 'dStore') { S.draft.store = id; S.dirty = true; render(); }
-  if (a === 'ox') { const v = S.draft.days[day] || (S.draft.days[day] = {}); v.on = el.dataset.v === '1'; S.dirty = true; render(); if (v.on) { const i = document.querySelector(`input[data-day="${day}"]`); i && i.focus(); } }
+  if (a === 'ox') { const v = S.draft.days[day] || (S.draft.days[day] = {}); v.on = el.dataset.v === '1'; S.dirty = true; render(); }
   if (a === 'by') { const v = S.draft.days[day]; v.by = v.by || []; v.by = v.by.includes(id) ? v.by.filter(x => x !== id) : v.by.concat(id); S.dirty = true; render(); }
   if (a === 'allT') { S.pick[day] = !S.pick[day]; render(); }
   if (a === 'quick') { const v = S.draft.days[day], t = String(v.t || '').trim(); v.t = t.includes(id) ? t.replace(id, '').replace(/\s+/g, ' ').trim() : (t ? t + ' ' : '') + id; S.dirty = true; render(); }
@@ -447,6 +448,8 @@ document.addEventListener('input', ev => {
   const t = ev.target;
   if (t.dataset.day && t.dataset.k === 't' && S.draft) { (S.draft.days[t.dataset.day] ||= { on: true }).t = t.value; if (!S.dirty) { S.dirty = true; const b = document.querySelector('[data-act="send"]'); if (b) { b.disabled = false; b.textContent = '変更を申請する'; } } }
 });
+document.addEventListener('focusin', ev => { if (ev.target.matches('input.field,textarea')) document.body.classList.add('typing'); });
+document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !a.matches('input.field,textarea')) { document.body.classList.remove('typing'); } }, 50));
 document.addEventListener('change', ev => { if (ev.target.id === 'plan') { S.plan = ev.target.checked; render(); } });
 document.addEventListener('submit', async ev => {
   if (ev.target.id !== 'login-form') return; ev.preventDefault();
