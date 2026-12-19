@@ -433,7 +433,9 @@ function render() {
   $('tabs').style.gridTemplateColumns = `repeat(${S.admin ? 5 : 4}, 1fr)`;
   $('tabs').innerHTML = [['punch', '打刻'], ['me', '自分'], ['shift', 'シフト'], ['cal', S.admin ? '休み' : '休みの予定']].concat(S.admin ? [['admin', '管理']] : []).map(([id, l]) => `<button type="button" id="tab-${id}" data-act="tab" data-id="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>${l}${id === 'admin' && n ? `<span class="badge">${n}</span>` : ''}${id === 'shift' && shn ? `<span class="badge">${shn}</span>` : ''}</button>`).join('');
   $('who').innerHTML = WHO.bar() + ' <span class="sw">切替</span>';
+  const keepX = [...document.querySelectorAll('.sh-tw')].map(e => e.scrollLeft), keepY = window.scrollY;
   m.innerHTML = S.tab === 'punch' ? PU.view() : S.tab === 'me' ? meView() : S.tab === 'shift' ? SH.view() : S.tab === 'cal' ? calView() : adminView();
+  document.querySelectorAll('.sh-tw').forEach((e, k) => { if (keepX[k]) e.scrollLeft = keepX[k]; }); if (Math.abs(window.scrollY - keepY) > 1) window.scrollTo(0, keepY);
   WHO.badge(S.admin ? pendingReqs().length : S.reqs.filter(r => r.staffId === S.me && r.status !== 'pending' && r.status !== 'cancelled' && (r.decidedAt || 0) > Number(lsGet('att.seen') || 0)).length);
   if (S.tab === 'me' && !S.admin) lsSet('att.seen', String(Date.now()));
 }
