@@ -714,6 +714,9 @@ document.addEventListener('submit', async ev => {
 const SH = (() => {
   const STORES = [['hair', 'achieve', 'var(--sa)'], ['liss', 'Liss', 'var(--sl)'], ['till', 'till', 'var(--st)']];
   const SN = { hair: 'achieve', liss: 'Liss', till: 'till' };
+  const SNF = Object.assign({ free: '未所属' }, SN);
+  const sk = s => SN[s.store] ? s.store : 'free'; // 店舗なし・所属なしは「未所属」
+  const TSTORES = () => STORES.concat([['free', '未所属', 'var(--muted)']]);
   const TYPES = [['S', 'スタイリスト'], ['A', 'アシスタント'], ['H', '時短社員'], ['P', 'アルバイト'], ['', '対象外']];
   const TS = { S: 'スタイリスト', A: 'アシスタント', H: '時短', P: 'バイト' };
   const DOW = '日月火水木金土', ORDER = { S: 1, A: 2, H: 3, P: 4 };
@@ -745,12 +748,13 @@ const SH = (() => {
   const tShort = t => t ? hm(t.s) + '-' + hm(t.e) : '';
   const tSel = (attrs, v) => `<select class="field sh-ts" ${attrs}>${TIMES.map(x => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('')}</select>`;
   const active = () => S.staff.filter(s => !s.hidden);
-  const shiftStaff = store => active().filter(s => typeOf(s) && SN[s.store] && (!store || s.store === store))
+  const shiftStaff = store => active().filter(s => typeOf(s) && (!store || sk(s) === store))
     .sort((a, b) => (ORDER[typeOf(a)] - ORDER[typeOf(b)]) || ((a.order || 0) - (b.order || 0)));
   const me = () => WHO.me && S.staff.find(s => s.id === WHO.me.id);
   const mdoc = m => X.months[m] || null;
   /* 定休日：曜日（設定）で決まり、祝日でも変わらない。変えられるのはオーナーだけ */
   function isOpen(store, d, doc) {
+    if (store === 'free') return STORES.some(([st]) => isOpen(st, d, doc));
     const ov = doc && doc.open && doc.open[store] ? doc.open[store][d] : undefined;
     if (ov !== undefined) return !!ov;
     return !(conf().closed[store] || []).includes(parse(d).getDay());
@@ -779,7 +783,7 @@ const SH = (() => {
       const t = typeOf(s), rq = reqOf(m, s.id), c = cells[s.id] = {};
       if (useTime(s)) times[s.id] = {};
       for (const d of monthDays(m)) {
-        const open = isOpen(s.store, d, doc), wd = parse(d).getDay();
+        const open = isOpen(sk(s), d, doc), wd = parse(d).getDay();
         if (t === 'S' || t === 'A') c[d] = open ? 'W' : 'O';
         else if (rq) c[d] = (rq.days || []).includes(d) ? 'W' : 'O';
         else if (t === 'H') c[d] = open && baseDays(s).includes(wd) ? 'W' : 'O';
@@ -858,7 +862,7 @@ const SH = (() => {
     const state = !cells ? '<span class="sh-state">未作成</span>' : !pub ? '<span class="sh-state dirty">下書き（未公開）</span>' : dirty ? '<span class="sh-state dirty">未反映の変更あり</span>' : `<span class="sh-state pub">公開中 ${mdt(pub.at)}</span>`;
     const ws = cells ? warnings(m, cells, doc) : [], bad = new Set(ws.filter(w => w.d && w.st).map(w => w.st + w.d)), nb = ws.filter(w => w.lv === 'bad').length;
     const days = monthDays(m);
-    const tables = cells ? STORES.map(([st, sn, c]) => {
+    const tables = cells ? TSTORES().map(([st, sn, c]) => {
       const list = shiftStaff(st); if (!list.length) return '';
       const head = days.map(d => { const w = parse(d).getDay(), op = isOpen(st, d, doc);
         return `<th class="${op ? '' : 'cl'} ${w === 6 ? 'sat' : w === 0 ? 'sun' : ''} ${bad.has(st + d) ? 'bad' : ''}"><button type="button" data-act="shOpenDay" data-st="${st}" data-d="${d}" aria-label="${md(d)}の営業日を切り替え">${parse(d).getDate()}<small>${op ? DOW[w] : '定休'}</small></button></th>`; }).join('');
@@ -880,13 +884,13 @@ const SH = (() => {
     const m = X.subMonth, list = shiftStaff().filter(s => typeOf(s) === 'H' || typeOf(s) === 'P'), dl = lastDay(addM(m, -1)), miss = list.filter(s => !reqOf(m, s.id));
     return `<div class="sh-bar">${nav('subMonth', m)}<span class="sp"></span><span class="sub">締切 ${md(dl)}</span></div>
       <div class="card"><h3>時短社員・アルバイトの出勤日</h3>
-      ${list.length ? `<div>${list.map(s => { const r = reqOf(m, s.id); return `<div class="sh-li"><div><div class="name">${esc(s.name)}</div><div class="sub">${SN[s.store]}・${TS[typeOf(s)]}${r ? `・出勤 ${(r.days || []).length}日` : ''}</div></div>${r ? `<span class="sh-pill done">提出済み ${mdt(r.at)}</span>` : '<span class="sh-pill late">未提出</span>'}</div>`; }).join('')}</div>` : '<div class="sub">時短社員・アルバイトが設定されていません。</div>'}
+      ${list.length ? `<div>${list.map(s => { const r = reqOf(m, s.id); return `<div class="sh-li"><div><div class="name">${esc(s.name)}</div><div class="sub">${SNF[sk(s)]}・${TS[typeOf(s)]}${r ? `・出勤 ${(r.days || []).length}日` : ''}</div></div>${r ? `<span class="sh-pill done">提出済み ${mdt(r.at)}</span>` : '<span class="sh-pill late">未提出</span>'}</div>`; }).join('')}</div>` : '<div class="sub">時短社員・アルバイトが設定されていません。</div>'}
       ${miss.length ? '<button type="button" class="btn" data-act="shNudge">未提出の人への連絡文をコピー（LINE用）</button>' : ''}</div>
       <div class="sub">スタイリスト・アシスタントは定休日が自動で休みになるので、提出はありません。</div>`;
   }
 
   function confView() {
-    const c = conf(), groups = STORES.map(([st, sn]) => [sn, active().filter(s => s.store === st)]).concat([['店舗未設定・所属なし', active().filter(s => !SN[s.store])]]).filter(g => g[1].length);
+    const c = conf(), groups = STORES.map(([st, sn]) => [sn, active().filter(s => s.store === st)]).concat([['未所属', active().filter(s => !SN[s.store])]]).filter(g => g[1].length);
     return `<div class="card"><h3>有給で休める人数（1店舗・1日あたり）</h3>
         ${['S', 'A'].map(t => `<div class="sh-bar"><span style="min-width:110px">${TS[t]}</span><div class="sh-num"><button type="button" data-act="shLim" data-t="${t}" data-n="-1" aria-label="減らす">−</button><b>${c.limit[t]}</b><button type="button" data-act="shLim" data-t="${t}" data-n="1" aria-label="増やす">＋</button></div><span class="sub">人まで</span></div>`).join('')}
         <div class="sub">超える日はシフト表と、有給の承認待ちに警告が出ます。</div></div>
@@ -904,7 +908,7 @@ const SH = (() => {
     const s = S.staff.find(x => x.id === X.cfgStaff); if (!s) { $('sh-sheet').innerHTML = ''; return; }
     const t = typeOf(s), d = baseDays(s);
     $('sh-sheet').innerHTML = `<div class="sheet-bg" data-act="shCloseBg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
-      <h3 id="shT">${esc(s.name)}</h3><div class="sub">${SN[s.store] || '店舗未設定（「管理」のスタッフ一覧で店舗を入れるとシフト表に出ます）'}</div>
+      <h3 id="shT">${esc(s.name)}</h3><div class="sub">${SNF[sk(s)]}</div>
       <div class="sh-seg">${TYPES.map(([k, l]) => `<button type="button" data-act="shSetType" data-t="${k}" aria-pressed="${t === k}">${l}</button>`).join('')}</div>
       ${t === 'H' || t === 'P' ? `<div class="sub">いつも出勤する曜日（提出画面にはじめから入ります）</div><div class="sh-wk">${[...DOW].map((w, i) => `<button type="button" data-act="shSetDay" data-w="${i}" aria-pressed="${d.includes(i)}">${w}</button>`).join('')}</div>
         <div class="sh-seg" style="grid-template-columns:1fr 1fr"><button type="button" data-act="shUseTime" data-v="0" aria-pressed="${!useTime(s)}">日にちだけ提出</button><button type="button" data-act="shUseTime" data-v="1" aria-pressed="${useTime(s)}">時間も提出</button></div>
@@ -925,13 +929,13 @@ const SH = (() => {
     if (!s) return '';
     const t = typeOf(s), doc = mdoc(m), pub = doc && doc.pub;
     const head = `<div class="sh-bar">${nav('myMonth', m)}<span class="sp"></span>${pub ? `<span class="sub">公開 ${mdt(pub.at)}</span>` : ''}</div>`;
-    if (!t || !SN[s.store]) return head + '<div class="card"><div class="sub">シフトの対象になっていません。</div></div>';
+    if (!t) return head + '<div class="card"><div class="sub">シフトの対象になっていません。</div></div>';
     const mine = pub && pub.cells && pub.cells[s.id];
     if (!mine) return head + `<div class="card"><div class="sub">${mLabel(m)}のシフトはまだ公開されていません。</div></div>`;
     let work = 0;
-    const cal = calGrid(m, d => { const [k, l, ts] = cellView(s.id, d, mine[d], ((pub.times || {})[s.id] || {})[d]); if (k.startsWith('W')) work++; const op = isOpen(s.store, d, pub);
+    const cal = calGrid(m, d => { const [k, l, ts] = cellView(s.id, d, mine[d], ((pub.times || {})[s.id] || {})[d]); if (k.startsWith('W')) work++; const op = isOpen(sk(s), d, pub);
       return `<div class="sh-day ${k} ${op ? '' : 'cl'} ${d === today() ? 'today' : ''}"><span class="n">${parse(d).getDate()}</span><span class="v">${ts || (l === '休' && !op ? '定休' : l)}</span></div>`; });
-    return head + `<div class="card"><div class="sh-bar"><h3>${esc(s.name)}さんのシフト</h3><span class="sp"></span><span class="sub">${SN[s.store]}・出勤 ${work}日</span></div>${cal}${legend}<div class="sub">営業時間 9:00〜18:00（土日祝 9:00〜17:30）。有給は「自分」タブから申請します。</div></div>`;
+    return head + `<div class="card"><div class="sh-bar"><h3>${esc(s.name)}さんのシフト</h3><span class="sp"></span><span class="sub">${SNF[sk(s)]}・出勤 ${work}日</span></div>${cal}${legend}<div class="sub">営業時間 9:00〜18:00（土日祝 9:00〜17:30）。有給は「自分」タブから申請します。</div></div>`;
   }
   function reqView() {
     const s = me(), m = X.subMonth, t = typeOf(s), doc = mdoc(m), r = reqOf(m, s.id);
@@ -940,7 +944,7 @@ const SH = (() => {
     const ut = useTime(s); if (ut) X.draft.days.forEach(d => { if (!X.draft.times[d]) X.draft.times[d] = Object.assign({}, X.draft.def); });
     const sel = new Set(X.draft.days), pick = o => JSON.stringify(X.draft.days.slice().sort().map(d => [d, ut ? o[d] : 0]));
     const changed = !r || JSON.stringify([...sel].sort()) !== JSON.stringify([...(r.days || [])].sort()) || (ut && pick(X.draft.times) !== pick(r.times || {}));
-    const cal = calGrid(m, d => { const on = sel.has(d), op = isOpen(s.store, d, doc);
+    const cal = calGrid(m, d => { const on = sel.has(d), op = isOpen(sk(s), d, doc);
       return `<button type="button" class="sh-day ${on ? 'W' : ''} ${op ? '' : 'cl'}" data-act="shPick" data-d="${d}" ${locked ? 'disabled' : ''} aria-pressed="${on}"><span class="n">${parse(d).getDate()}</span><span class="v">${on ? (ut ? tShort(X.draft.times[d]) : '出勤') : op ? '' : '定休'}</span></button>`; });
     const tlist = ut && !locked && sel.size ? `<div class="sh-tl"><b>時間</b>
       <div class="sh-trow"><span class="sub" style="min-width:86px">まとめて</span>${tSel('data-sht="def" data-k="s"', X.draft.def.s)}<span>〜</span>${tSel('data-sht="def" data-k="e"', X.draft.def.e)}</div><div class="sh-trow"><span style="min-width:86px"></span><button type="button" class="btn small" data-act="shAllTime">全部の日に入れる</button></div>
@@ -1049,6 +1053,7 @@ const SH = (() => {
       case 'shOpenDay': {
         const m = X.month, st = el.dataset.st, d = el.dataset.d, now = isOpen(st, d, mdoc(m));
         if (!WHO.isOwner()) { toast('営業日・定休日はオーナーだけが変えられます'); return; }
+        if (st === 'free') { toast('未所属は、3店舗のどこかが営業している日が出勤日になります'); return; }
         ask(`${md(d)} ${SN[st]}`, now ? 'この日を臨時休業（定休日）にします。スタイリスト・アシスタントはこの日が休みになります。' : 'この日を臨時営業にします。スタイリスト・アシスタントはこの日が出勤になります（週の公休が足りるか、警告を見て調整してください）。', now ? '休業にする' : '営業日にする', async () => {
           const upd = [new firebase.firestore.FieldPath('open', st, d), !now];
           shiftStaff(st).filter(s => typeOf(s) === 'S' || typeOf(s) === 'A').forEach(s => upd.push(new firebase.firestore.FieldPath('cells', s.id, d), now ? 'O' : 'W'));
