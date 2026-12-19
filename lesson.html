@@ -137,6 +137,45 @@ table.sum tr[data-act] { cursor: pointer; } table.sum tr.open td { background: v
 .det { font-size: 13px; color: var(--muted); text-align: left !important; line-height: 1.7; }
 .chk { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
 .chk input { width: 18px; height: 18px; }
+.dsel { display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); gap: 8px; }
+.dsel button { border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 8px 0 6px; display: flex; flex-direction: column; align-items: center; line-height: 1.2; color: var(--muted); }
+.dsel small { font-size: 12px; } .dsel b { font-family: var(--font-brand); font-size: 26px; font-weight: 600; } .dsel i { font-style: normal; font-size: 15px; font-weight: 700; }
+.dsel button[aria-pressed="true"] { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.dcard { gap: 10px; border-left: 4px solid var(--good); }
+.lbl2 { font-size: 12px; color: var(--muted); } .lbl2 span { opacity: .8; }
+.chip.q { background: var(--bg); } .chip.q[aria-pressed="true"] { background: var(--accent); }
+.brand small { white-space: nowrap; }
+.sendbar { position: sticky; bottom: calc(56px + env(safe-area-inset-bottom, 0px)); z-index: 8; margin-inline: -16px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--line); padding: 10px 0; }
+.sendbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .sendbar .btn { min-width: 160px; }
+.kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 8px; }
+.kpi div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; line-height: 1.2; }
+.kpi b { font-family: var(--font-brand); font-size: 28px; font-weight: 600; color: var(--accent); } .kpi span { font-size: 11px; color: var(--muted); }
+.kpi .w b { color: var(--warn); } .kpi .m b { color: var(--good); }
+.card.tbl { padding: 10px 8px; }
+.tw { overflow-x: auto; }
+table.mx { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; font-size: 12px; }
+table.mx thead th { font-weight: 700; font-size: 15px; color: var(--ink); padding: 2px 0 6px; text-align: center; line-height: 1.1; }
+table.mx thead th small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+table.mx thead th:first-child { width: 62px; }
+table.mx th.nm { text-align: left; font-size: 13px; font-weight: 700; padding: 0 2px; line-height: 1.2; word-break: break-all; }
+table.mx th.nm small { display: block; font-size: 10px; font-weight: 400; color: var(--warn); }
+tr.gh td { font-size: 12px; font-weight: 700; color: var(--accent); padding: 10px 2px 2px; letter-spacing: .06em; }
+tr.ny th.nm { color: var(--muted); }
+td.c { height: 58px; border-radius: 8px; vertical-align: top; padding: 4px; text-align: left; }
+td.c.x { color: var(--line); text-align: center; vertical-align: middle; font-size: 14px; }
+td.c.na { background: repeating-linear-gradient(135deg, transparent 0 5px, var(--line) 5px 6px); opacity: .5; }
+td.c[data-act] { cursor: pointer; }
+td.c.ok { background: var(--good-soft); color: var(--good); } td.c.need { background: var(--warn-soft); color: var(--warn); }
+td.c.me { background: var(--accent); color: var(--accent-ink); } td.c.off { background: var(--bg); color: var(--muted); text-decoration: line-through; }
+.ct { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700; color: var(--ink); line-height: 1.25; font-size: 11px; word-break: break-all; }
+td.c.me .ct { color: inherit; } td.c.off .ct { color: var(--muted); }
+.cb { display: block; font-size: 10px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--muted); padding: 4px 4px 0; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.legend .ok::before { background: var(--good-soft); border: 1px solid var(--good); } .legend .need::before { background: var(--warn-soft); border: 1px solid var(--warn); }
+.legend .me::before { background: var(--accent); } .legend .off::before { background: var(--bg); border: 1px solid var(--line); }
+.modal.sheet { place-items: end center; padding: 0; }
+.modal.sheet .card { max-width: 560px; border-radius: 18px 18px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 </style>
 </head>
 <body>
@@ -229,6 +268,7 @@ function ensureDraft() {
   S.dirty = false; S.pick = {};
   return S.draft;
 }
+const QUICK = ['カット', 'カラー', 'パーマ', 'セット', '成人式', '着付け', 'シャンプー', 'テスト', 'モデル'];
 function reqView() {
   const me = WHO.me, d = ensureDraft(), r = recOf(S.week, me.id);
   const days = weekDays(S.week, d.store);
@@ -236,25 +276,31 @@ function reqView() {
   const nw = addD(weekOf(today()), 7);
   const late = S.week === nw && !r && parse(today()).getDay() === 0;
   const mine = lecturesFor(me.id, S.week);
+  const prev = recOf(addD(S.week, -7), me.id);
+  const nOn = days.filter(x => d.days[x] && d.days[x].on).length;
   return weekNav()
     + (late ? '<div class="note warn">来週分の申請がまだです（締切は土曜）</div>' : '')
     + (mine.length ? `<section class="card"><h3>あなたが講師のレッスン</h3><div class="ls">${mine.map(x => `<div class="ln${x.v.off ? ' off' : ''}"><div><div class="who2">${md(x.d)}（${dw(x.d)}）${esc(nameOf(x.r.staffId))}<small>${esc(SN[x.r.store] || '')}</small></div><div class="t">${esc(x.v.t || 'レッスン')}</div></div></div>`).join('')}</div></section>` : '')
     + `<section class="card"><div class="card-head"><h3>${esc(me.name)}さんの申請</h3>${r ? `<span class="pill ok">申請済み ${fmtAt(r.sentAt)}${r.edited ? '・編集済み' : ''}</span>` : '<span class="pill need">未申請</span>'}</div>
-    <label class="lbl">勤務店舗<div class="seg">${STORES.map(([k, l]) => `<button type="button" data-act="dStore" data-id="${k}" aria-pressed="${d.store === k}">${l}</button>`).join('')}</div></label>
-    ${days.map(day => {
-      const v = d.days[day] || {}, on = !!v.on, by = v.by || [];
+    <div class="seg">${STORES.map(([k, l]) => `<button type="button" data-act="dStore" data-id="${k}" aria-pressed="${d.store === k}">${l}</button>`).join('')}</div>
+    <div class="sub">レッスンする日を押してください</div>
+    <div class="dsel">${days.map(day => { const on = !!(d.days[day] && d.days[day].on); return `<button type="button" data-act="ox" data-day="${day}" data-v="${on ? 0 : 1}" aria-pressed="${on}"><small>${dw(day)}</small><b>${parse(day).getDate()}</b><i>${on ? '○' : '✕'}</i></button>`; }).join('')}</div>
+    ${!nOn && prev && Object.keys(prev.days || {}).length ? '<button type="button" class="btn small" data-act="copyPrev" style="align-self:flex-start">先週と同じ内容を入れる</button>' : ''}
+    </section>
+    ${days.filter(day => d.days[day] && d.days[day].on).map(day => {
+      const v = d.days[day], by = v.by || [];
       const showAll = S.pick[day];
       const cands = showAll ? staff().filter(s => s.id !== me.id) : teachers.filter(s => s.id !== me.id);
       const extra = by.filter(id => !cands.some(s => s.id === id));
-      return `<div class="dy"><div class="dh"><b>${md(day)}<small>${dw(day)}曜</small></b>
-        <div class="ox"><button type="button" data-act="ox" data-day="${day}" data-v="0" aria-pressed="${!on}" aria-label="${md(day)} なし">✕</button><button type="button" data-act="ox" data-day="${day}" data-v="1" aria-pressed="${on}" aria-label="${md(day)} あり">○</button></div></div>
-        ${on ? `<input class="field" data-day="${day}" data-k="t" value="${esc(v.t || '')}" placeholder="内容（カットレッスン、テスト など）" aria-label="${md(day)}の内容">
-        <div class="sub">講師をお願いしたい人（いなければ選ばなくてOK）</div>
+      return `<section class="card dcard"><div class="dh"><b>${md(day)}<small>${dw(day)}曜</small></b><button type="button" class="btn small ghost" data-act="ox" data-day="${day}" data-v="0">✕ なしにする</button></div>
+        <input class="field" data-day="${day}" data-k="t" value="${esc(v.t || '')}" placeholder="内容（自由に入力）" aria-label="${md(day)}の内容">
+        <div class="chips">${QUICK.map(q => `<button type="button" class="chip sm q" data-act="quick" data-day="${day}" data-id="${q}" aria-pressed="${String(v.t || '').includes(q)}">${q}</button>`).join('')}</div>
+        <div class="lbl2">講師をお願いしたい人<span>（なしでもOK）</span></div>
         <div class="chips">${cands.concat(extra.map(staffOf).filter(Boolean)).map(s => `<button type="button" class="chip sm" data-act="by" data-day="${day}" data-id="${s.id}" aria-pressed="${by.includes(s.id)}">${esc(s.name)}</button>`).join('')}
-        <button type="button" class="chip sm" data-act="allT" data-day="${day}" style="border-style:dashed">${showAll ? '講師候補だけ' : 'ほかの人'}</button></div>` : ''}</div>`;
+        <button type="button" class="chip sm" data-act="allT" data-day="${day}" style="border-style:dashed">${showAll ? '講師候補だけ' : 'ほかの人'}</button></div></section>`;
     }).join('')}
-    <button type="button" class="btn primary" data-act="send" ${r && !S.dirty ? 'disabled' : ''}>${r ? (S.dirty ? '変更を申請する' : '申請済み') : '申請する'}</button>
-    ${r ? '<button type="button" class="btn small danger" data-act="cancel" style="align-self:flex-start">この週の申請を取り消す</button>' : ''}</section>`;
+    <div class="sendbar"><div class="wrap"><span class="st">${nOn ? `○ ${nOn}日` : 'レッスンなし（全部 ✕）'}</span><button type="button" class="btn primary" data-act="send" ${r && !S.dirty ? 'disabled' : ''}>${r ? (S.dirty ? '変更を申請する' : '申請済み') : '申請する'}</button></div></div>
+    ${r ? '<button type="button" class="btn small ghost danger" data-act="cancel" style="align-self:flex-start">この週の申請を取り消す</button>' : ''}`;
 }
 function fmtAt(t) { if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}`; }
 function lecturesFor(id, w) {
@@ -263,34 +309,52 @@ function lecturesFor(id, w) {
   return out.sort((a, b) => a.d < b.d ? -1 : 1);
 }
 
-/* レッスン表（店舗別・全店） */
+/* レッスン表（店舗別・全店）：人×曜日の表 */
 function tableView() {
   const all = S.store === 'all';
-  const recs = S.recs.filter(r => r.week === S.week && (all || r.store === S.store));
   const days = weekDays(S.week, all ? '' : S.store);
-  const admin = WHO.isAdmin(), me = WHO.me;
-  const learners = staff().filter(s => isLearner(s) && (all || s.store === S.store));
-  const notYet = learners.filter(s => !S.recs.some(r => r.week === S.week && r.staffId === s.id));
-  const nothing = recs.filter(r => !Object.values(r.days || {}).some(v => v && v.on));
-  let total = 0;
-  const body = days.map(day => {
-    const ls = recs.map(r => ({ r, v: (r.days || {})[day] })).filter(x => x.v && x.v.on).sort((a, b) => (a.r.store + nameOf(a.r.staffId)).localeCompare(b.r.store + nameOf(b.r.staffId), 'ja'));
-    total += ls.filter(x => !x.v.off).length;
-    return `<div class="dy"><div class="dh"><b>${md(day)}<small>${dw(day)}曜</small></b><span class="st">${ls.filter(x => !x.v.off).length}人</span></div>
-      ${ls.length ? `<div class="ls">${ls.map(({ r, v }) => {
-        const by = v.by || [], mineT = by.includes(me.id), self = r.staffId === me.id;
-        return `<div class="ln${v.off ? ' off' : ''}"><div><div class="who2">${esc(nameOf(r.staffId))}${all ? `<small>${esc(SN[r.store] || '')}</small>` : ''}</div>
-          <div class="t">${esc(v.t || 'レッスン')}${v.off ? ' <span class="pill off">中止</span>' : ''}</div>
-          <div class="by">${by.length ? '講師：' + by.map(id => esc(nameOf(id))).join('・') : '<span class="pill need">講師未定</span>'}</div></div>
-          <div class="acts">${!self && !v.off && canTeach(me) ? `<button type="button" class="btn small ${mineT ? 'on' : ''}" data-act="take" data-id="${r.id}" data-day="${day}">${mineT ? '担当中' : '担当する'}</button>` : ''}
-          ${admin || self ? `<button type="button" class="btn small ghost" data-act="off" data-id="${r.id}" data-day="${day}">${v.off ? '中止を戻す' : '中止'}</button>` : ''}</div></div>`;
-      }).join('')}</div>` : '<div class="st">なし</div>'}</div>`;
-  }).join('');
+  const me = WHO.me;
+  const wr = S.recs.filter(r => r.week === S.week);
+  const groups = (all ? STORES : STORES.filter(s => s[0] === S.store)).map(([k, l]) => {
+    const recs = wr.filter(r => r.store === k);
+    const ids = recs.map(r => r.staffId);
+    const notYet = staff().filter(s => isLearner(s) && s.store === k && !wr.some(r => r.staffId === s.id));
+    const rows = recs.sort((a, b) => ((staffOf(a.staffId) || {}).order || 0) - ((staffOf(b.staffId) || {}).order || 0)).map(r => ({ id: r.staffId, r }))
+      .concat(notYet.map(s => ({ id: s.id, r: null })));
+    return { k, l, rows, ids };
+  }).filter(g => g.rows.length || !all);
+  let total = 0, noT = 0, mineN = 0, nNot = 0;
+  wr.filter(r => all || r.store === S.store).forEach(r => Object.values(r.days || {}).forEach(v => { if (v && v.on && !v.off) { total++; if (!(v.by || []).length) noT++; if ((v.by || []).includes(me.id)) mineN++; } }));
+  groups.forEach(g => g.rows.forEach(x => { if (!x.r) nNot++; }));
+  const cell = (x, day) => {
+    if (!x.r) return '<td class="c na"></td>';
+    const v = (x.r.days || {})[day];
+    if (!v || !v.on) return '<td class="c x">✕</td>';
+    const by = v.by || [], cls = v.off ? 'off' : by.includes(me.id) ? 'me' : by.length ? 'ok' : 'need';
+    return `<td class="c ${cls}" data-act="cell" data-id="${x.r.id}" data-day="${day}"><span class="ct">${esc(v.t || '○')}</span><span class="cb">${v.off ? '中止' : by.length ? by.map(id => esc(nameOf(id))).join('・') : '講師未定'}</span></td>`;
+  };
   return weekNav()
     + `<div class="seg">${STORES.concat([['all', '全店']]).map(([k, l]) => `<button type="button" data-act="store" data-id="${k}" aria-pressed="${S.store === k}">${l}</button>`).join('')}</div>`
-    + `<section class="card"><div class="card-head"><h3>${all ? '全店' : esc(SN[S.store])}のレッスン</h3><span class="st">のべ${total}件</span></div>${body}</section>`
-    + (notYet.length ? `<section class="card"><h3>未申請（${notYet.length}人）</h3><div class="chips">${notYet.map(s => `<span class="chip sm">${esc(s.name)}${all ? `<small class="st"> ${esc(SN[s.store] || '')}</small>` : ''}</span>`).join('')}</div><div class="sub">締切は毎週土曜です。</div></section>` : '')
-    + (nothing.length ? `<section class="card"><h3>この週はレッスンなし</h3><div class="chips">${nothing.map(r => `<span class="chip sm">${esc(nameOf(r.staffId))}</span>`).join('')}</div></section>` : '');
+    + `<div class="kpi"><div><b>${total}</b><span>レッスン</span></div><div class="${noT ? 'w' : ''}"><b>${noT}</b><span>講師未定</span></div><div class="${nNot ? 'w' : ''}"><b>${nNot}</b><span>未申請</span></div>${canTeach(me) ? `<div class="m"><b>${mineN}</b><span>自分が講師</span></div>` : ''}</div>`
+    + `<section class="card tbl"><div class="tw"><table class="mx"><thead><tr><th></th>${days.map(d => `<th><small>${dw(d)}</small>${parse(d).getDate()}</th>`).join('')}</tr></thead>
+      ${groups.map(g => `<tbody>${all ? `<tr class="gh"><td colspan="${days.length + 1}">${esc(g.l)}</td></tr>` : ''}
+        ${g.rows.length ? g.rows.map(x => `<tr${x.r ? '' : ' class="ny"'}><th class="nm">${esc(nameOf(x.id))}${x.r ? '' : '<small>未申請</small>'}</th>${days.map(d => cell(x, d)).join('')}</tr>`).join('') : `<tr><td colspan="${days.length + 1}" class="st" style="padding:14px">まだ申請がありません</td></tr>`}</tbody>`).join('')}
+      </table></div>
+      <div class="legend"><span class="ok">講師決定</span><span class="need">講師未定</span>${canTeach(me) ? '<span class="me">自分が講師</span>' : ''}<span class="off">中止</span></div>
+      <div class="sub">マスを押すと詳しく見られます。${canTeach(me) ? '講師を引き受けるときは「担当する」。' : ''}締切は毎週土曜です。</div></section>`;
+}
+function cellSheet(id, day) {
+  const r = S.recs.find(x => x.id === id); if (!r) return;
+  const v = (r.days || {})[day]; if (!v) return;
+  const me = WHO.me, by = v.by || [], self = r.staffId === me.id, mineT = by.includes(me.id);
+  const el = $('modal'); el.hidden = false; el.className = 'modal sheet';
+  el.innerHTML = `<div class="card"><div class="dh"><b>${md(day)}<small>${dw(day)}曜</small></b><span class="st">${esc(SN[r.store] || '')}</span></div>
+    <div><div class="who2" style="font-weight:700;font-size:18px">${esc(nameOf(r.staffId))}</div><div style="font-size:16px">${esc(v.t || 'レッスン')}${v.off ? ' <span class="pill off">中止</span>' : ''}</div>
+    <div class="st" style="margin-top:4px">講師：${by.length ? by.map(x => esc(nameOf(x))).join('・') : '未定'}</div></div>
+    <div class="tools" style="display:flex;gap:8px;flex-wrap:wrap">
+      ${!self && !v.off && canTeach(me) ? `<button type="button" class="btn ${mineT ? '' : 'primary'}" data-act="take" data-id="${id}" data-day="${day}">${mineT ? '担当をやめる' : '担当する'}</button>` : ''}
+      ${WHO.isAdmin() || self ? `<button type="button" class="btn danger" data-act="off" data-id="${id}" data-day="${day}">${v.off ? '中止を戻す' : '中止にする'}</button>` : ''}
+      <button type="button" class="btn" data-act="mNo" style="margin-left:auto">閉じる</button></div></div>`;
 }
 
 /* 集計（オーナーだけ） */
@@ -353,6 +417,7 @@ function confirmBox(msg, ok, fn) {
   confirmBox.fn = fn;
 }
 document.addEventListener('click', async ev => {
+  if (ev.target.id === 'modal') { $('modal').hidden = true; return; }
   const el = ev.target.closest('[data-act]'); if (!el) return;
   const a = el.dataset.act, id = el.dataset.id, day = el.dataset.day;
   if (a === 'whoSwitch') { S.draft = null; WHO.handle('whoOut', el); window.scrollTo(0, 0); return; }
@@ -365,10 +430,13 @@ document.addEventListener('click', async ev => {
   if (a === 'ox') { const v = S.draft.days[day] || (S.draft.days[day] = {}); v.on = el.dataset.v === '1'; S.dirty = true; render(); if (v.on) { const i = document.querySelector(`input[data-day="${day}"]`); i && i.focus(); } }
   if (a === 'by') { const v = S.draft.days[day]; v.by = v.by || []; v.by = v.by.includes(id) ? v.by.filter(x => x !== id) : v.by.concat(id); S.dirty = true; render(); }
   if (a === 'allT') { S.pick[day] = !S.pick[day]; render(); }
+  if (a === 'quick') { const v = S.draft.days[day], t = String(v.t || '').trim(); v.t = t.includes(id) ? t.replace(id, '').replace(/\s+/g, ' ').trim() : (t ? t + ' ' : '') + id; S.dirty = true; render(); }
+  if (a === 'copyPrev') { const p = recOf(addD(S.week, -7), WHO.me.id); weekDays(S.week, S.draft.store).forEach(day => { const v = p.days[addD(day, -7)]; if (v && v.on) S.draft.days[day] = { on: true, t: v.t || '', by: (v.by || []).slice() }; }); S.dirty = true; render(); }
+  if (a === 'cell') cellSheet(id, day);
   if (a === 'send') sendReq();
   if (a === 'cancel') confirmBox('この週の申請を取り消します。', '取り消す', async () => { try { await db.doc(`lesson/${S.week}_${WHO.me.id}`).delete(); S.draft = null; toast('取り消しました'); render(); } catch (e) { toast('取り消せませんでした'); } });
-  if (a === 'take') patchDay(id, day, v => { const me = WHO.me.id; v.by = (v.by || []).includes(me) ? v.by.filter(x => x !== me) : (v.by || []).concat(me); });
-  if (a === 'off') { const r = S.recs.find(x => x.id === id), cur = r && r.days[day] && r.days[day].off; confirmBox(cur ? 'このレッスンを元に戻します。' : 'このレッスンを中止にします（集計に数えません）。', cur ? '戻す' : '中止にする', () => patchDay(id, day, v => { v.off = !cur; })); }
+  if (a === 'take') { $('modal').hidden = true; } if (a === 'take') patchDay(id, day, v => { const me = WHO.me.id; v.by = (v.by || []).includes(me) ? v.by.filter(x => x !== me) : (v.by || []).concat(me); });
+  if (a === 'off') { $('modal').hidden = true; const r = S.recs.find(x => x.id === id), cur = r && r.days[day] && r.days[day].off; confirmBox(cur ? 'このレッスンを元に戻します。' : 'このレッスンを中止にします（集計に数えません）。', cur ? '戻す' : '中止にする', () => patchDay(id, day, v => { v.off = !cur; })); }
   if (a === 'mon') { const d = parse(S.month + '-01'); d.setMonth(d.getMonth() + +el.dataset.d); S.month = iso(d).slice(0, 7); S.openRow = ''; render(); }
   if (a === 'sumStore') { S.sumStore = id; render(); }
   if (a === 'row') { S.openRow = S.openRow === id ? '' : id; render(); }
