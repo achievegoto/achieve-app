@@ -298,7 +298,7 @@ table.sh-g thead th.sat small { color: #3b6db3; } table.sh-g thead th.sun small 
 table.sh-g th.nm { position: sticky; left: 0; z-index: 2; background: var(--surface); text-align: left; padding: 0 8px; min-width: 92px; max-width: 110px; font: 500 13px/1.25 var(--font-body); border-right: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 table.sh-g th.nm small { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
 table.sh-g .cl { background: var(--off); }
-.sh-c { display: block; width: 34px; height: 38px; border: 0; background: none; font-size: 13px; font-weight: 500; padding: 0; color: var(--ink); }
+.sh-c { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; display: block; width: 34px; height: 38px; border: 0; background: none; font-size: 13px; font-weight: 500; padding: 0; color: var(--ink); }
 .sh-c.O { color: var(--muted); background: var(--off); font-weight: 400; }
 .sh-c.P { background: var(--paid); color: var(--paid-ink); }
 .sh-c.Q { background: var(--pend); color: var(--warn); }
@@ -871,7 +871,7 @@ const SH = (() => {
         <button type="button" class="btn primary" data-act="shPublish" ${cells && dirty ? '' : 'disabled'}>本番反映</button></div>
       ${cells ? (ws.length ? `<details ${nb ? 'open' : ''} class="card"><summary><h3>${nb ? `ルールを守れていない所が ${nb} 件` : '確認事項'}${ws.length > nb ? `<span class="sub">　ほか${ws.length - nb}件</span>` : ''}</h3></summary><ul class="sh-warns">${ws.map(w => `<li class="${w.lv === 'info' ? 'info' : ''}">${esc(w.msg)}</li>`).join('')}</ul></details>` : '<div class="sh-ok">ルールはすべて守れています。</div>') : `<div class="card"><div class="sub">${mLabel(m)}のシフトはまだありません。「自動作成」を押すと、定休日・時短/アルバイトの提出・有給から表を作ります。</div></div>`}
       ${tables}
-      ${cells ? legend + '<div class="sub">' + (WHO.isOwner() ? 'マスを押すと、出勤・休み・有給・半休・欠勤・遅刻・早退を選べます（承認なしで記録になります）。' : 'マスを押すと 出⇔休 が切り替わります（自動で保存）。') + '日付を押すと、その店のその日を営業日⇔定休日に切り替えます。スタッフに見えるのは「本番反映」を押した時点の表です。</div>' : ''}`;
+      ${cells ? legend + '<div class="sub">' + (WHO.isOwner() ? 'マスを押すと 出⇔休 が切り替わります。長押しすると、有給・半休・欠勤・遅刻・早退も選べます（承認なしで記録になります）。' : 'マスを押すと 出⇔休 が切り替わります（自動で保存）。') + '日付を押すと、その店のその日を営業日⇔定休日に切り替えます。スタッフに見えるのは「本番反映」を押した時点の表です。</div>' : ''}`;
   }
 
   function subView() {
@@ -1033,7 +1033,8 @@ const SH = (() => {
       }
       case 'shCell': {
         const m = X.month, sid = el.dataset.s, d = el.dataset.d, lv = leaveOn(sid, d);
-        if (WHO.isOwner()) { ownerSheet(m, sid, d); return; }
+        if (X.lpFired) { X.lpFired = false; return; }
+        if (WHO.isOwner() && (lv || S.recs.some(x => x.staffId === sid && x.date === d && ['absent', 'late', 'early'].includes(x.type)))) { ownerSheet(m, sid, d); return; }
         if (lv === 'P' || lv === 'PA' || lv === 'Q') { toast('有給の日です。変えるときは「管理」タブで'); return; }
         const cur = ((mdoc(m) || {}).cells || {})[sid] || {}, v = cur[d] === 'W' ? 'O' : 'W', who = S.staff.find(x => x.id === sid);
         if (useTime(who)) { cellSheet(m, who, d); return; }
@@ -1097,6 +1098,17 @@ const SH = (() => {
     const el = ev.target.closest('[data-act^="sh"]'); if (!el) return;
     try { await act(el.dataset.act, el, ev); } catch (e) { toast('保存できませんでした：' + e.message); }
   });
+  /* オーナー：マスの長押しで細かく選ぶ */
+  let lpT = null;
+  const lpClear = () => { clearTimeout(lpT); lpT = null; };
+  document.addEventListener('pointerdown', ev => {
+    const el = ev.target.closest('.sh-c[data-act="shCell"]'); if (!el || !WHO.isOwner()) return;
+    lpClear(); X.lpFired = false;
+    lpT = setTimeout(() => { X.lpFired = true; if (navigator.vibrate) navigator.vibrate(15); ownerSheet(X.month, el.dataset.s, el.dataset.d); }, 450);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, lpClear, true));
+  document.addEventListener('scroll', lpClear, true);
+  document.addEventListener('contextmenu', ev => { if (ev.target.closest('.sh-c')) ev.preventDefault(); });
   document.addEventListener('change', async ev => {
     const t = ev.target;
     if (t.dataset.sht && X.draft) { const k = t.dataset.k; if (t.dataset.sht === 'def') X.draft.def[k] = t.value; else X.draft.times[t.dataset.sht][k] = t.value; t.blur(); render(); return; }
