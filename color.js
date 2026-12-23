@@ -47,6 +47,7 @@ const sh = () => S.kb.shades;
 function pickShade(hue, lv, o = {}) {
   let c = sh().filter(s => s.h === hue && !s.basic && !s.creative && !s.light && (o.gray ? s.gray : !s.gray) && (o.low ? s.lowAlk : !s.lowAlk || o.allowLow) && s.lv > 0);
   if (o.brand) { const b = c.filter(s => s.b === o.brand); if (b.length) c = b; }
+  if (o.max) { const m = c.filter(s => s.lv <= o.max); if (m.length) c = m; }
   if (o.warm !== undefined && hue === 'ブラウン') { const w = c.filter(s => o.warm ? s.warm : s.cool); if (w.length) c = w; }
   if (!c.length) return null;
   const pref = o.pref && o.pref !== 'auto' ? o.pref : '';
@@ -160,7 +161,7 @@ function zonePlan(zone, cur, t) {
       if (c && c.name !== main.name) lines.push(line(c, 1, `補色（${under === '緑' ? '赤味' : 'オレンジ味'}をおさえる）`));
     }
     if (S.con.includes('fade') && hue !== 'ブラウン') {
-      const br = pickShade('ブラウン', Math.max(3, main.lv - 1), { warm: !COOL.includes(hue) });
+      const br = pickShade('ブラウン', Math.max(3, main.lv - 1), { warm: !COOL.includes(hue), max: main.lv - 1 });
       if (br) { lines[0].part = Math.max(lines[0].part, 3); lines.push(line(br, 1, '-1Lvのブラウン（色持ち）')); }
     }
     if (S.con.includes('yellow') && zone !== 'root' && !['紫', 'ブラウン'].includes(hue)) {
