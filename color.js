@@ -11,7 +11,7 @@ const HUES = ['ブラウン', 'ベージュ', 'グレー', 'シルバー', '青'
 const HUE_C = { 'ブラウン': '#7a5236', 'ベージュ': '#c9a77f', 'グレー': '#8f8d8a', 'シルバー': '#c4c6cb', '青': '#4d6f96', '緑': '#6f7f52', '紫': '#7b5a8c', 'ピンク': '#c27a8e', '赤': '#a3343a', '橙': '#c9733a', '黄': '#c9a640', 'クリア': '#e9e6df', 'ダーク': '#2a2522' };
 const COOL = ['青', '緑', '紫', 'グレー', 'シルバー'], WARM = ['ピンク', '赤', '橙', '黄'];
 const BRAND_PREF = [['auto', 'おまかせ'], ['addicty', 'アディクシー'], ['ordeve', 'オルディーブ'], ['villa', 'ヴィラロドラ'], ['enog', 'ENOG']];
-const init0 = () => ({ imp: [], skin: '', eye: '', root: 5, mid: 5, ends: 5, gray: 0, mel: '', elas: 'normal', dmg: false, heat: false, residue: false, oily: false, t: 0, hue: '', brand: 'auto', con: [], view: 'pick' });
+const init0 = () => ({ imp: [], skin: '', eye: '', root: 5, mid: 5, ends: 5, gray: 0, mel: '', elas: 'normal', dmg: false, heat: false, residue: false, oily: false, t: 0, hue: '', brand: 'auto', con: [], view: 'pick', impOpen: false });
 const S = Object.assign({ user: undefined, kb: null, err: '', tab: 'r', dirty: false }, init0());
 
 /* ---------- 印象 → 明るさ×色味の候補 ---------- */
@@ -239,28 +239,29 @@ function loginView() {
 function pickView() {
   const sug = suggestions();
   const wordsHtml = impWords().map(w => `<button type="button" class="chip" data-act="pick" data-k="imp" data-id="${esc(w)}" aria-pressed="${S.imp.includes(w)}">${esc(w)}</button>`).join('');
-  return `
-  <section class="card"><div class="step-t"><i>1</i>なりたい印象</div>
-    <div class="sub">お客さまの言葉に近いものを選ぶと、明るさと色味の候補が出ます。</div>
+  const impBox = `<details class="impbox"${S.imp.length || S.impOpen ? ' open' : ''}><summary data-act="impOpen">なりたい印象から決める（任意）</summary><div class="impin"><div class="sub">お客さまの言葉に近いものを選ぶと、明るさと色味の候補が出ます。</div>
     <div class="chips">${wordsHtml}</div>
     <div class="row2"><label class="lbl">肌（ファンデーション）<select data-chg="skin"><option value="">わからない</option><option value="yellow"${S.skin === 'yellow' ? ' selected' : ''}>オークル系（イエローベース）</option><option value="blue"${S.skin === 'blue' ? ' selected' : ''}>ピンク系（ブルーベース）</option></select></label>
     <label class="lbl">瞳の明るさ<select data-chg="eye"><option value="">—</option>${lvOpts(S.eye, 3, 12)}</select></label></div>
     ${sug.length ? `<div class="sug">${sug.map(o => { const t = bandTarget(o.lv); const on = Number(S.t) === t && S.hue === o.h.h; return `<button type="button" data-act="sug" data-t="${t}" data-h="${esc(o.h.h)}" aria-pressed="${on}"><span class="sw" style="background:${HUE_C[o.h.h]}"></span><div><b>${t}Lv前後 ・ ${esc(o.h.h)}系</b><span>${esc(o.words.join('・'))} ／ ${esc(o.lv.look)}</span></div></button>`; }).join('')}</div>` : ''}
     ${S.skin ? `<div class="sub">${esc(S.kb.rules.skin)}</div>` : ''}${S.eye ? `<div class="sub">${esc(S.kb.rules.eye)}（瞳${S.eye}Lv → ${Number(S.eye) + 1}〜${Number(S.eye) + 2}Lvがおすすめ）</div>` : ''}
-  </section>
-  <section class="card"><div class="step-t"><i>2</i>今の髪</div>
+  </div></details>`;
+  return `
+  <section class="card"><div class="step-t"><i>1</i>今の髪</div>
     <div class="lvsel"><label>根元（新生部）<select data-chg="root">${lvOpts(S.root)}</select></label><label>中間<select data-chg="mid">${lvOpts(S.mid)}</select></label><label>毛先<select data-chg="ends">${lvOpts(S.ends)}</select></label></div>
     <div class="q"><span>白髪率（根元）</span>${seg('gray', [[0, 'なし'], [10, '10%'], [30, '30%'], [50, '50%'], [70, '70%〜']])}</div>
     <div class="q"><span>メラニン（新生部）</span>${seg('mel', [['', 'わからない'], ['red', '赤系（赤味が出やすい）'], ['yellow', '黄系（褪色が早い）']])}</div>
     <div class="q"><span>弾力</span>${seg('elas', [['hard', '硬い'], ['normal', '普通'], ['soft', 'やわらかい']])}</div>
     <div class="chips">${[['dmg', 'ダメージ大（根元と毛先の差3Lv以上）'], ['heat', '熱ダメージ（縮毛矯正・アイロン）'], ['residue', '毛先に暗い残留色素'], ['oily', '油分が多い']].map(([k, l]) => `<button type="button" class="chip" data-act="flag" data-k="${k}" aria-pressed="${!!S[k]}">${l}</button>`).join('')}</div>
   </section>
-  <section class="card"><div class="step-t"><i>3</i>仕上がり</div>
+  <section class="card"><div class="step-t"><i>2</i>仕上がり</div>
+    <div class="sub">明るさと色味を選ぶだけでレシピが出ます。迷ったら下の「なりたい印象から決める」を開いてください。</div>
     <div class="row2"><label class="lbl">明るさ<select data-chg="t"><option value="0">選ぶ</option>${lvOpts(S.t, 4, 19)}</select></label>
     <label class="lbl">ブランド<select data-chg="brand">${BRAND_PREF.map(([v, l]) => `<option value="${v}"${S.brand === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
     <div class="chips">${HUES.map(h => `<button type="button" class="chip" data-act="set" data-k="hue" data-id="${esc(h)}" aria-pressed="${S.hue === h}" style="${S.hue === h ? '' : `border-left:6px solid ${HUE_C[h]}`}">${esc(h)}</button>`).join('')}</div>
+      ${impBox}
   </section>
-  <section class="card"><div class="step-t"><i>4</i>要望・お悩み</div>
+  <section class="card"><div class="step-t"><i>3</i>要望・お悩み（任意）</div>
     <div class="chips">${S.kb.concerns.map(c => `<button type="button" class="chip" data-act="pick" data-k="con" data-id="${c.id}" aria-pressed="${S.con.includes(c.id)}">${esc(c.label)}</button>`).join('')}</div>
   </section>
   <button type="button" class="btn primary" data-act="go" ${Number(S.t) && S.hue ? '' : 'disabled'} style="padding:14px;font-size:16px;border-radius:12px">${Number(S.t) && S.hue ? `${S.t}Lv・${esc(S.hue)}系のレシピを出す` : '明るさと色味を選んでください'}</button>`;
@@ -300,6 +301,7 @@ function masterView() {
 document.addEventListener('click', async ev => {
   const el = ev.target.closest('[data-act]'); if (!el) return;
   const { act, id, k } = el.dataset;
+  if (act === 'impOpen') { S.impOpen = !el.closest('details').open; return; }
   if (act === 'tab') { S.tab = id; render(); window.scrollTo(0, 0); return; }
   if (act === 'set') { S[k] = /^\d+$/.test(id) && k !== 'hue' ? Number(id) : id; keep(); return; }
   if (act === 'flag') { S[k] = !S[k]; keep(); return; }
