@@ -64,7 +64,7 @@ function downPick(hue, cur, t, pref, o = {}) {
     if (best && pref && pref !== 'auto' && best.s.b === pref) break;
     const tbl = B(b).down; if (!tbl) continue;
     for (const [lvS, dn] of Object.entries(tbl)) {
-      const lv = Number(lvS); const s = sh().find(x => x.b === b && x.h === hue && x.lv === lv && !x.gray && !x.basic && !x.lowAlk);
+      const lv = Number(lvS); const s = sh().find(x => x.b === b && x.h === hue && x.lv === lv && !x.gray && !x.basic && !x.lowAlk && (hue !== 'ブラウン' || o.warm === undefined || (o.warm ? x.warm : x.cool)));
       if (!s) continue;
       const err = Math.abs(dn - want) + (s.ok ? 0 : 0.6) + (b === pref ? -0.3 : brandRank(b) * 0.05);
       if (!best || err < best.err) best = { s, dn, err, fin: cur - dn };
@@ -89,14 +89,16 @@ function timeOf(lines) {
 const line = (s, part, note) => ({ s, part, note });
 function zonePlan(zone, cur, t) {
   const R = S.kb.rules, P = { zone, cur, t, steps: [], tips: [] };
-  const hue = S.hue || 'ブラウン', warm = WARM.includes(hue) || hue === 'ブラウン' && S.mel !== 'yellow', pref = S.brand;
+  const hue = S.hue || 'ブラウン', pref = S.brand;
+  // ブラウンは、赤味を出したくない・赤系メラニンなら黄緑を含むCB系、それ以外は赤紫を含むNB系
+  const warmB = !(S.con.includes('red_ng') || S.mel === 'red');
   const gray = zone === 'root' ? S.gray : (S.gray >= 30 && zone !== 'root' ? 10 : 0);
   let lines = [], mode = 'up';
   if (zone === 'root' && S.gray >= 10) {
     // 白髪：クリスタル（白髪率で仕上がりが明るくなる分を引いて選ぶ）
     const adj = (B('crystal').gray || {})[S.gray] ?? 0;
     const lv = Math.max(3, Math.min(9, Math.round(t - adj)));
-    const g = pickShade('ブラウン', lv, { gray: true, warm: !COOL.includes(hue) }) || pickShade('ブラウン', lv, { gray: true });
+    const g = pickShade('ブラウン', lv, { gray: true, warm: !COOL.includes(hue) && warmB }) || pickShade('ブラウン', lv, { gray: true });
     if (g) {
       if (hue === 'ブラウン') lines.push(line(g, 1));
       else {
@@ -122,7 +124,7 @@ function zonePlan(zone, cur, t) {
       P.tips.push(R.comp); P.tips.push(R.tonerPick); mode = 'toner';
       P.fin = t;
     } else {
-      const s = pickShade(hue, t, { pref });
+      const s = pickShade(hue, t, { pref, warm: warmB });
       if (s) { lines.push(line(s, 1)); P.fin = Math.min(13, s.lv); }
       if (zone === 'root' && (S.mel === 'red' || S.elas === 'hard')) { const hi = pickShade(hue, t + 2, { pref }) || pickShade('ブラウン', t + 2); if (hi && s && hi.name !== s.name) { lines[0].part = 3; lines.push(line(hi, 1, '明るくなりにくい分')); } P.tips.push(S.mel === 'red' ? R.redMel : R.hard); }
       if (zone === 'root' && (S.mel === 'yellow' || S.elas === 'soft')) { P.tips.push(S.mel === 'yellow' ? R.yelMel : R.soft); }
@@ -143,9 +145,9 @@ function zonePlan(zone, cur, t) {
       if (lo) { lines.push(line(lo, 1, '低アルカリ')); P.fin = Math.max(t, cur - 3); }
     }
     if (!lines.length) {
-      const d = downPick(hue, cur, t, pref);
+      const d = downPick(hue, cur, t, pref, { warm: hue === 'ブラウン' ? warmB : undefined }) || downPick(hue, cur, t, pref);
       if (d) { lines.push(line(d.s, 1)); P.fin = d.fin; }
-      else { const s = pickShade(hue, t, { pref }); if (s) { lines.push(line(s, 1)); P.fin = t; } }
+      else { const s = pickShade(hue, t, { pref, warm: warmB }); if (s) { lines.push(line(s, 1)); P.fin = t; } }
     }
     if (cur >= 16 && !COOL.includes(hue)) { const br = pickShade('ブラウン', Math.max(5, t - 1), { warm: true }); if (br && lines[0] && br.name !== lines[0].s.name) { lines[0].part = 1; lines.push(line(br, cur >= 18 ? 3 : 1, '茶を補う（アンダー対策）')); P.fixed = true; } }
     if (cur - t < 0.5) P.tips.push('明るさは今のまま：色味だけ入れる。低アルカリ（ペールライン）や3%で');
@@ -153,7 +155,7 @@ function zonePlan(zone, cur, t) {
   // 要望・お悩みでミックスを足す
   const main = lines[0] && lines[0].s;
   if (main && !main.gray) {
-    if (S.con.includes('red_ng') && !['青', '緑', 'シルバー', 'グレー'].includes(hue)) {
+    if (S.con.includes('red_ng') && !['青', '緑', 'シルバー', 'グレー', 'ブラウン'].includes(hue)) {
       const under = (P.fin ?? t) <= 10 ? '緑' : '青', c = pickShade(under, main.lv, { pref }) || pickShade('青', main.lv);
       if (c && c.name !== main.name) lines.push(line(c, 1, `補色（${under === '緑' ? '赤味' : 'オレンジ味'}をおさえる）`));
     }
