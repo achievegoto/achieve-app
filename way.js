@@ -297,8 +297,18 @@ function homeView() {
     <div class="wide">
       <button type="button" class="wtile" data-act="tab" data-id="mtg" style="--c:${CC.mtg}"><span class="ti">${svg('mtg')}</span><span class="wt"><b>MTG議事録</b><small>${lastM ? '最新 ' + esc(MK[lastM.kind] + '・' + dateL(lastM.date)) : 'まだありません'}</small></span>${svg('chev', 'cv')}</button>
       <button type="button" class="wtile" data-act="tab" data-id="bw" style="--c:${CC.bw}"><span class="ti">${svg('bw')}</span><span class="wt"><b>beauty week</b><small>${ymL(ymNow())}・${esc(SN[S.bwStore])} ${avg ? '平均 ' + f1(avg) : '未採点'}</small></span>${svg('chev', 'cv')}</button>
-    </div>`;
+    </div>
+    <div class="h2"><span>アプリ</span></div>
+    <div class="apps">${APPS.map(([u, e, l, c, x]) => `<a class="app" href="${u}"${x ? ' target="_blank" rel="noopener"' : ''} style="--c:${c}"><span class="ai">${e}</span><b>${l}</b></a>`).join('')}</div>`;
 }
+const APPS = [
+  ['report.html', '📈', '月報', '#38598f'],
+  ['index.html', '📦', '在庫', '#2c6a68'],
+  ['curriculum.html', '✂️', '技術', '#8b6a35'],
+  ['attendance.html', '🕘', '勤怠', '#4d7849'],
+  ['lesson.html', '📝', 'レッスン', '#9a4a5a'],
+  ['https://achieve-style-posting.web.app', '📸', 'スタイル・ブログ投稿', '#5b4a80', 1],
+];
 function secsOf(cat) {
   const out = []; for (const p of catPages(cat)) { let g = out.find(x => x[0] === (p.sec || '')); if (!g) out.push(g = [p.sec || '', []]); g[1].push(p); }
   return out;
