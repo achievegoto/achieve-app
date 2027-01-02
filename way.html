@@ -159,8 +159,10 @@ label.lbl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; co
 .doc { padding: 6px 18px 22px; font-size: 15.5px; line-height: 1.9; overflow-wrap: anywhere; }
 .doc > :first-child { margin-top: 14px; }
 .doc h2 { font-size: 18px; line-height: 1.5; margin: 1.8em 0 .6em; padding-left: 12px; border-left: 4px solid var(--c, var(--gold)); text-wrap: balance; scroll-margin-top: 76px; }
-.doc h3 { font-size: 16px; margin: 1.5em 0 .4em; }
-.doc h4, .doc h5 { font-size: 15px; margin: 1.2em 0 .3em; color: var(--c, var(--gold)); }
+.doc h3 { font-size: 17px; line-height: 1.5; margin: 1.6em 0 .5em; padding-left: 11px; border-left: 3px solid var(--c, var(--gold)); scroll-margin-top: 76px; text-wrap: balance; }
+.doc h2 + h3, .doc h2 ~ h3 { border-left: 0; padding-left: 0; font-size: 16px; }
+.doc h4 { font-size: 14px; margin: 1.3em 0 .3em; color: var(--c, var(--gold)); letter-spacing: .04em; }
+.doc h5 { font-size: 15px; margin: 1.2em 0 .3em; color: var(--c, var(--gold)); }
 .doc p { margin: .7em 0; }
 .doc ul, .doc ol { margin: .6em 0; padding-left: 1.3em; }
 .doc li { margin: .3em 0; padding-left: .2em; }
@@ -271,6 +273,6 @@ body.typing nav.bot { display: none; }
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
 <script src="who.js?v=4"></script>
-<script src="way.js?v=20270102a"></script>
+<script src="way.js?v=20270102b"></script>
 </body>
 </html>

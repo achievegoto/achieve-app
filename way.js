@@ -90,7 +90,7 @@ function md(src) {
     const l = L[i];
     if (!l.trim()) { flush(); continue; }
     let m;
-    if ((m = l.match(/^(#{1,4})\s+(.*)$/))) { flush(); const n = m[1].length + 1; out.push(n === 2 ? `<h2 id="h${++hn}">${inl(m[2])}</h2>` : `<h${n}>${inl(m[2])}</h${n}>`); continue; }
+    if ((m = l.match(/^(#{1,4})\s+(.*)$/))) { flush(); const n = m[1].length + 1; out.push(n <= 3 ? `<h${n} id="h${++hn}">${inl(m[2])}</h${n}>` : `<h${n}>${inl(m[2])}</h${n}>`); continue; }
     if (/^\s*(---+|⸻)\s*$/.test(l)) { flush(); out.push('<hr>'); continue; }
     if (/^>/.test(l)) { flush(); const q = []; while (i < L.length && /^>/.test(L[i])) { q.push(L[i].replace(/^>\s?/, '')); i++; } i--; out.push(`<blockquote>${q.map(inl).join('<br>')}</blockquote>`); continue; }
     if (/^\s*\|/.test(l)) {
@@ -317,7 +317,8 @@ function pageView(id) {
   markRead(p.id);
   const notRead = p.pubAt ? readTargets().filter(s => s.id !== p.by && !((S.reads[s.id] || {})[p.id] >= p.pubAt)) : [];
   const c = CC[p.cat] || 'var(--accent)', body = isBlank(p) ? '' : md(p.body);
-  const heads = [...body.matchAll(/<h2 id="(h\d+)">(.*?)<\/h2>/g)];
+  let heads = [...body.matchAll(/<h2 id="(h\d+)">(.*?)<\/h2>/g)];
+  if (heads.length < 3) heads = [...body.matchAll(/<h3 id="(h\d+)">(.*?)<\/h3>/g)];
   const ps = catPages(p.cat), i = ps.findIndex(x => x.id === p.id), prev = ps[i - 1], next = ps[i + 1];
   const mig = !p.by && p.byName === 'Notionから移行';
   return `<article class="art" style="--c:${c}">
