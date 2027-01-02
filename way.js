@@ -24,7 +24,7 @@ const STORES = [['hair', 'achieve'], ['liss', 'Liss'], ['till', 'till']];
 const SN = Object.fromEntries(STORES);
 const MTGK = [['all', '全体'], ['hair', 'achieve'], ['liss', 'Liss'], ['till', 'till']];
 const MK = Object.fromEntries(MTGK);
-const CHK = [['open', '開店準備', '☀️'], ['close', '退勤', '🌙'], ['clean', '掃除', '🧹']];
+const CHK = [['open', '開店準備'], ['close', '退勤'], ['clean', '掃除']];
 const LV = [
   [5, 'プロ基準・感動レベル', '汚れゼロ＋細部まで整っている。鏡・床・設備すべて“光っている状態”。お客様が「綺麗」と感じ見本となるレベル。', '“また来たい”を空間で作れている'],
   [4, '合格・高水準', '目立つ汚れなし。基本項目すべてクリア、基本項目以外も清潔。安心して過ごせる。', '“不快ゼロ”の状態'],
@@ -84,13 +84,13 @@ function link(t, u) {
 }
 function md(src) {
   const L = String(src || '').replace(/\r/g, '').split('\n');
-  const out = []; let para = [];
+  const out = []; let para = [], hn = 0;
   const flush = () => { if (para.length) { out.push(`<p>${para.map(inl).join('<br>')}</p>`); para = []; } };
   for (let i = 0; i < L.length; i++) {
     const l = L[i];
     if (!l.trim()) { flush(); continue; }
     let m;
-    if ((m = l.match(/^(#{1,4})\s+(.*)$/))) { flush(); const n = m[1].length + 1; out.push(`<h${n}>${inl(m[2])}</h${n}>`); continue; }
+    if ((m = l.match(/^(#{1,4})\s+(.*)$/))) { flush(); const n = m[1].length + 1; out.push(n === 2 ? `<h2 id="h${++hn}">${inl(m[2])}</h2>` : `<h${n}>${inl(m[2])}</h${n}>`); continue; }
     if (/^\s*(---+|⸻)\s*$/.test(l)) { flush(); out.push('<hr>'); continue; }
     if (/^>/.test(l)) { flush(); const q = []; while (i < L.length && /^>/.test(L[i])) { q.push(L[i].replace(/^>\s?/, '')); i++; } i--; out.push(`<blockquote>${q.map(inl).join('<br>')}</blockquote>`); continue; }
     if (/^\s*\|/.test(l)) {
@@ -179,6 +179,37 @@ window.addEventListener('popstate', ev => {
 });
 function back() { history.back(); }
 
+/* ---------- アイコン・色 ---------- */
+const IC = {
+  about: '<path d="M12 3l8 3.5v5.2c0 4.6-3.3 8.1-8 9.3-4.7-1.2-8-4.7-8-9.3V6.5z"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/>',
+  rules: '<path d="M5 4.5A1.5 1.5 0 016.5 3H19v15H6.5A1.5 1.5 0 005 19.5z"/><path d="M5 19.5A1.5 1.5 0 006.5 21H19v-3"/><path d="M9 7h6M9 10.5h4"/>',
+  ops: '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 15h4.5"/>',
+  manner: '<path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H10l-4.5 4v-4h-1A.5.5 0 014 15.5z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01"/>',
+  edu: '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c3 2.2 8 2.2 11 0v-4.5M21.5 9.5V14"/>',
+  career: '<path d="M4 20h4.5v-4.5H13V11h4.5V6.5H20"/><path d="M16 4h4v4"/>',
+  kpi: '<path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6" rx="1"/><rect x="10.5" y="6" width="3" height="11" rx="1"/><rect x="15.5" y="13" width="3" height="4" rx="1"/>',
+  mtg: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h6"/>',
+  bw: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1-5.1-1.9 5.1-1.9z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  home: '<path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 01-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 014 19z"/>',
+  check: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8.5 12.2l2.5 2.5 4.6-5"/>',
+  chev: '<path d="M9.5 6l6 6-6 6"/>',
+  back: '<path d="M14.5 6l-6 6 6 6"/>',
+  bell: '<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"/>',
+  broom: '<path d="M14 3l-4 9M7 12h8l2 9H5z"/><path d="M9 16v5M13 16v5"/>',
+  pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+};
+const svg = (n, c) => `<svg class="i ${c || ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
+const CC = { about: '#24345a', rules: '#2c6a68', ops: '#38598f', manner: '#9a4a5a', edu: '#8b6a35', career: '#4d7849', kpi: '#5b4a80', mtg: '#24345a', bw: '#a0803f' };
+const CHI = { open: 'sun', close: 'moon', clean: 'broom' };
+const canSee = p => !isBlank(p) || isAdmin();
+const catPages = cat => livePages().filter(p => p.cat === cat && canSee(p)).sort((a, b) => (a.order || 0) - (b.order || 0));
+const greet = () => { const h = new Date().getHours(); return h < 11 ? 'おはようございます' : h < 18 ? 'こんにちは' : 'おつかれさまです'; };
+const ring = (n, t, sz = 46) => { const r = (sz - 6) / 2, c = 2 * Math.PI * r, f = t ? n / t : 0;
+  return `<svg class="ring" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" class="rb"/><circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" class="rf" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 ${sz / 2} ${sz / 2})"/></svg>`; };
+
 /* ---------- 表示 ---------- */
 function render() {
   const m = $('main');
@@ -196,11 +227,12 @@ function render() {
   if (!S.month) S.month = ymNow();
   watchCheck();
   const v = S.view;
-  $('hl').innerHTML = v ? `<button type="button" class="back" data-act="back">‹ <b>${esc(backLabel())}</b></button>` : '<div class="brand">WAY<small>achieve WAY</small></div>';
+  document.body.dataset.v = v ? v.t : S.tab;
+  $('hl').innerHTML = v ? `<button type="button" class="back" data-act="back">${svg('back')}<b>${esc(backLabel())}</b></button>` : '<div class="brand"><span>achieve</span> WAY</div>';
   const nU = livePages().filter(unreadP).length, nM = liveMtg().filter(unreadM).length;
-  const tabs = [['home', '🏠', 'ホーム', nU], ['check', '✅', 'チェック', 0], ['mtg', '🗓️', 'MTG議事録', nM], ['bw', '💈', 'beauty week', 0]];
+  const tabs = [['home', 'home', 'ホーム', nU], ['check', 'check', 'チェック', 0], ['mtg', 'mtg', '議事録', nM], ['bw', 'bw', 'beauty week', 0]];
   $('nav').hidden = false;
-  $('tabs').innerHTML = tabs.map(([id, ic, l, n]) => `<button type="button" data-act="tab" data-id="${id}" ${S.tab === id && !(v && v.t === 'edit') ? 'aria-current="page"' : ''}><span>${ic}</span>${l}${n ? `<i class="dot">${n}</i>` : ''}</button>`).join('');
+  $('tabs').innerHTML = tabs.map(([id, ic, l, n]) => `<button type="button" data-act="tab" data-id="${id}" ${S.tab === id && !(v && v.t === 'edit') ? 'aria-current="page"' : ''}>${svg(ic)}<span>${l}</span>${n ? `<i class="dot">${n}</i>` : ''}</button>`).join('');
   m.innerHTML = v ? (v.t === 'cat' ? catView(v.id) : v.t === 'page' ? pageView(v.id) : v.t === 'edit' ? editView() : v.t === 'mtg' ? mtgView(v.id) : v.t === 'lists' ? listsView() : v.t === 'reads' ? readsView(v.id) : '')
     : S.tab === 'check' ? checkView() : S.tab === 'mtg' ? mtgList() : S.tab === 'bw' ? bwView() : homeView();
   hydrate();
@@ -208,9 +240,9 @@ function render() {
 function backLabel() {
   const v = S.view;
   if (v.t === 'page') { const p = S.pages.find(x => x.id === v.id); return p ? (CAT[p.cat] || [])[2] || '戻る' : '戻る'; }
-  if (v.t === 'mtg') return 'MTG議事録';
-  if (v.t === 'edit') return '戻る';
-  return 'ホーム';
+  if (v.t === 'mtg') return '議事録';
+  if (v.t === 'cat' || v.t === 'lists') return S.tab === 'check' ? 'チェック' : 'ホーム';
+  return '戻る';
 }
 function loginView() {
   return `<form class="card login" id="login-form"><h3>ログイン</h3><div class="sub">在庫アプリと同じアカウントでログインします。</div>
@@ -218,53 +250,65 @@ function loginView() {
     <label class="lbl">パスワード<input class="field" id="lg-pass" type="password" autocomplete="current-password" required></label>
     <div class="err" id="lg-err"></div><button class="btn primary">ログイン</button></form>`;
 }
-function pageRow(p, sort) {
-  const n = unreadP(p);
-  return `<button type="button" class="item" data-act="open" data-id="${p.id}"><span class="ic">${esc(p.icon || '📄')}</span>
-    <span><b>${esc(p.title)}</b>${S.q ? `<small>${esc(snip(p.body, S.q))}</small>` : ''}</span>
-    <span>${n ? '<span class="new">NEW</span>' : isBlank(p) ? '<span class="blank">準備中</span>' : sort ? '' : '<span class="chev">›</span>'}${sort ? `<span class="sortb"><button type="button" data-act="mv" data-id="${p.id}" data-d="-1" aria-label="上へ">↑</button><button type="button" data-act="mv" data-id="${p.id}" data-d="1" aria-label="下へ">↓</button></span>` : ''}</span></button>`;
+function pageRow(p, sort, n) {
+  const c = CC[p.cat] || 'var(--accent)';
+  return `<button type="button" class="row" data-act="open" data-id="${p.id}" style="--c:${c}">
+    <span class="no">${n != null ? pad(n) : svg(p.cat)}</span>
+    <span class="rt"><b>${esc(p.title)}</b>${S.q ? `<small>${esc(snip(p.body, S.q))}</small>` : n == null ? `<small>${esc((CAT[p.cat] || [])[2] || '')}</small>` : ''}</span>
+    <span class="re">${unreadP(p) ? '<span class="new">NEW</span>' : isBlank(p) ? '<span class="blank">準備中</span>' : ''}${sort ? `<span class="sortb"><button type="button" data-act="mv" data-id="${p.id}" data-d="-1" aria-label="上へ">↑</button><button type="button" data-act="mv" data-id="${p.id}" data-d="1" aria-label="下へ">↓</button></span>` : svg('chev', 'cv')}</span></button>`;
 }
 function snip(body, q) {
   const t = plain(body), i = t.toLowerCase().indexOf(q.toLowerCase());
   return i < 0 ? t.slice(0, 40) : (i > 14 ? '…' : '') + t.slice(Math.max(0, i - 14), i + 40);
 }
+function searchBox(cls) { return `<label class="search ${cls || ''}">${'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'}<input id="q" type="search" placeholder="マニュアルを検索　例：有給・クレーム・爪" value="${esc(S.q)}" aria-label="マニュアルを検索" autocomplete="off"></label>`; }
 function homeView() {
-  const P = livePages();
+  const P = livePages().filter(canSee);
   if (S.q.trim()) {
     const q = S.q.trim().toLowerCase();
     const hit = P.filter(p => (p.title + ' ' + plain(p.body)).toLowerCase().includes(q));
     const mh = liveMtg().filter(m => (m.title + ' ' + plain(m.body)).toLowerCase().includes(q));
-    return searchBox() + (hit.length || mh.length ? `${hit.length ? `<div class="list">${hit.map(p => pageRow(p)).join('')}</div>` : ''}
-      ${mh.length ? `<div class="sect">MTG議事録</div><div class="list">${mh.map(mtgRow).join('')}</div>` : ''}` : '<div class="empty">見つかりませんでした</div>');
+    return `<section class="hero slim">${searchBox('in')}</section>
+      <div class="h2"><span>検索結果</span><small>${hit.length + mh.length}件</small></div>
+      ${hit.length || mh.length ? `${hit.length ? `<div class="list">${hit.map(p => pageRow(p)).join('')}</div>` : ''}
+      ${mh.length ? `<div class="list">${mh.map(mtgRow).join('')}</div>` : ''}` : '<div class="empty">見つかりませんでした</div>'}`;
   }
   const un = P.filter(unreadP), um = liveMtg().filter(unreadM);
   const lists = S.lists || {}, ck = (S.check && S.check.d) || {};
-  const quick = CHK.map(([k, l, ic]) => { const it = lists[k] || [], n = it.filter(x => ck[k + '_' + x.id]).length;
-    return `<button type="button" class="qk ${it.length && n === it.length ? 'done' : ''}" data-act="tab" data-id="check"><span>${ic}</span><b>${l}</b><small>${it.length ? `${n} / ${it.length}` : '—'}</small></button>`; }).join('');
+  const quick = CHK.map(([k, l]) => { const it = lists[k] || [], n = it.filter(x => ck[k + '_' + x.id]).length, ok = it.length && n === it.length;
+    return `<button type="button" class="qk ${ok ? 'done' : ''}" data-act="tab" data-id="check"><span class="rw">${ring(n, it.length)}${svg(ok ? 'check' : CHI[k])}</span><b>${l}</b><small>${it.length ? `${n}/${it.length}` : '未設定'}</small></button>`; }).join('');
   const lastM = liveMtg().sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.at - a.at)[0];
-  return `${searchBox()}
-    ${un.length || um.length ? `<section class="card"><div class="card-head"><h3>📌 新しいお知らせ</h3><span class="sub">開くと既読になります</span></div>
-      <div class="list">${un.map(p => pageRow(p)).join('')}${um.map(mtgRow).join('')}</div></section>` : ''}
-    <section class="card"><div class="card-head"><h3>今日のチェック</h3><span class="sub">${esc(SN[S.store])}・${mdw(S.date)}</span></div><div class="quick">${quick}</div></section>
-    <div class="cats">${CATS.map(([id, ic, l, d]) => { const n = P.filter(p => p.cat === id && unreadP(p)).length;
-      return `<button type="button" class="cat" data-act="cat" data-id="${id}"><span class="ic">${ic}</span><b>${l}</b><small>${d}</small>${n ? `<i class="dot">${n}</i>` : ''}</button>`; }).join('')}
-      <button type="button" class="cat" data-act="tab" data-id="mtg"><span class="ic">🗓️</span><b>MTG議事録</b><small>${lastM ? '最新：' + esc(MK[lastM.kind] + ' ' + dateL(lastM.date)) : '全体・hair design・Liss・till'}</small></button>
-      <button type="button" class="cat" data-act="tab" data-id="bw"><span class="ic">💈</span><b>beauty week</b><small>店舗空間の5段階チェック</small></button>
-    </div>
-    <div class="hero"><span class="k">MISSION</span><b>achieve Groupを通じて関わる全ての人を幸せに</b><span class="k" style="margin-top:8px">VISION</span><b>心、動かし人生に彩りを</b></div>`;
+  const rec = S.bw[S.bwStore + '_' + ymNow()] || {}, areas = (S.bwConf && S.bwConf.areas) || [];
+  STORES.forEach(([k]) => watchBw(k + '_' + ymNow()));
+  const avg = allAvg(rec, areas);
+  return `<section class="hero">
+      <div class="hk">${mdw(today())}</div>
+      <div class="hg">${greet()}、<b>${esc(WHO.me.name)}</b>さん</div>
+      ${searchBox('in')}
+      <div class="mv"><div><span>MISSION</span>achieve Groupを通じて関わる全ての人を幸せに</div><div><span>VISION</span>心、動かし人生に彩りを</div></div>
+    </section>
+    ${un.length || um.length ? `<section class="notice"><div class="h2">${svg('bell')}<span>新しいお知らせ</span><small>${un.length + um.length}件</small></div><div class="list">${un.map(p => pageRow(p)).join('')}${um.map(mtgRow).join('')}</div></section>` : ''}
+    <div class="h2"><span>今日のチェック</span><small>${esc(SN[S.store])}・${mdw(S.date)}</small></div>
+    <div class="quick">${quick}</div>
+    <div class="h2"><span>マニュアル</span><small>${P.length}ページ</small></div>
+    <div class="tiles">${CATS.map(([id, , l, d]) => { const ps = catPages(id), n = ps.filter(unreadP).length;
+      return `<button type="button" class="tile" data-act="cat" data-id="${id}" style="--c:${CC[id]}"><span class="ti">${svg(id)}</span><b>${l}</b><small>${d}</small><span class="tc">${ps.length}ページ</span>${n ? `<i class="dot">${n}</i>` : ''}</button>`; }).join('')}</div>
+    <div class="h2"><span>記録</span></div>
+    <div class="wide">
+      <button type="button" class="wtile" data-act="tab" data-id="mtg" style="--c:${CC.mtg}"><span class="ti">${svg('mtg')}</span><span class="wt"><b>MTG議事録</b><small>${lastM ? '最新 ' + esc(MK[lastM.kind] + '・' + dateL(lastM.date)) : 'まだありません'}</small></span>${svg('chev', 'cv')}</button>
+      <button type="button" class="wtile" data-act="tab" data-id="bw" style="--c:${CC.bw}"><span class="ti">${svg('bw')}</span><span class="wt"><b>beauty week</b><small>${ymL(ymNow())}・${esc(SN[S.bwStore])} ${avg ? '平均 ' + f1(avg) : '未採点'}</small></span>${svg('chev', 'cv')}</button>
+    </div>`;
 }
-function searchBox() { return `<div class="search"><input id="q" type="search" placeholder="マニュアルを探す（例：有給、クレーム、爪）" value="${esc(S.q)}" aria-label="マニュアルを探す" autocomplete="off"></div>`; }
 function secsOf(cat) {
-  const ps = livePages().filter(p => p.cat === cat).sort((a, b) => (a.order || 0) - (b.order || 0));
-  const out = []; for (const p of ps) { let g = out.find(x => x[0] === (p.sec || '')); if (!g) out.push(g = [p.sec || '', []]); g[1].push(p); }
+  const out = []; for (const p of catPages(cat)) { let g = out.find(x => x[0] === (p.sec || '')); if (!g) out.push(g = [p.sec || '', []]); g[1].push(p); }
   return out;
 }
 function catView(cat) {
   const c = CAT[cat]; if (!c) return '<div class="empty">見つかりません</div>';
-  const secs = secsOf(cat);
-  return `<div class="ptitle"><span class="ic">${c[1]}</span><div><h1>${c[2]}</h1><div class="sub">${c[3]}</div></div></div>
-    ${secs.map(([s, ps]) => `${s ? `<div class="sect">${esc(s)}</div>` : ''}<div class="list">${ps.map(p => pageRow(p, S.sort)).join('')}</div>`).join('') || '<div class="empty">まだページがありません</div>'}
-    ${isAdmin() ? `<div class="btns"><button type="button" class="btn primary" data-act="newPage" data-id="${cat}">＋ ページを追加</button><button type="button" class="btn" data-act="sort">${S.sort ? '並べ替えを終わる' : '並べ替え'}</button></div>` : ''}`;
+  const secs = secsOf(cat); let n = 0;
+  return `<section class="band" style="--c:${CC[cat]}"><span class="ti">${svg(cat)}</span><div><h1>${c[2]}</h1><p>${c[3]}・${catPages(cat).length}ページ</p></div></section>
+    ${secs.map(([s, ps]) => `<section class="grp">${s ? `<div class="gt" style="--c:${CC[cat]}">${esc(s)}</div>` : ''}<div class="list">${ps.map(p => pageRow(p, S.sort, ++n)).join('')}</div></section>`).join('') || '<div class="empty">まだページがありません</div>'}
+    ${isAdmin() ? `<div class="btns"><button type="button" class="btn primary" data-act="newPage" data-id="${cat}">${svg('plus')}ページを追加</button><button type="button" class="btn" data-act="sort">${S.sort ? '並べ替えを終わる' : '並べ替え'}</button></div>` : ''}`;
 }
 function readTargets() { return WHO.active().filter(p => p.role !== 'owner'); }
 function pageView(id) {
@@ -272,11 +316,18 @@ function pageView(id) {
   if (!p || p.deleted) return '<div class="empty">このページは見つかりません</div>';
   markRead(p.id);
   const notRead = p.pubAt ? readTargets().filter(s => s.id !== p.by && !((S.reads[s.id] || {})[p.id] >= p.pubAt)) : [];
-  return `<article class="card">
-    <div class="ptitle"><span class="ic">${esc(p.icon || '📄')}</span><div><h1>${esc(p.title)}</h1><div class="meta">${p.sec ? `<span>${esc((CAT[p.cat] || [])[2] || '')}・${esc(p.sec)}</span>` : ''}${p.at ? `<span>更新 ${ago(p.at)}${p.byName ? '・' + esc(p.byName) : ''}</span>` : ''}</div></div></div>
-    <div class="doc">${isBlank(p) ? `<p class="sub">まだ内容がありません。${isAdmin() ? '下の「編集」から書けます。' : ''}</p>` : md(p.body)}</div>
+  const c = CC[p.cat] || 'var(--accent)', body = isBlank(p) ? '' : md(p.body);
+  const heads = [...body.matchAll(/<h2 id="(h\d+)">(.*?)<\/h2>/g)];
+  const ps = catPages(p.cat), i = ps.findIndex(x => x.id === p.id), prev = ps[i - 1], next = ps[i + 1];
+  const mig = !p.by && p.byName === 'Notionから移行';
+  return `<article class="art" style="--c:${c}">
+    <header class="ah"><a href="#" class="chip2" data-act="cat" data-id="${p.cat}">${svg(p.cat)}${esc((CAT[p.cat] || [])[2] || '')}${p.sec ? '<em>／</em>' + esc(p.sec) : ''}</a>
+      <h1>${esc(p.title)}</h1>${p.at && !mig ? `<div class="meta">更新 ${ago(p.at)}${p.byName ? '・' + esc(p.byName) : ''}</div>` : ''}</header>
+    ${heads.length >= 3 ? `<nav class="toc" aria-label="目次">${heads.map(h => `<a href="#${h[1]}" data-act="toc" data-id="${h[1]}">${h[2].replace(/<[^>]+>/g, '')}</a>`).join('')}</nav>` : ''}
+    <div class="doc">${body || `<p class="sub">まだ内容がありません。${isAdmin() ? '下の「編集」から書けます。' : ''}</p>`}</div>
   </article>
-  ${isAdmin() ? `<div class="btns"><button type="button" class="btn primary" data-act="edit" data-id="${p.id}">編集</button>${p.pubAt ? `<button type="button" class="btn" data-act="reads" data-id="${p.id}">既読 ${readTargets().length - notRead.length} / ${readTargets().length}</button>` : ''}</div>` : ''}`;
+  ${prev || next ? `<nav class="pn">${prev ? `<button type="button" data-act="open" data-id="${prev.id}"><small>前へ</small><b>${esc(prev.title)}</b></button>` : '<span></span>'}${next ? `<button type="button" class="nx" data-act="open" data-id="${next.id}"><small>次へ</small><b>${esc(next.title)}</b></button>` : '<span></span>'}</nav>` : ''}
+  ${isAdmin() ? `<div class="btns"><button type="button" class="btn primary" data-act="edit" data-id="${p.id}">${svg('pen')}編集</button>${p.pubAt ? `<button type="button" class="btn" data-act="reads" data-id="${p.id}">既読 ${readTargets().length - notRead.length} / ${readTargets().length}</button>` : ''}</div>` : ''}`;
 }
 function readsView(id) {
   const p = S.pages.find(x => x.id === id) || S.mtg.find(x => 'm_' + x.id === id);
@@ -379,15 +430,17 @@ function watchCheck() {
 }
 function checkView() {
   const lists = S.lists || {}, ck = (S.check && S.check.d) || {}, isToday = S.date === today();
-  return `<div class="seg" role="group" aria-label="店舗">${STORES.map(([k, l]) => `<button type="button" data-act="store" data-id="${k}" aria-pressed="${S.store === k}">${l}</button>`).join('')}</div>
-    <div class="card daynav"><button type="button" class="btn" data-act="day" data-d="-1" aria-label="前の日">‹</button><div><b>${mdw(S.date)}</b>${isToday ? '<div class="sub">今日</div>' : `<div><button type="button" class="btn small" data-act="today">今日へ</button></div>`}</div>
-      <button type="button" class="btn" data-act="day" data-d="1" aria-label="次の日" ${isToday ? 'disabled' : ''}>›</button></div>
-    ${CHK.map(([k, l, ic]) => { const it = lists[k] || [], n = it.filter(x => ck[k + '_' + x.id]).length;
-      return `<section class="card"><div class="card-head"><h3>${ic} ${l}チェック</h3><span class="sub">${n} / ${it.length}</span></div>
-      ${it.length ? `<div class="bar"><i style="width:${Math.round(n / it.length * 100)}%"></i></div><div class="list">${it.map(x => { const v = ck[k + '_' + x.id];
-        return `<button type="button" class="ck ${v ? 'on' : ''}" data-act="tick" data-k="${k}" data-id="${x.id}" ${isToday || isAdmin() ? '' : 'disabled'}><span class="box">${v ? '✓' : ''}</span><span><b>${esc(x.t)}</b>${v ? `<small>${esc(v.n)}・${ago(v.at).split(' ')[1]}</small>` : ''}</span></button>`; }).join('')}</div>`
-      : `<div class="sub">まだ項目がありません。${isAdmin() ? '下の「チェック項目を編集」から追加できます。' : ''}</div>`}</section>`; }).join('')}
-    ${isAdmin() ? '<button type="button" class="btn" data-act="lists">チェック項目を編集</button>' : ''}`;
+  const all = CHK.reduce((a, [k]) => a + (lists[k] || []).length, 0), done = CHK.reduce((a, [k]) => a + (lists[k] || []).filter(x => ck[k + '_' + x.id]).length, 0);
+  return `<section class="band" style="--c:${CC.career}"><span class="ti">${svg('check')}</span><div><h1>今日のチェック</h1><p>${esc(SN[S.store])}・${mdw(S.date)}${isToday ? '' : '（過去の記録）'}</p></div><span class="bn">${done}<small>/${all}</small></span></section>
+    <div class="seg" role="group" aria-label="店舗">${STORES.map(([k, l]) => `<button type="button" data-act="store" data-id="${k}" aria-pressed="${S.store === k}">${l}</button>`).join('')}</div>
+    <div class="daynav"><button type="button" class="nb" data-act="day" data-d="-1" aria-label="前の日">${svg('back')}</button><div><b>${mdw(S.date)}</b>${isToday ? '<small>今日</small>' : `<button type="button" class="lk" data-act="today">今日へ戻る</button>`}</div>
+      <button type="button" class="nb" data-act="day" data-d="1" aria-label="次の日" ${isToday ? 'disabled' : ''}>${svg('chev')}</button></div>
+    ${CHK.map(([k, l]) => { const it = lists[k] || [], n = it.filter(x => ck[k + '_' + x.id]).length;
+      return `<section class="ckc ${it.length && n === it.length ? 'ok' : ''}"><div class="ckh"><span class="rw">${ring(n, it.length, 40)}${svg(CHI[k])}</span><div><b>${l}</b><small>${it.length ? `${n} / ${it.length} 完了` : '項目なし'}</small></div></div>
+      ${it.length ? `<div class="cks">${it.map(x => { const v = ck[k + '_' + x.id];
+        return `<button type="button" class="ck ${v ? 'on' : ''}" data-act="tick" data-k="${k}" data-id="${x.id}" ${isToday || isAdmin() ? '' : 'disabled'}><span class="box">${v ? svg('check') : ''}</span><span class="ct"><b>${esc(x.t)}</b>${v ? `<small>${esc(v.n)}・${ago(v.at).split(' ')[1]}</small>` : ''}</span></button>`; }).join('')}</div>`
+      : `<div class="sub" style="padding:0 16px 16px">${isAdmin() ? '下の「チェック項目を編集」から追加できます。' : 'まだ項目がありません。'}</div>`}</section>`; }).join('')}
+    ${isAdmin() ? `<button type="button" class="btn" data-act="lists">${svg('pen')}チェック項目を編集</button>` : ''}`;
 }
 async function tick(k, id) {
   const key = k + '_' + id, ck = (S.check && S.check.d) || {}, cur = ck[key];
@@ -398,7 +451,7 @@ async function tick(k, id) {
 function listsView() {
   const L = S.listEdit || (S.listEdit = JSON.parse(JSON.stringify(S.lists || {})));
   return `<section class="card"><h3>チェック項目を編集</h3><div class="sub">3店舗共通の項目です。順番は ↑↓ で入れ替えます。</div></section>
-    ${CHK.map(([k, l, ic]) => `<section class="card"><h3>${ic} ${l}</h3>
+    ${CHK.map(([k, l]) => `<section class="card"><h3>${l}</h3>
       ${(L[k] || []).map((x, i) => `<div class="edrow"><input class="field" data-li="${k}" data-i="${i}" value="${esc(x.t)}"><span class="sortb"><button type="button" data-act="lmv" data-k="${k}" data-i="${i}" data-d="-1" aria-label="上へ">↑</button><button type="button" data-act="lmv" data-k="${k}" data-i="${i}" data-d="1" aria-label="下へ">↓</button><button type="button" data-act="ldel" data-k="${k}" data-i="${i}" aria-label="消す">✕</button></span></div>`).join('')}
       <button type="button" class="btn small" data-act="ladd" data-k="${k}">＋ 項目を追加</button></section>`).join('')}
     <div class="btns"><button type="button" class="btn primary" data-act="lsave">保存する</button><button type="button" class="btn" data-act="back">やめる</button></div>`;
@@ -406,21 +459,25 @@ function listsView() {
 
 /* ---------- MTG議事録 ---------- */
 function mtgRow(m) {
-  return `<button type="button" class="item" data-act="mopen" data-id="${m.id}"><span class="ic">🗓️</span><span><b>${esc(MK[m.kind] || '')}　${esc(m.title || dateL(m.date))}</b><small>${esc(dateL(m.date))}${m.byName ? '・' + esc(m.byName) : ''}</small></span><span>${unreadM(m) ? '<span class="new">NEW</span>' : '<span class="chev">›</span>'}</span></button>`;
+  const d = m.date || '', mo = d ? +d.slice(5, 7) : '', dy = d.length > 7 ? +d.slice(8) : '';
+  return `<button type="button" class="row mt" data-act="mopen" data-id="${m.id}"><span class="cal k-${m.kind}"><small>${esc(MK[m.kind] || '')}</small><b>${mo}<i>月</i></b>${dy ? `<small>${dy}日</small>` : ''}</span>
+    <span class="rt"><b>${esc(m.title || dateL(d))}</b><small>${esc(snip(m.body, '') || '内容なし')}</small></span><span class="re">${unreadM(m) ? '<span class="new">NEW</span>' : ''}${svg('chev', 'cv')}</span></button>`;
 }
 function mtgList() {
   const ms = liveMtg().filter(m => !S.mk || m.kind === S.mk).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.at - a.at);
   const yrs = [...new Set(ms.map(m => (m.date || '').slice(0, 4)))];
-  return `<div class="seg" role="group" aria-label="対象">${[['', 'すべて'], ...MTGK].map(([k, l]) => `<button type="button" data-act="mk" data-id="${k}" aria-pressed="${S.mk === k}">${l}</button>`).join('')}</div>
-    ${isAdmin() ? '<button type="button" class="btn primary" data-act="newMtg">＋ 議事録を書く</button>' : ''}
-    ${ms.length ? yrs.map(y => `<div class="sect">${y}年</div><div class="list">${ms.filter(m => (m.date || '').startsWith(y)).map(mtgRow).join('')}</div>`).join('') : '<div class="empty">まだ議事録がありません</div>'}`;
+  return `<section class="band" style="--c:${CC.mtg}"><span class="ti">${svg('mtg')}</span><div><h1>MTG議事録</h1><p>全体・achieve・Liss・till</p></div></section>
+    <div class="seg" role="group" aria-label="対象">${[['', 'すべて'], ...MTGK].map(([k, l]) => `<button type="button" data-act="mk" data-id="${k}" aria-pressed="${S.mk === k}">${l}</button>`).join('')}</div>
+    ${isAdmin() ? `<button type="button" class="btn primary" data-act="newMtg">${svg('plus')}議事録を書く</button>` : ''}
+    ${ms.length ? yrs.map(y => `<section class="grp"><div class="gt" style="--c:${CC.mtg}">${y}年</div><div class="list">${ms.filter(m => (m.date || '').startsWith(y)).map(mtgRow).join('')}</div></section>`).join('') : '<div class="empty">まだ議事録がありません</div>'}`;
 }
 function mtgView(id) {
   const m = S.mtg.find(x => x.id === id); if (!m || m.deleted) return '<div class="empty">見つかりません</div>';
   markRead('m_' + m.id);
-  return `<article class="card"><div class="ptitle"><span class="ic">🗓️</span><div><h1>${esc(MK[m.kind] || '')} ${esc(m.title || dateL(m.date))}</h1><div class="meta"><span>${esc(dateL(m.date))}</span>${m.byName ? `<span>${esc(m.byName)}</span>` : ''}</div></div></div>
+  const mig = !m.by && m.byName === 'Notionから移行';
+  return `<article class="art" style="--c:${CC.mtg}"><header class="ah"><span class="chip2">${svg('mtg')}MTG議事録<em>／</em>${esc(MK[m.kind] || '')}</span><h1>${esc(m.title || dateL(m.date))}</h1><div class="meta">${esc(dateL(m.date))}${m.byName && !mig ? '・' + esc(m.byName) : ''}</div></header>
     <div class="doc">${isBlank(m) ? '<p class="sub">内容はまだありません。</p>' : md(m.body)}</div></article>
-    ${isAdmin() ? `<div class="btns"><button type="button" class="btn primary" data-act="medit" data-id="${m.id}">編集</button>${m.pubAt ? `<button type="button" class="btn" data-act="reads" data-id="m_${m.id}">既読を見る</button>` : ''}</div>` : ''}`;
+    ${isAdmin() ? `<div class="btns"><button type="button" class="btn primary" data-act="medit" data-id="${m.id}">${svg('pen')}編集</button>${m.pubAt ? `<button type="button" class="btn" data-act="reads" data-id="m_${m.id}">既読を見る</button>` : ''}</div>` : ''}`;
 }
 
 /* ---------- beauty week ---------- */
@@ -435,24 +492,25 @@ function bwView() {
   const areas = (S.bwConf && S.bwConf.areas) || [];
   STORES.forEach(([k]) => watchBw(k + '_' + S.month));
   const cmp = S.bwStore === 'cmp', key = S.bwStore + '_' + S.month, rec = S.bw[key] || {};
-  const head = `<div class="card daynav"><button type="button" class="btn" data-act="mon" data-d="-1" aria-label="前の月">‹</button><div><b>${ymL(S.month)}</b><div class="sub">beauty week</div></div><button type="button" class="btn" data-act="mon" data-d="1" aria-label="次の月">›</button></div>
+  const tot = cmp ? 0 : allAvg(rec, areas);
+  const head = `<section class="band" style="--c:${CC.bw}"><span class="ti">${svg('bw')}</span><div><h1>beauty week</h1><p>店舗空間の5段階チェック</p></div>${cmp ? '' : `<span class="bn">${f1(tot)}<small>/5</small></span>`}</section>
+    <div class="daynav"><button type="button" class="nb" data-act="mon" data-d="-1" aria-label="前の月">${svg('back')}</button><div><b>${ymL(S.month)}</b></div><button type="button" class="nb" data-act="mon" data-d="1" aria-label="次の月">${svg('chev')}</button></div>
     <div class="seg" role="group" aria-label="店舗">${STORES.concat([['cmp', '3店くらべる']]).map(([k, l]) => `<button type="button" data-act="bws" data-id="${k}" aria-pressed="${S.bwStore === k}">${l}</button>`).join('')}</div>`;
   const legend = `<details class="more card"><summary>5段階の基準</summary><div class="lv">${LV.map(([n, t, d, k]) => `<div><span class="pt" style="--sc:${SC[n]}">${n}</span><span><b>${t}</b><br><span class="sub">${d}</span><br><span style="font-size:12px">👉 ${k}</span></span></div>`).join('')}</div></details>`;
   if (!areas.length) return head + '<div class="empty">採点項目がまだありません</div>';
+  const bar = v => `<span class="sbar"><i style="width:${v / 5 * 100}%;background:${v ? SC[Math.round(v)] : 'transparent'}"></i></span>`;
   if (cmp) {
     const R = STORES.map(([k]) => S.bw[k + '_' + S.month] || {});
-    return head + `<section class="card"><h3>${ymL(S.month)} の平均点</h3><div class="tbl"><table><thead><tr><th>場所</th>${STORES.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>
-      ${areas.map(a => `<tr><td>${esc(a.a)}</td>${R.map(r => `<td>${f1(areaAvg(r, a))}</td>`).join('')}</tr>`).join('')}
-      <tr><td><b>全体</b></td>${R.map(r => `<td><b>${f1(allAvg(r, areas))}</b></td>`).join('')}</tr></tbody></table></div></section>` + legend;
+    return head + `<section class="card"><h3>${ymL(S.month)} の平均点</h3><div class="cmp">${areas.map(a => `<div class="cr"><b>${esc(a.a)}</b>${R.map((r, i) => { const v = areaAvg(r, a); return `<span class="cs"><small>${STORES[i][1]}</small>${bar(v)}<em>${f1(v)}</em></span>`; }).join('')}</div>`).join('')}
+      <div class="cr tot"><b>全体</b>${R.map((r, i) => { const v = allAvg(r, areas); return `<span class="cs"><small>${STORES[i][1]}</small>${bar(v)}<em>${f1(v)}</em></span>`; }).join('')}</div></div></section>` + legend;
   }
-  const can = isAdmin(), tot = allAvg(rec, areas);
-  return head + `<section class="card"><div class="card-head"><div><div class="sub">${esc(SN[S.bwStore])} の平均</div><div class="avg">${f1(tot)}<small>/ 5</small></div></div>
-      ${rec.at ? `<span class="sub">${ago(rec.at)}${rec.byName ? '・' + esc(rec.byName) : ''}</span>` : `<span class="sub">${can ? '点数を押して採点します' : 'まだ採点されていません'}</span>`}</div></section>
-    ${areas.map(a => `<section class="card area"><div class="card-head"><h3>🌷 ${esc(a.a)}</h3><span class="sub">平均 <b>${f1(areaAvg(rec, a))}</b></span></div>
+  const can = isAdmin();
+  return head + `${rec.at ? `<div class="sub" style="text-align:center">最終更新 ${ago(rec.at)}${rec.byName && rec.by ? '・' + esc(rec.byName) : ''}</div>` : `<div class="sub" style="text-align:center">${can ? '点数を押して採点します' : 'まだ採点されていません'}</div>`}
+    ${areas.map(a => { const av = areaAvg(rec, a); return `<section class="card area"><div class="card-head"><h3>${esc(a.a)}</h3><span class="aav">${bar(av)}<b>${f1(av)}</b></span></div>
       ${a.items.map(t => { const k = a.a + '／' + t, v = (rec.s || {})[k];
         return `<div class="score"><span>${esc(t)}</span>${can ? `<span class="pts">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-act="bwset" data-k="${esc(k)}" data-n="${n}" aria-pressed="${v === n}" style="--sc:${SC[n]}">${n}</button>`).join('')}</span>` : `<span class="pt" style="--sc:${v ? SC[v] : 'var(--line)'}">${v || '—'}</span>`}</div>`; }).join('')}
-      ${can ? `<textarea class="field" style="min-height:64px" data-bwnote="${esc(a.a)}" placeholder="気づいたこと（任意）">${esc((rec.note || {})[a.a] || '')}</textarea>` : (rec.note || {})[a.a] ? `<div class="sub">💬 ${esc(rec.note[a.a])}</div>` : ''}
-    </section>`).join('')}` + legend;
+      ${can ? `<textarea class="field note" data-bwnote="${esc(a.a)}" placeholder="気づいたこと（任意）">${esc((rec.note || {})[a.a] || '')}</textarea>` : (rec.note || {})[a.a] ? `<div class="sub">💬 ${esc(rec.note[a.a])}</div>` : ''}
+    </section>`; }).join('')}` + legend;
 }
 async function bwSet(k, n) {
   const key = S.bwStore + '_' + S.month, rec = S.bw[key] || {}, cur = (rec.s || {})[k];
@@ -463,10 +521,11 @@ async function bwSet(k, n) {
 document.addEventListener('click', async ev => {
   const el = ev.target.closest('[data-act]'); if (!el) return;
   const a = el.dataset.act, id = el.dataset.id;
-  if (a === 'open' || a === 'mopen') ev.preventDefault();
+  if (a === 'open' || a === 'mopen' || a === 'cat') ev.preventDefault();
   if (await WHO.handle(a, el)) return;
   if (a === 'whoSwitch') { WHO.handle('whoOut', el); return; }
   if (a === 'back') { back(); return; }
+  if (a === 'toc') { ev.preventDefault(); const t = document.getElementById(id); t && t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (a === 'tab') { if (S.view) { S.view = null; history.replaceState({ tab: id, view: null }, ''); } S.tab = id; S.q = ''; render(); window.scrollTo(0, 0); return; }
   if (a === 'cat') { go({ t: 'cat', id }); return; }
   if (a === 'open') { go({ t: 'page', id }); return; }
